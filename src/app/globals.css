@@ -1,26 +1,378 @@
+/*
+ * Pretendard 를 자체 호스팅합니다. dynamic-subset 은 92개 조각으로 나뉘어
+ * unicode-range 로 연결되어 있어, 브라우저가 실제로 쓰인 글자의 조각만
+ * 내려받습니다. 이것이 없으면 윈도우에서 맑은 고딕으로 떨어집니다.
+ */
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /*
+   * 라이트 테마는 순백(#fff)과 순흑에 가까운 대비를 피합니다. 배경을 아주
+   * 살짝 따뜻한 쪽으로 내리고 본문을 완전한 검정에서 띄우면, 대비는 15:1
+   * 안팎으로 충분히 남으면서 흰 화면 특유의 눈부심이 줄어듭니다.
+   * 카드(bg-elevated)만 순백으로 두어 떠 있는 느낌을 유지합니다.
+   */
+  --bg: #fbfaf8;
+  --bg-elevated: #ffffff;
+  --bg-subtle: #f4f3f0;
+  --bg-inset: #ecebe7;
+  --border: #e5e3dd;
+  --border-strong: #cecbc3;
+  --fg: #1f2328;
+  --fg-muted: #55606e;
+  --fg-subtle: #636a78;
+
+  /* ── Accent ──────────────────────────────────────────── */
+  --accent: #2f5bd7;
+  --accent-hover: #2850c2;
+  --accent-fg: #ffffff;
+  --accent-subtle: #eaf0fd;
+  --accent-border: #c2d3f7;
+
+  /* ── Semantic (always paired with an icon or label, never colour alone) */
+  --good: #0f7a4d;
+  --good-subtle: #e6f5ee;
+  --good-border: #b6e0cc;
+  --warn: #9a5b00;
+  --warn-subtle: #fdf2e0;
+  --warn-border: #f0d9ad;
+  --bad: #b3261e;
+  --bad-subtle: #fdeceb;
+  --bad-border: #f3c9c6;
+  --info: #0b6b84;
+  --info-subtle: #e4f3f7;
+  --info-border: #b2dde8;
+
+  /* ── Diagram palette (distinguishable in both themes) ── */
+  --d-inbound: #2f5bd7;
+  --d-inbound-bg: #eaf0fd;
+  --d-core: #7b3fbf;
+  --d-core-bg: #f2ebfb;
+  --d-domain: #0f7a4d;
+  --d-domain-bg: #e6f5ee;
+  --d-outbound: #9a5b00;
+  --d-outbound-bg: #fdf2e0;
+  --d-external: #5b6372;
+  --d-external-bg: #eef0f3;
+
+  --radius: 0.625rem;
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 0.05);
+  --shadow-md: 0 4px 12px -2px rgb(16 24 40 / 0.09), 0 2px 4px -2px rgb(16 24 40 / 0.05);
+}
+
+.dark {
+  /*
+   * 다크 테마도 같은 이유로 양 끝을 좁혔습니다. 거의 검은 배경 위의 거의 흰
+   * 글자는 글자 둘레가 번져 보여(헤일레이션) 오래 읽기 어렵습니다. 배경을
+   * 올리고 본문을 내려 대비를 13:1 정도로 두면 AAA 기준은 그대로 넘깁니다.
+   */
+  --bg: #14161b;
+  --bg-elevated: #1a1d23;
+  --bg-subtle: #1f232a;
+  --bg-inset: #262b33;
+  --border: #2c313a;
+  --border-strong: #3f4652;
+  --fg: #d8dce3;
+  --fg-muted: #9aa3b1;
+  --fg-subtle: #8d96a4;
+
+  --accent: #7aa2f7;
+  --accent-hover: #93b3f9;
+  --accent-fg: #14161b;
+  --accent-subtle: #1d2740;
+  --accent-border: #334a79;
+
+  --good: #4fc98b;
+  --good-subtle: #152e24;
+  --good-border: #255c47;
+  --warn: #e0a556;
+  --warn-subtle: #2d2419;
+  --warn-border: #5d4829;
+  --bad: #f08a84;
+  --bad-subtle: #301d1d;
+  --bad-border: #653331;
+  --info: #5fbdd6;
+  --info-subtle: #14292f;
+  --info-border: #2a535f;
+
+  --d-inbound: #7aa2f7;
+  --d-inbound-bg: #1d2740;
+  --d-core: #c09ef0;
+  --d-core-bg: #2b2440;
+  --d-domain: #4fc98b;
+  --d-domain-bg: #152e24;
+  --d-outbound: #e0a556;
+  --d-outbound-bg: #2d2419;
+  --d-external: #9aa3b1;
+  --d-external-bg: #262b33;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.5), 0 2px 4px -2px rgb(0 0 0 / 0.4);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-bg-inset: var(--bg-inset);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-accent-border: var(--accent-border);
+
+  --color-good: var(--good);
+  --color-good-subtle: var(--good-subtle);
+  --color-good-border: var(--good-border);
+  --color-warn: var(--warn);
+  --color-warn-subtle: var(--warn-subtle);
+  --color-warn-border: var(--warn-border);
+  --color-bad: var(--bad);
+  --color-bad-subtle: var(--bad-subtle);
+  --color-bad-border: var(--bad-border);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+  --color-info-border: var(--info-border);
+
+  --radius-DEFAULT: var(--radius);
+  --radius-lg: calc(var(--radius) + 0.25rem);
+  --radius-xl: calc(var(--radius) + 0.5rem);
+
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", "Noto Sans KR", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono",
+    Menlo, "D2Coding", monospace;
+
+  /*
+   * Tailwind 의 leading-relaxed 기본값은 1.625 입니다. 알파벳에는 넉넉하지만
+   * 한글에는 빽빽해서, 본문에 쓰이는 이 한 단계만 1.8 로 올립니다.
+   * (leading-tight·snug 은 제목용이라 그대로 둡니다.)
+   */
+  --leading-relaxed: 1.8;
+
+  /*
+   * 가장 작은 단계(12px)는 뱃지뿐 아니라 그림 설명·강조 줄 설명처럼
+   * 실제로 읽어야 하는 글에도 쓰입니다. 한 단계 올려 13px 로 둡니다.
+   */
+  --text-xs: 0.8125rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    /*
+     * 기준 글자 크기를 16px → 17px 로 올립니다. px 가 아니라 %로 두는 이유는
+     * 사용자가 브라우저에서 글자 크기를 키워 두었다면 그 값에 곱해지기
+     * 때문입니다. 화면의 모든 rem 치수가 함께 6% 커집니다.
+     */
+    font-size: 106.25%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    /*
+     * 한글은 알파벳보다 베이스라인이 낮아 같은 행간에서도 빽빽해 보입니다.
+     * 그래서 본문 행간을 1.5 가 아니라 1.8 로 둡니다. 자간은 Pretendard 의
+     * 기본 간격이 이미 좁아서 아주 조금만 좁힙니다.
+     */
+    letter-spacing: -0.004em;
+    line-height: 1.8;
+    /*
+     * keep-all 이 없으면 브라우저가 한글을 한 글자 단위로 끊습니다.
+     * 긴 영문 식별자까지 넘치지 않도록 overflow-wrap 을 짝으로 둡니다.
+     */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* 문단 끝에 한 단어만 남는 줄(고아줄)을 브라우저가 알아서 피하게 합니다. */
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+  /*
+   * 제목은 본문 행간(1.8)을 그대로 쓰면 두 줄 제목이 흩어져 보입니다.
+   * 크기가 클수록 행간을 줄이고 자간을 좁혀야 한 덩어리로 읽힙니다.
+   */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    line-height: 1.38;
+    letter-spacing: -0.021em;
+    text-wrap: balance;
+  }
+  /* 밑줄이 글자에 붙으면 받침을 가립니다. 한 칸 띄웁니다. */
+  a {
+    text-underline-offset: 0.22em;
+    text-decoration-thickness: 0.06em;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  /* Respect the user's reduced-motion setting everywhere. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    html {
+      scroll-behavior: auto;
+    }
+  }
+  ::selection {
+    background: var(--accent-subtle);
+    color: var(--fg);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer utilities {
+  .prose-ko {
+    line-height: 1.9;
+  }
+  .prose-ko p {
+    margin-block: 0.9em;
+  }
+  /*
+   * 줄이 길면 다음 줄 첫 글자를 찾는 데 눈이 한 번 더 움직입니다.
+   * 한글 기준 40~55자가 읽기 좋아, 본문 문단의 폭을 그 정도로 묶습니다.
+   * ch 는 '0' 한 글자 폭이라 한글로는 약 절반이 되므로 넉넉히 잡습니다.
+   */
+  .measure {
+    max-width: 78ch;
+  }
+  .measure-wide {
+    max-width: 92ch;
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: var(--border-strong);
+    border-radius: 999px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* ── Shiki: one markup, both themes ─────────────────────── */
+/*
+ * 글자색만 토큰마다 바꾸고, 배경은 줄(.line)에서만 칠합니다. 토큰까지 배경을
+ * 칠하면 짝수 줄의 회색 띠가 글자 뒤에서 덮여 끊겨 보입니다.
+ */
+.shiki,
+.shiki span {
+  color: var(--shiki-light);
+}
+.dark .shiki,
+.dark .shiki span {
+  color: var(--shiki-dark);
+}
+.shiki {
+  background: transparent !important;
+  /* 코드도 13px 는 작습니다. 본문보다 한 단계만 작게 둡니다. */
+  font-size: 0.875rem;
+  line-height: 1.75;
+  tab-size: 2;
+  letter-spacing: 0;
+  font-variant-ligatures: none;
+}
+/*
+ * Shiki는 줄마다 <span class="line">을 내보내고 그 사이를 개행 문자로
+ * 잇습니다. 줄을 block으로 만들면 그 개행이 <pre> 안에서 또 한 줄로 그려져
+ * 모든 줄이 한 줄씩 떨어져 보입니다. code에서 공백 처리를 normal로 돌려
+ * 줄 사이 개행을 지우고, 들여쓰기는 각 줄에서 pre로 지킵니다.
+ */
+.shiki code {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  white-space: normal;
+}
+.shiki .line {
+  display: block;
+  white-space: pre;
+  min-height: 1.75em;
+  padding-inline: 1rem;
+  background-color: var(--shiki-light-bg);
+}
+.dark .shiki .line {
+  background-color: var(--shiki-dark-bg);
+}
+/*
+ * 짝수 줄에 옅은 회색을 깔아 줄을 따라가기 쉽게 합니다. 줄 배경색 위에
+ * 반투명 한 겹을 덮는 방식이라 라이트·다크 양쪽에서 같은 정도로 보입니다.
+ */
+.shiki .line:nth-child(even) {
+  background-image: linear-gradient(
+    rgb(0 0 0 / 0.04),
+    rgb(0 0 0 / 0.04)
+  );
+}
+.dark .shiki .line:nth-child(even) {
+  background-image: linear-gradient(
+    rgb(255 255 255 / 0.07),
+    rgb(255 255 255 / 0.07)
+  );
+}
+/*
+ * 강조한 줄은 왼쪽 세로 막대가 먼저 알려 주고, 배경은 아주 옅은 색 한 겹만
+ * 덮습니다. 배경을 진하게 깔면 그 줄의 주석과 토큰 색이 배경에 묻혀,
+ * 정작 읽으라고 강조한 줄이 가장 읽기 힘든 줄이 됩니다.
+ */
+.shiki .line.highlighted {
+  background-image: linear-gradient(
+    rgb(47 91 215 / 0.07),
+    rgb(47 91 215 / 0.07)
+  );
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.dark .shiki .line.highlighted {
+  background-image: linear-gradient(
+    rgb(122 162 247 / 0.12),
+    rgb(122 162 247 / 0.12)
+  );
+}
+.shiki .line.highlighted span {
+  background-color: transparent !important;
+}
+/*
+ * github 테마의 주석 색은 흰 배경에서 4.5:1 을 겨우 넘깁니다. 이 사이트는
+ * 주석에 설명을 담으므로(① 하는 일 … ④ 보완할 부분) 한 단계 진하게 바꿉니다.
+ */
+.shiki span[style*="--shiki-light:#6E7781"] {
+  --shiki-light: #5f6672;
+  --shiki-dark: #9aa4af;
 }
