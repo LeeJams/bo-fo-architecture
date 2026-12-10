@@ -8,6 +8,7 @@ import {
   Check,
   CircleAlert,
   Flag,
+  Gauge,
   RotateCcw,
   Target,
   Trophy,
@@ -16,6 +17,8 @@ import {
 import type { Exam, ExamQuestion, ExamTier } from "@/content/exams";
 import { TIER_META } from "@/content/exams";
 import { levelFor } from "@/content/exams/levels";
+import { CATEGORIES } from "@/content/taxonomy";
+import type { CategoryId } from "@/content/types";
 import { useExamRecords } from "@/lib/exam-record";
 import { useHydrated } from "@/lib/use-hydrated";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +29,8 @@ interface Resolved extends ExamQuestion {
   /** 이 문항이 묻는 아키텍처의 제목과 주소. 틀렸을 때 돌아갈 곳입니다. */
   archTitle: string;
   archHref: string;
+  /** 주제별 약점을 집계하는 축입니다. 티어와는 다른 축입니다. */
+  archCategory: CategoryId;
 }
 
 type Phase = "intro" | "running" | "result";
@@ -153,6 +158,71 @@ export function ExamRunner({
       }, new Map<string, { title: string; href: string; n: number }>()),
     ).sort((a, b) => b[1].n - a[1].n);
 
+    /* 주제별 정답률. 티어가 '어떻게 묻는가'라면 이쪽은 '무엇을 묻는가'
+       입니다. 두 축이 달라서, 같은 점수라도 부족한 곳이 서로 다릅니다. */
+    const byCategory = Array.from(
+      questions.reduce((map, q, i) => {
+        const prev = map.get(q.archCategory) ?? { ok: 0, n: 0 };
+        map.set(q.archCategory, {
+          ok: prev.ok + (picked[i] === q.answerIndex ? 1 : 0),
+          n: prev.n + 1,
+        });
+        return map;
+      }, new Map<CategoryId, { ok: number; n: number }>()),
+    )
+      .map(([id, s]) => ({
+        id,
+        label: CATEGORIES.find((c) => c.id === id)?.short ?? id,
+        ...s,
+        rate: s.ok / s.n,
+      }))
+      .sort((a, b) => a.rate - b.rate || b.n - a.n);
+
+    /* 한 줄 진단. 점수만 보여 주면 '그래서 뭘 해야 하지'가 남습니다.
+       가장 낮은 티어가 무엇을 뜻하는지 말로 풀어 줍니다. */
+    const tierRates = byTier
+      .filter((t) => t.n > 0)
+      .map((t) => ({ ...t, rate: t.ok / t.n }))
+      .sort((a, b) => a.rate - b.rate);
+    const spread = tierRates.length
+      ? tierRates[tierRates.length - 1].rate - tierRates[0].rate
+      : 0;
+    /* 점수가 낮을 때 티어별 진단은 의미가 없습니다 — 세 종류를 고루 틀린
+       것이지 어느 한쪽이 약한 것이 아니고, 그 사람에게 '아는 건 많은데'로
+       시작하는 말은 맞지도 않습니다. 그래서 점수대를 먼저 가릅니다. */
+    const diagnosis =
+      correctCount === total
+        ? null
+        : correctCount / total < 0.55
+          ? {
+              head: "아직 읽은 양이 부족합니다.",
+              body:
+                "어느 한 종류가 약한 것이 아니라 전반적으로 덜 읽혔습니다. 지금은 틀린 문항을 하나씩 보는 것보다 학습 경로를 순서대로 따라가는 편이 훨씬 빠릅니다. 아래에서 가장 낮은 주제가 출발점입니다.",
+            }
+          : spread < 0.2
+            ? {
+                head: "특정 영역이 아니라 고르게 틀렸습니다.",
+                body:
+                  "한 종류에 몰려서 틀린 것이 아닙니다. 아래 주제 중 가장 낮은 것부터 페이지를 다시 보는 편이 빠릅니다.",
+              }
+            : tierRates[0].tier === "basics"
+              ? {
+                  head: "정의가 흔들립니다.",
+                  body:
+                    "비슷해 보이는 둘을 가르는 문제에서 주로 틀렸습니다. 다행히 읽으면 바로 올라가는 종류입니다 — 각 페이지의 '한 줄 요약'과 '핵심 아이디어'만 봐도 됩니다.",
+                }
+              : tierRates[0].tier === "judgement"
+                ? {
+                    head: "정의는 압니다. 상황에 붙이질 못합니다.",
+                    body:
+                      "판단 문항에서 주로 틀렸습니다. 여기서 정답은 '더 나은 구조'가 아니라 '이 상황에 맞는 구조'입니다. 각 페이지의 '언제 맞는가'를 읽으세요.",
+                  }
+                : {
+                    head: "아는 건 많은데, 자주 들리는 말에 끌려갑니다.",
+                    body:
+                      "함정 문항에서 주로 틀렸습니다. 선택지에 올린 문장들은 실무 회의에서 그대로 나오는 말입니다. 각 페이지의 '자주 하는 오해'가 바로 그것을 모아 둔 곳입니다.",
+                  };
+
     return (
       <div ref={resultRef} className="scroll-mt-20 space-y-6">
         {/* 등급 ───────────────────────────────── */}
@@ -217,6 +287,56 @@ export function ExamRunner({
             ))}
           </div>
         </div>
+
+        {/* 무엇이 부족한가 ───────────────────────── */}
+        {diagnosis ? (
+          <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)] p-5">
+            <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold">
+              <Gauge className="size-4 shrink-0 text-[var(--accent)]" aria-hidden />
+              무엇이 부족한가
+            </p>
+            <p className="text-[0.9375rem] font-semibold leading-relaxed">
+              {diagnosis.head}
+            </p>
+            <p className="mt-1 max-w-[44rem] text-[0.875rem] leading-relaxed text-[var(--fg-muted)]">
+              {diagnosis.body}
+            </p>
+
+            <p className="mb-2 mt-4 text-[0.8125rem] font-semibold text-[var(--fg-muted)]">
+              주제별 정답률
+            </p>
+            <ul className="space-y-2">
+              {byCategory.map((c) => (
+                <li key={c.id} className="flex items-center gap-3">
+                  <span className="w-[4.5rem] shrink-0 truncate text-[0.8125rem] text-[var(--fg-muted)] sm:w-24">
+                    {c.label}
+                  </span>
+                  {/* 막대는 보조 표현입니다. 옆의 숫자가 같은 내용을 글자로 말합니다. */}
+                  <span
+                    className="h-2 flex-1 overflow-hidden rounded-full bg-[var(--bg-subtle)]"
+                    role="img"
+                    aria-label={`${c.label} ${c.n}문항 중 ${c.ok}문항 정답`}
+                  >
+                    <span
+                      className={cn(
+                        "block h-full rounded-full",
+                        c.rate >= 0.8
+                          ? "bg-[var(--good)]"
+                          : c.rate >= 0.5
+                            ? "bg-[var(--warn)]"
+                            : "bg-[var(--bad)]",
+                      )}
+                      style={{ width: `${Math.round(c.rate * 100)}%` }}
+                    />
+                  </span>
+                  <span className="w-9 shrink-0 text-right font-mono text-[0.8125rem] tabular-nums text-[var(--fg-muted)]">
+                    {c.ok}/{c.n}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
 
         {/* 다음에 볼 곳 ─────────────────────────── */}
         {weakSpots.length > 0 ? (

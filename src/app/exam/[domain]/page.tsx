@@ -52,7 +52,12 @@ export default async function ExamPage({
      돌아갈 곳이 되고, 클라이언트가 콘텐츠 전체를 들고 있을 필요가 없습니다. */
   const questions = exam.questions.map((q) => {
     const arch = BY_SLUG.get(q.slug)!;
-    return { ...q, archTitle: arch.title, archHref: hrefOf(arch) };
+    return {
+      ...q,
+      archTitle: arch.title,
+      archHref: hrefOf(arch),
+      archCategory: arch.category,
+    };
   });
 
   const { label, tone, Icon } = DOMAIN_META[exam.domain];
