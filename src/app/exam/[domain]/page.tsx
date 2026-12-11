@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 
 import { BY_SLUG, hrefOf } from "@/content/architectures";
-import { EXAMS, EXAM_BY_DOMAIN } from "@/content/exams";
+import { DRAW_TOTAL, EXAMS, EXAM_BY_DOMAIN } from "@/content/exams";
 import type { DomainId } from "@/content/types";
 import { DOMAIN_META } from "@/components/DomainFilter";
 import { Badge } from "@/components/ui/badge";
@@ -31,7 +31,7 @@ export async function generateMetadata({
 
   return {
     title: exam.title,
-    description: `${exam.subtitle} ${exam.questions.length}문항으로 기본기·판단·함정을 나눠 묻고, 결과를 등급으로 보여 줍니다.`,
+    description: `${exam.subtitle} ${exam.questions.length}개 문항 중 ${DRAW_TOTAL}개를 뽑아 기본기·판단·함정을 나눠 묻고, 결과를 등급으로 보여 줍니다.`,
     alternates: { canonical: `/exam/${exam.domain}` },
     openGraph: {
       title: `${exam.title} · 아키텍처 가이드`,
@@ -50,8 +50,11 @@ export default async function ExamPage({
   if (!exam) notFound();
 
   /* 문항이 가리키는 아키텍처의 제목과 주소를 미리 붙여 둡니다 — 틀렸을 때
-     돌아갈 곳이 되고, 클라이언트가 콘텐츠 전체를 들고 있을 필요가 없습니다. */
-  const questions = exam.questions.map((q) => {
+     돌아갈 곳이 되고, 클라이언트가 콘텐츠 전체를 들고 있을 필요가 없습니다.
+
+     뽑기는 브라우저에서 하므로 묶음 전체를 내려보냅니다. 여기서 20개를
+     뽑아 보내면 미리 만들어 두는 페이지에 그 스무 개가 그대로 박힙니다. */
+  const pool = exam.questions.map((q) => {
     const arch = BY_SLUG.get(q.slug)!;
     return {
       ...q,
@@ -88,7 +91,7 @@ export default async function ExamPage({
         </p>
       </header>
 
-      <ExamRunner exam={exam} questions={questions} />
+      <ExamRunner exam={exam} pool={pool} />
 
       <p className="mt-8 text-xs leading-relaxed text-[var(--fg-subtle)]">
         결과는 이 브라우저에만 저장됩니다. 서버로 보내지 않고, 가입도 필요

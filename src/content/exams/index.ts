@@ -11,6 +11,10 @@ import { FRONTEND_EXAM } from "./frontend";
  *
  * 모든 문항은 이 사이트의 본문에서 다룬 내용만 묻습니다. 본문에 없는 지식을
  * 요구하거나, 확인하지 않은 사실을 정답으로 두지 않았습니다.
+ *
+ * 문항은 모아 두기만 하고, 응시할 때 그중 20개를 뽑아 냅니다. 전부 내면
+ * 두 번째 응시부터는 기억력 시험이 되고, 틀린 문항만 다시 보게 되어
+ * 맞혔던 것이 정말 알아서 맞힌 것인지 확인할 길이 없기 때문입니다.
  */
 
 /** 문항의 성격. 결과 화면에서 어디가 약한지 나눠 보여 주는 데 씁니다. */
@@ -63,6 +67,16 @@ export interface Exam {
   caveat: string;
   questions: ExamQuestion[];
 }
+
+export const DRAW: Record<ExamTier, number> = {
+  basics: 6,
+  judgement: 9,
+  trap: 5,
+};
+
+export const DRAW_ORDER: ExamTier[] = ["basics", "judgement", "trap"];
+
+export const DRAW_TOTAL = DRAW_ORDER.reduce((n, t) => n + DRAW[t], 0);
 
 /*
  * 보기 순서 고르게 펴기.
@@ -127,6 +141,17 @@ function spreadAnswers(questions: ExamQuestion[], seed: number): ExamQuestion[] 
 }
 
 function prepared(exam: Exam, seed: number): Exam {
+  /* 뽑을 수 있는 것보다 적게 들고 있으면 시험이 조용히 20문항보다 짧아지고,
+     점수의 분모가 달라져 과거 기록과 비교가 끊깁니다. 빌드에서 잡습니다. */
+  for (const tier of DRAW_ORDER) {
+    const have = exam.questions.filter((q) => q.tier === tier).length;
+    if (have < DRAW[tier]) {
+      throw new Error(
+        `${exam.domain} 시험의 '${tier}' 문항이 ${have}개뿐입니다. ` +
+          `응시마다 ${DRAW[tier]}개를 뽑으므로 최소 그만큼은 있어야 합니다.`,
+      );
+    }
+  }
   return { ...exam, questions: spreadAnswers(exam.questions, seed) };
 }
 
@@ -148,4 +173,42 @@ export function countByTier(questions: ExamQuestion[]) {
     judgement: questions.filter((q) => q.tier === "judgement").length,
     trap: questions.filter((q) => q.tier === "trap").length,
   };
+}
+
+/*
+ * 응시할 때 뽑는 문항.
+ *
+ * 성격별 개수를 고정해서 뽑습니다. 그냥 20개를 무작위로 집으면 어떤 날은
+ * 함정이 두 개, 어떤 날은 아홉 개가 나와서 같은 점수가 같은 뜻이 아니게
+ * 됩니다. 성격별로 나눠 뽑으면 뽑히는 문항은 매번 달라도 시험의 모양은
+ * 늘 같고, 기록에 남는 점수끼리 비교가 됩니다.
+ *
+ * 성격 안에서는 순서도 섞지만, 성격의 순서(기본기 → 판단 → 함정)는 그대로
+ * 둡니다. 쉬운 것부터 풀다가 함정에서 막히는 흐름이 의도된 것이라서입니다.
+ */
+/** 목록에서 n 개를 중복 없이 뽑습니다(부분 피셔-예이츠). 원본은 건드리지 않습니다. */
+function sample<T>(items: T[], n: number): T[] {
+  const copy = items.slice();
+  const take = Math.min(n, copy.length);
+  for (let i = 0; i < take; i++) {
+    const j = i + Math.floor(Math.random() * (copy.length - i));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, take);
+}
+
+/**
+ * 문항 묶음에서 이번에 풀 20문항을 뽑습니다.
+ *
+ * 브라우저에서, 그것도 '시작' 을 누른 순간에 부릅니다. 시험 페이지는 미리
+ * 만들어 두는 정적 페이지라 서버에서 뽑으면 빌드 때 한 번 정해진 20개가
+ * 모두에게 영원히 같게 나갑니다.
+ */
+export function drawQuestions<T extends { tier: ExamTier }>(pool: T[]): T[] {
+  return DRAW_ORDER.flatMap((tier) =>
+    sample(
+      pool.filter((q) => q.tier === tier),
+      DRAW[tier],
+    ),
+  );
 }

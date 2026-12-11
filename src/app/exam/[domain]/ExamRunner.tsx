@@ -10,12 +10,13 @@ import {
   Flag,
   Gauge,
   RotateCcw,
+  Shuffle,
   Target,
   Trophy,
   X,
 } from "lucide-react";
 import type { Exam, ExamQuestion, ExamTier } from "@/content/exams";
-import { TIER_META } from "@/content/exams";
+import { DRAW, DRAW_TOTAL, TIER_META, drawQuestions } from "@/content/exams";
 import { levelFor } from "@/content/exams/levels";
 import { CATEGORIES } from "@/content/taxonomy";
 import type { CategoryId } from "@/content/types";
@@ -40,18 +41,23 @@ type Phase = "intro" | "running" | "result";
 
 export function ExamRunner({
   exam,
-  questions,
+  pool,
 }: {
   exam: Exam;
-  questions: Resolved[];
+  /* 묶음 전체입니다. 이 중에서 20문항을 뽑습니다. */
+  pool: Resolved[];
 }) {
   const [phase, setPhase] = React.useState<Phase>("intro");
   const [picked, setPicked] = React.useState<Record<number, number>>({});
   const [at, setAt] = React.useState(0);
+  /* 이번 응시에 뽑힌 문항. 시작을 누르는 순간 정해집니다 — 서버에서 뽑으면
+     미리 만들어 두는 페이지에 그 스무 개가 박혀 모두에게 같게 나갑니다. */
+  const [questions, setQuestions] = React.useState<Resolved[]>([]);
   const { records, save } = useExamRecords();
   const hydrated = useHydrated();
 
-  const total = questions.length;
+  /* 아직 뽑기 전에도 '20문항' 이라고 말할 수 있어야 합니다. */
+  const total = questions.length || DRAW_TOTAL;
   const answeredCount = Object.keys(picked).length;
   const correctCount = questions.filter(
     (q, i) => picked[i] === q.answerIndex,
@@ -61,6 +67,7 @@ export function ExamRunner({
   const resultRef = React.useRef<HTMLDivElement | null>(null);
 
   function start() {
+    setQuestions(drawQuestions(pool));
     setPicked({});
     setAt(0);
     setPhase("running");
@@ -85,7 +92,7 @@ export function ExamRunner({
 
         <dl className="mt-5 grid gap-3 sm:grid-cols-3">
           {(Object.keys(TIER_META) as ExamTier[]).map((t) => {
-            const n = questions.filter((q) => q.tier === t).length;
+            const n = DRAW[t];
             const meta = TIER_META[t];
             return (
               <div
@@ -105,6 +112,17 @@ export function ExamRunner({
             );
           })}
         </dl>
+
+        <p className="mt-4 flex items-start gap-2 text-[0.875rem] leading-relaxed text-[var(--fg-muted)]">
+          <Shuffle
+            className="mt-0.5 size-4 shrink-0 text-[var(--fg-subtle)]"
+            aria-hidden
+          />
+          <span>
+            문항은 {pool.length}개 중에서 응시할 때마다 새로 뽑습니다. 다시
+            풀면 다른 문항이 나옵니다.
+          </span>
+        </p>
 
         {best ? (
           <p className="mt-5 flex flex-wrap items-center gap-2 rounded-[var(--radius)] border border-[var(--accent-border)] bg-[var(--accent-subtle)] px-4 py-3 text-sm">

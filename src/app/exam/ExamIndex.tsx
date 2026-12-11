@@ -20,6 +20,7 @@ interface ExamCard {
   title: string;
   subtitle: string;
   count: number;
+  pool: number;
   tiers: Record<ExamTier, number>;
   covers: number;
 }
@@ -61,7 +62,7 @@ export function ExamIndex({
                   {label}
                 </Badge>
                 <span className="text-xs tabular-nums text-[var(--fg-subtle)]">
-                  {e.count}문항 · 아키텍처 {e.covers}개
+                  {e.count}문항 · {e.pool}개 중 무작위 · 아키텍처 {e.covers}개
                 </span>
               </div>
 
