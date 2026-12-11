@@ -1,44 +1,39 @@
 "use client";
 
-import * as React from "react";
 import { CircleDot, FilePen, FileCheck2, Scale, TriangleAlert } from "lucide-react";
 import type { ChangeScenario } from "@/content/types";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { cardVariants } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
+/**
+ * 요구사항이 바뀌면 어디를 고치게 되는지 상황별로 보여 줍니다.
+ *
+ * 전에는 role="tablist" 와 role="tab" 만 손으로 붙어 있었습니다. 그 역할을
+ * 쓰면 화면 낭독기는 좌우 화살표로 옮겨 다닐 수 있다고 안내하는데, 실제로는
+ * 아무 일도 일어나지 않아 키보드만 쓰는 사람은 탭 사이를 이동할 수 없었습니다.
+ * 이 사이트가 이미 쓰고 있는 Radix 탭으로 바꾸어 화살표·Home·End 이동과
+ * aria-controls 연결을 함께 받습니다.
+ */
 export function ChangeSimulator({ scenarios }: { scenarios: ChangeScenario[] }) {
-  const [active, setActive] = React.useState(0);
-  const scenario = scenarios[active];
-  if (!scenario) return null;
+  const first = scenarios[0];
+  if (!first) return null;
 
   return (
-    <div className="space-y-4">
-      <div
-        role="tablist"
-        aria-label="요구사항 변경 상황"
-        className="flex flex-wrap gap-2"
-      >
-        {scenarios.map((s, i) => (
-          <button
-            key={s.id}
-            type="button"
-            role="tab"
-            aria-selected={i === active}
-            onClick={() => setActive(i)}
-            className={cn(
-              "rounded-[var(--radius)] border px-3.5 py-2 text-left text-[0.875rem] font-medium leading-snug transition-colors",
-              i === active
-                ? "border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--fg)]"
-                : "border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]",
-            )}
-          >
+    <Tabs defaultValue={first.id} variant="card">
+      <TabsList aria-label="요구사항 변경 상황">
+        {scenarios.map((s) => (
+          <TabsTrigger key={s.id} value={s.id}>
             {s.trigger}
-          </button>
+          </TabsTrigger>
         ))}
-      </div>
+      </TabsList>
 
-      <div
-        role="tabpanel"
-        className="space-y-4 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)] p-5"
+      {scenarios.map((scenario) => (
+      <TabsContent
+        key={scenario.id}
+        value={scenario.id}
+        className={cn(cardVariants({ padding: "md" }), "space-y-4")}
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <section>
@@ -129,7 +124,8 @@ export function ChangeSimulator({ scenarios }: { scenarios: ChangeScenario[] }) 
             </p>
           </section>
         </div>
-      </div>
-    </div>
+      </TabsContent>
+      ))}
+    </Tabs>
   );
 }

@@ -2,12 +2,15 @@ import Link from "next/link";
 import { Compass } from "lucide-react";
 import { CATEGORIES } from "@/content/taxonomy";
 import { byCategory, hrefForSlug } from "@/content/architectures";
+import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
+import { PageShell } from "@/components/layout/PageShell";
 
 export default function NotFound() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-20 sm:px-6">
-      <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-        <Compass className="size-6 shrink-0 text-[var(--accent)]" aria-hidden />
+    <PageShell size="prose">
+      <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight sm:text-4xl">
+        <Compass className="size-7 shrink-0 text-[var(--accent)]" aria-hidden />
         찾는 페이지가 없습니다
       </h1>
       <p className="mt-3 leading-relaxed text-[var(--fg-muted)]">
@@ -28,12 +31,9 @@ export default function NotFound() {
             <ul className="flex flex-wrap gap-2">
               {byCategory(cat.id).map((a) => (
                 <li key={a.slug}>
-                  <Link
-                    href={hrefForSlug(a.slug)}
-                    className="inline-block rounded-full border border-[var(--border)] px-3 py-1 text-sm text-[var(--fg-muted)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
-                  >
-                    {a.title}
-                  </Link>
+                  <Chip asChild>
+                    <Link href={hrefForSlug(a.slug)}>{a.title}</Link>
+                  </Chip>
                 </li>
               ))}
             </ul>
@@ -42,25 +42,16 @@ export default function NotFound() {
       </div>
 
       <div className="mt-8 flex flex-wrap gap-2 border-t border-[var(--border)] pt-6">
-        <Link
-          href="/"
-          className="rounded-[var(--radius)] bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)]"
-        >
-          홈으로
-        </Link>
-        <Link
-          href="/backend"
-          className="rounded-[var(--radius)] border border-[var(--border-strong)] px-4 py-2 text-sm font-medium transition-colors hover:bg-[var(--bg-subtle)]"
-        >
-          검색과 필터로 찾기
-        </Link>
-        <Link
-          href="/glossary"
-          className="rounded-[var(--radius)] border border-[var(--border)] px-4 py-2 text-sm text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]"
-        >
-          용어 사전
-        </Link>
+        <Button variant="primary" asChild>
+          <Link href="/">홈으로</Link>
+        </Button>
+        <Button variant="secondary" asChild>
+          <Link href="/backend">검색과 필터로 찾기</Link>
+        </Button>
+        <Button variant="ghost" asChild>
+          <Link href="/glossary">용어 사전</Link>
+        </Button>
       </div>
-    </div>
+    </PageShell>
   );
 }

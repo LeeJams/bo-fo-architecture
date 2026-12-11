@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Check, Copy, Highlighter } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 interface CodeSurfaceProps {
@@ -106,18 +107,19 @@ export function CodeSurface({
             {langLabel}
           </span>
         ) : null}
-        <button
-          type="button"
+        <Button
+          variant="secondary"
+          size="sm"
           onClick={copy}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[var(--border)] px-2 py-1 text-xs font-medium text-[var(--fg-muted)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]"
+          className="shrink-0 border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)]"
         >
           {copied ? (
-            <Check className="size-3.5 text-[var(--good)]" aria-hidden />
+            <Check className="text-[var(--good)]" aria-hidden />
           ) : (
-            <Copy className="size-3.5" aria-hidden />
+            <Copy aria-hidden />
           )}
           {copied ? "복사됨" : "복사"}
-        </button>
+        </Button>
       </figcaption>
 
       {status === "failed" ? (

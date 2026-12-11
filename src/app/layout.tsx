@@ -41,8 +41,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbfbfc" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1014" },
+    /* --bg 와 같은 값이어야 합니다. 어긋나면 모바일 브라우저의
+       주소 표시줄과 화면 사이에 색 경계가 한 줄 생깁니다. */
+    { media: "(prefers-color-scheme: light)", color: "#fbfaf8" },
+    { media: "(prefers-color-scheme: dark)", color: "#14161b" },
   ],
 };
 

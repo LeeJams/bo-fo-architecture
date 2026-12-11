@@ -3,9 +3,11 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Check, RotateCcw } from "lucide-react";
-import { cn } from "@/lib/utils";
 import type { ArchitectureSummary } from "@/content/architectures";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ToggleChip } from "@/components/ui/chip";
+import { Card } from "@/components/ui/card";
 
 interface ComparePickerProps {
   items: ArchitectureSummary[];
@@ -17,6 +19,21 @@ interface ComparePickerProps {
 
 const MIN = 2;
 const MAX = 3;
+
+/**
+ * 칩 n 개를 한 줄에 최대 max 개씩 놓을 때, 마지막 줄에 하나만 남지 않도록
+ * 열 수를 고릅니다. 필요한 줄 수를 먼저 구하고 그 줄 수로 다시 나누는 식이라,
+ * 8개는 7+1 이 아니라 4+4 가 되고, 9개라면 7+2 가 아니라 5+4 가 됩니다.
+ * max 개 이하인 묶음은 그대로 한 줄에 둡니다.
+ *
+ * 칩 너비는 글자 길이에 따라 제각각이라, 그냥 흘려보내면 어느 폭에서든
+ * 마지막 줄에 하나만 남는 경우가 생깁니다. 열 수를 개수로 정해 두면 글자
+ * 길이와 무관해집니다.
+ */
+function balancedColumns(n: number, max: number) {
+  if (n <= max) return n;
+  return Math.ceil(n / Math.ceil(n / max));
+}
 
 /**
  * 2~3개를 직접 골라 비교합니다.
@@ -63,7 +80,7 @@ export function ComparePicker({
   const full = picked.length >= MAX;
 
   return (
-    <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)] p-4 sm:p-5">
+    <Card padding="smUp">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-base font-semibold">직접 골라서 비교하기</h3>
         <p
@@ -89,28 +106,30 @@ export function ComparePicker({
               <legend className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--fg-subtle)]">
                 {cat.label}
               </legend>
-              <div className="flex flex-wrap gap-2">
+              {/* 좁은 화면에서는 그대로 흘려보내고, 한 줄에 여러 개가 들어가는
+                 넓은 화면에서만 열 수를 정해 줄을 고르게 나눕니다. 칸은
+                 max-content 라 칩이 늘어나지 않고 원래 너비를 지킵니다. */}
+              <div
+                className="flex flex-wrap gap-2 lg:grid lg:[grid-template-columns:repeat(var(--chip-cols),minmax(0,max-content))]"
+                style={
+                  {
+                    "--chip-cols": balancedColumns(inCat.length, 7),
+                  } as React.CSSProperties
+                }
+              >
                 {inCat.map((item) => {
                   const on = picked.includes(item.slug);
                   const blocked = !on && full;
                   return (
-                    <button
+                    <ToggleChip
                       key={item.slug}
-                      type="button"
-                      onClick={() => toggle(item.slug)}
-                      aria-pressed={on}
+                      pressed={on}
                       disabled={blocked}
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-colors",
-                        on
-                          ? "border-[var(--accent-border)] bg-[var(--accent-subtle)] font-medium text-[var(--accent)]"
-                          : "border-[var(--border)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] hover:text-[var(--fg)]",
-                        blocked && "cursor-not-allowed opacity-40 hover:border-[var(--border)]",
-                      )}
+                      onClick={() => toggle(item.slug)}
                     >
-                      {on ? <Check className="size-3.5 shrink-0" aria-hidden /> : null}
+                      {on ? <Check aria-hidden /> : null}
                       {item.title}
-                    </button>
+                    </ToggleChip>
                   );
                 })}
               </div>
@@ -120,28 +139,18 @@ export function ComparePicker({
       </div>
 
       <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[var(--border)] pt-4">
-        <button
-          type="button"
+        <Button
+          variant="primary"
           onClick={submit}
           disabled={!canCompare || !dirty}
-          className={cn(
-            "rounded-[var(--radius)] px-4 py-2 text-sm font-semibold transition-colors",
-            canCompare && dirty
-              ? "bg-[var(--accent)] text-[var(--accent-fg)] hover:bg-[var(--accent-hover)]"
-              : "cursor-not-allowed bg-[var(--bg-inset)] text-[var(--fg-subtle)]",
-          )}
         >
           비교하기
-        </button>
+        </Button>
         {picked.length > 0 ? (
-          <button
-            type="button"
-            onClick={() => setPicked([])}
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius)] border border-[var(--border)] px-3 py-2 text-sm text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]"
-          >
-            <RotateCcw className="size-3.5" aria-hidden />
+          <Button variant="ghost" onClick={() => setPicked([])}>
+            <RotateCcw aria-hidden />
             선택 해제
-          </button>
+          </Button>
         ) : null}
         <Badge
           tone="neutral"
@@ -150,6 +159,6 @@ export function ComparePicker({
           카테고리가 다르면 &ldquo;직접 비교하기 어려움&rdquo;으로 안내합니다
         </Badge>
       </div>
-    </div>
+    </Card>
   );
 }

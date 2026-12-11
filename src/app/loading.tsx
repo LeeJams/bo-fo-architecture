@@ -1,8 +1,9 @@
 import { Skeleton } from "@/components/layout/Skeleton";
+import { PageShell } from "@/components/layout/PageShell";
 
 export default function Loading() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+    <PageShell>
       {/* 읽어 주는 상태. 시각적 자리표시자는 aria-hidden 입니다. */}
       <p role="status" aria-live="polite" className="sr-only">
         문서를 불러오는 중입니다.
@@ -23,6 +24,6 @@ export default function Loading() {
       <Skeleton className="mb-2 h-5 w-full" />
       <Skeleton className="mb-2 h-5 w-[88%]" />
       <Skeleton className="h-64 w-full" />
-    </div>
+    </PageShell>
   );
 }

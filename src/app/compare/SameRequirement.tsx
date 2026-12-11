@@ -12,6 +12,7 @@ import {
   ThumbsUp,
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card } from "@/components/ui/card";
 import { CodeSurface } from "@/components/code/CodeSurface";
 
 export interface PreparedVariant {
@@ -173,7 +174,7 @@ export function SameRequirement({
         ))}
       </Tabs>
 
-      <div className="mt-8 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-subtle)] p-5">
+      <Card tone="subtle" padding="md" className="mt-8">
         <h4 className="mb-4 text-base font-semibold">{closingHeading}</h4>
         <dl className="space-y-4">
           {closing.map((c) => (
@@ -185,7 +186,7 @@ export function SameRequirement({
             </div>
           ))}
         </dl>
-      </div>
+      </Card>
     </div>
   );
 }

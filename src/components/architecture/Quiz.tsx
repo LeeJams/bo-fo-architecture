@@ -3,6 +3,9 @@
 import * as React from "react";
 import { ArrowDown, Check, RotateCcw, X } from "lucide-react";
 import type { QuizItem } from "@/content/types";
+import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 export function Quiz({ items }: { items: QuizItem[] }) {
@@ -19,14 +22,10 @@ export function Quiz({ items }: { items: QuizItem[] }) {
             : `${answeredCount}/${items.length} 문항 응답 · 정답 ${correctCount}개`}
         </p>
         {answeredCount > 0 ? (
-          <button
-            type="button"
-            onClick={() => setAnswers({})}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[var(--border-strong)] px-2.5 py-1 text-xs font-medium text-[var(--fg-muted)] transition-colors hover:bg-[var(--bg-elevated)] hover:text-[var(--fg)]"
-          >
-            <RotateCcw className="size-3.5" aria-hidden />
+          <Button variant="secondary" size="sm" onClick={() => setAnswers({})}>
+            <RotateCcw aria-hidden />
             다시 풀기
-          </button>
+          </Button>
         ) : null}
       </div>
 
@@ -36,10 +35,7 @@ export function Quiz({ items }: { items: QuizItem[] }) {
         const isCorrect = picked === item.answerIndex;
 
         return (
-          <div
-            key={qi}
-            className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)] p-5"
-          >
+          <Card key={qi} padding="md">
             <fieldset>
               <legend className="mb-4 text-sm font-semibold leading-relaxed">
                 <span className="mr-2 text-[var(--accent)]">Q{qi + 1}.</span>
@@ -93,8 +89,7 @@ export function Quiz({ items }: { items: QuizItem[] }) {
             </fieldset>
 
             {answered ? (
-              <div className="mt-4 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg-subtle)] p-4">
-                <p className="mb-1.5 text-xs font-semibold text-[var(--fg-muted)]">해설</p>
+              <Callout tone="neutral" size="md" title="해설" className="mt-4">
                 <p className="text-sm leading-relaxed">{item.explanation}</p>
                 <a
                   href={`#${item.sectionAnchor}`}
@@ -103,9 +98,9 @@ export function Quiz({ items }: { items: QuizItem[] }) {
                   <ArrowDown className="size-3.5 rotate-[-45deg]" aria-hidden />
                   본문으로 이동 · {item.sectionLabel}
                 </a>
-              </div>
+              </Callout>
             ) : null}
-          </div>
+          </Card>
         );
       })}
     </div>

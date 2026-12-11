@@ -3,9 +3,12 @@
 import * as React from "react";
 import { hrefForSlug } from "@/content/architectures";
 import Link from "next/link";
-import { AlertTriangle, Link2, Monitor, Search, Server, Shuffle, X } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { AlertTriangle, Link2, Monitor, Server, Shuffle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Callout } from "@/components/ui/callout";
+import { Chip } from "@/components/ui/chip";
+import { Card } from "@/components/ui/card";
+import { SearchField } from "@/components/ui/input";
 import type { GlossaryScope } from "@/content/glossary";
 import {
   DomainFilterNav,
@@ -99,30 +102,13 @@ export function GlossaryBrowser({
         <label htmlFor="glossary-search" className="sr-only">
           용어 검색
         </label>
-        <div className="relative max-w-[44rem]">
-          <Search
-            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[var(--fg-subtle)]"
-            aria-hidden
-          />
-          <input
-            id="glossary-search"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="용어, 영문 표기, 설명으로 검색 (예: 멱등, port, 보상)"
-            className="w-full rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg-elevated)] py-2.5 pl-9 pr-10 text-sm outline-none placeholder:text-[var(--fg-subtle)] focus-visible:border-[var(--accent-border)] focus-visible:ring-2 focus-visible:ring-[var(--accent-subtle)]"
-          />
-          {query ? (
-            <button
-              type="button"
-              onClick={() => setQuery("")}
-              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-[var(--fg-subtle)] hover:text-[var(--fg)]"
-            >
-              <X className="size-4" aria-hidden />
-              <span className="sr-only">검색어 지우기</span>
-            </button>
-          ) : null}
-        </div>
+        <SearchField
+          id="glossary-search"
+          value={query}
+          onValueChange={setQuery}
+          placeholder="용어, 영문 표기, 설명으로 검색 (예: 멱등, port, 보상)"
+          className="max-w-[44rem]"
+        />
         <DomainFilterNav
           current={filter}
           counts={counts}
@@ -146,11 +132,13 @@ export function GlossaryBrowser({
       </div>
 
       {shown.length === 0 ? (
-        <p className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-subtle)] p-6 text-center text-sm text-[var(--fg-muted)]">
+        <Card asChild tone="subtle" padding="lg">
+          <p className="text-center text-sm text-[var(--fg-muted)]">
           {filter === "all"
             ? "검색 결과가 없습니다. 다른 표현으로 찾아보거나, 아키텍처 목록에서 관련 페이지를 직접 열어 보세요."
             : "이 영역에는 검색 결과가 없습니다. '전체'로 바꿔 보시면 다른 영역의 용어까지 함께 찾습니다."}
-        </p>
+          </p>
+        </Card>
       ) : (
         /*
          * 용어 카드는 각자 완결된 조각이라 가로로 나란히 두어도 읽는 순서가
@@ -161,15 +149,12 @@ export function GlossaryBrowser({
          */
         <dl className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
           {shown.map((entry) => (
-            <div
+            <Card
               key={entry.id}
               id={entry.id}
-              className={cn(
-                "scroll-mt-32 rounded-[var(--radius-lg)] border bg-[var(--bg-elevated)] p-5",
-                active === entry.id
-                  ? "border-[var(--accent-border)] shadow-[var(--shadow-sm)]"
-                  : "border-[var(--border)]",
-              )}
+              padding="md"
+              active={active === entry.id}
+              className="scroll-mt-32"
             >
               <dt className="mb-2 flex flex-wrap items-baseline gap-2">
                 <a
@@ -212,29 +197,26 @@ export function GlossaryBrowser({
                 </div>
 
                 {entry.notToConfuse ? (
-                  <p className="mt-3 rounded-[var(--radius)] border border-[var(--warn-border)] bg-[var(--warn-subtle)] p-3.5 text-[0.875rem] leading-relaxed">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--warn)]">
-                      <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
-                      혼동 주의
-                    </span>
-                    <span className="mx-1.5 text-[var(--fg-subtle)]">·</span>
+                  <Callout
+                    tone="warn"
+                    title="혼동 주의"
+                    icon={AlertTriangle}
+                    inlineTitle
+                    className="mt-3"
+                  >
                     {entry.notToConfuse}
-                  </p>
+                  </Callout>
                 ) : null}
 
                 <div className="mt-3 flex flex-wrap gap-2">
                   {entry.related.map((r) => (
-                    <Link
-                      key={r.slug}
-                      href={hrefForSlug(r.slug)}
-                      className="rounded-full border border-[var(--border)] px-2.5 py-1 text-xs text-[var(--fg-muted)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
-                    >
-                      {r.label}
-                    </Link>
+                    <Chip key={r.slug} size="sm" asChild>
+                      <Link href={hrefForSlug(r.slug)}>{r.label}</Link>
+                    </Chip>
                   ))}
                 </div>
               </dd>
-            </div>
+            </Card>
           ))}
         </dl>
       )}

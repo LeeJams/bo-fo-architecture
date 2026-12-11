@@ -3,6 +3,9 @@
 import * as React from "react";
 import Link from "next/link";
 import { RefreshCw, TriangleAlert } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { PageShell } from "@/components/layout/PageShell";
 
 /**
  * 렌더링 중 예외가 났을 때의 화면.
@@ -23,8 +26,8 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="mx-auto max-w-2xl px-4 py-20 sm:px-6">
-      <div className="rounded-[var(--radius-lg)] border border-[var(--bad-border)] bg-[var(--bad-subtle)] p-6">
+    <PageShell size="prose">
+      <Card tone="bad" padding="lg">
         <h1 className="mb-3 flex items-center gap-2 text-xl font-bold tracking-tight">
           <TriangleAlert className="size-5 shrink-0 text-[var(--bad)]" aria-hidden />
           이 문서를 여는 중에 문제가 생겼습니다
@@ -36,26 +39,16 @@ export default function Error({
         </p>
 
         <div className="mt-5 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={reset}
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)]"
-          >
-            <RefreshCw className="size-3.5" aria-hidden />
+          <Button variant="primary" onClick={reset}>
+            <RefreshCw aria-hidden />
             다시 시도
-          </button>
-          <Link
-            href="/backend"
-            className="rounded-[var(--radius)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2 text-sm font-medium transition-colors hover:text-[var(--accent)]"
-          >
-            아키텍처 목록으로
-          </Link>
-          <Link
-            href="/"
-            className="rounded-[var(--radius)] border border-[var(--border)] px-4 py-2 text-sm text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]"
-          >
-            홈으로
-          </Link>
+          </Button>
+          <Button variant="secondary" asChild>
+            <Link href="/backend">아키텍처 목록으로</Link>
+          </Button>
+          <Button variant="ghost" asChild>
+            <Link href="/">홈으로</Link>
+          </Button>
         </div>
 
         {error.digest ? (
@@ -68,7 +61,7 @@ export default function Error({
             </code>
           </details>
         ) : null}
-      </div>
-    </div>
+      </Card>
+    </PageShell>
   );
 }

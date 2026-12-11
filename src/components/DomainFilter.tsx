@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Monitor, Server } from "lucide-react";
 import type { DomainId } from "@/content/types";
+import { Chip } from "@/components/ui/chip";
+import { cn } from "@/lib/utils";
 
 /**
  * 영역(프론트엔드·백엔드)으로 거르는 공통 장치.
@@ -71,33 +73,30 @@ export function DomainFilterNav({
   return (
     <nav
       aria-label="영역으로 거르기"
-      className={`flex flex-wrap gap-2 ${className ?? ""}`}
+      className={cn("flex flex-wrap gap-2", className)}
     >
       {DOMAIN_FILTERS.map((f) => {
         const on = current === f.id;
         return (
-          <Link
-            key={f.id}
-            href={hrefFor(f.id)}
-            scroll={false}
-            aria-current={on ? "true" : undefined}
-            className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
-              on
-                ? "border-[var(--accent-border)] bg-[var(--accent-subtle)] text-[var(--accent)]"
-                : "border-[var(--border)] text-[var(--fg-muted)] hover:border-[var(--border-strong)] hover:text-[var(--fg)]"
-            }`}
-          >
-            {f.label}
-            {counts ? (
-              <span
-                className={`ml-1.5 tabular-nums ${
-                  on ? "text-[var(--accent)]/70" : "text-[var(--fg-subtle)]"
-                }`}
-              >
-                {counts[f.id]}
-              </span>
-            ) : null}
-          </Link>
+          <Chip key={f.id} state={on ? "on" : "off"} asChild>
+            <Link
+              href={hrefFor(f.id)}
+              scroll={false}
+              aria-current={on ? "true" : undefined}
+            >
+              {f.label}
+              {counts ? (
+                <span
+                  className={cn(
+                    "tabular-nums",
+                    on ? "text-[var(--accent)]/70" : "text-[var(--fg-subtle)]",
+                  )}
+                >
+                  {counts[f.id]}
+                </span>
+              ) : null}
+            </Link>
+          </Chip>
         );
       })}
     </nav>

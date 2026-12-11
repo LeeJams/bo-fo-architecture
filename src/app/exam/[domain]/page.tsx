@@ -8,6 +8,7 @@ import { EXAMS, EXAM_BY_DOMAIN } from "@/content/exams";
 import type { DomainId } from "@/content/types";
 import { DOMAIN_META } from "@/components/DomainFilter";
 import { Badge } from "@/components/ui/badge";
+import { PageShell } from "@/components/layout/PageShell";
 import { ExamRunner } from "./ExamRunner";
 
 export function generateStaticParams() {
@@ -63,7 +64,7 @@ export default async function ExamPage({
   const { label, tone, Icon } = DOMAIN_META[exam.domain];
 
   return (
-    <div className="mx-auto max-w-[52rem] px-4 py-10 sm:px-6">
+    <PageShell size="reading">
       <nav aria-label="위치" className="mb-5 text-sm text-[var(--fg-muted)]">
         <Link href="/exam" className="hover:text-[var(--accent)]">
           시험
@@ -97,6 +98,6 @@ export default async function ExamPage({
           <ArrowRight className="ml-0.5 inline size-3" aria-hidden />
         </Link>
       </p>
-    </div>
+    </PageShell>
   );
 }

@@ -8,6 +8,7 @@ import {
   domainHref,
   parseDomainParam,
 } from "@/components/DomainFilter";
+import { PageHeader, PageShell } from "@/components/layout/PageShell";
 import { PathsView, type PreparedPath } from "./PathsView";
 
 /** 전체 진도를 영역별로도 셀 수 있게, 슬러그마다 어느 쪽인지 넘깁니다. */
@@ -73,31 +74,31 @@ export default async function PathsPage({
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">학습 경로</h1>
-        <p className="mt-3 max-w-[44rem] leading-relaxed text-[var(--fg-muted)]">
+    <PageShell size="reading">
+      <PageHeader
+        title="학습 경로"
+        lead={<>
           순서가 중요한 이유는 각 아키텍처가 앞의 것이 남긴 문제를 풀기 때문입니다.
           레이어드를 먼저 보지 않으면 헥사고날이 무엇을 바꾸려는 것인지 알 수 없고,
           상태를 끌어올려 본 적이 없으면 중앙 스토어가 무엇을 대신해 주는지 알 수
           없습니다. 아래 경로들은 프론트엔드와 백엔드 각각에 대해 그 연결을 따라
           배치했습니다. 어느 쪽부터 시작해도 되고, 아래에서 한쪽만 골라 볼 수도
           있습니다 — 그러면 진도도 그 영역 기준으로 다시 셉니다.
-        </p>
-
+        </>}
+      >
         <DomainFilterNav
           current={domain}
           counts={counts}
           hrefFor={(d) => domainHref("/paths", d)}
           className="mt-5"
         />
-      </header>
+      </PageHeader>
 
       <PathsView
         paths={paths}
         domainOfSlug={DOMAIN_OF_SLUG}
         filter={domain}
       />
-    </div>
+    </PageShell>
   );
 }

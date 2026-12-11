@@ -93,16 +93,28 @@ export function SiteHeader() {
           id="mobile-nav"
           className="scrollbar-thin max-h-[70vh] overflow-y-auto border-t border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-4 lg:hidden"
         >
+          {/* 지금 어느 칸에 있는지는 넓은 화면에서만 표시되고 있었습니다.
+              메뉴를 접어 쓰는 좁은 화면일수록 더 필요한 표시입니다. */}
           <nav aria-label="주요 (모바일)" className="mb-5 grid grid-cols-2 gap-2">
-            {NAV.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="rounded-[var(--radius)] border border-[var(--border)] px-3 py-2.5 text-sm font-medium"
-              >
-                {item.label}
-              </Link>
-            ))}
+            {NAV.map((item) => {
+              const active = pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setOpen(false)}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "rounded-[var(--radius)] border px-3 py-2.5 text-sm font-medium transition-colors",
+                    active
+                      ? "border-[var(--accent-border)] bg-[var(--accent-subtle)] text-[var(--accent)]"
+                      : "border-[var(--border)] text-[var(--fg-muted)]",
+                  )}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
           {activeDomain ? <CategoryNav domain={activeDomain} /> : null}
         </div>

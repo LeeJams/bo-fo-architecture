@@ -5,6 +5,8 @@ import { hrefForSlug } from "@/content/architectures";
 import { BookOpen } from "lucide-react";
 import { GLOSSARY_BY_ID } from "@/content/glossary";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Callout } from "@/components/ui/callout";
+import { Chip } from "@/components/ui/chip";
 
 /**
  * Inline glossary term. Renders as a button so it is reachable by keyboard,
@@ -50,28 +52,20 @@ export function Term({ id, children }: { id: string; children?: React.ReactNode 
         </div>
 
         {term.notToConfuse ? (
-          <p className="mb-3 rounded-[var(--radius)] border border-[var(--warn-border)] bg-[var(--warn-subtle)] p-3 text-[0.875rem] leading-relaxed">
-            <span className="font-semibold text-[var(--warn)]">혼동 주의 · </span>
+          <Callout tone="warn" title="혼동 주의" inlineTitle className="mb-3">
             {term.notToConfuse}
-          </p>
+          </Callout>
         ) : null}
 
         <div className="flex flex-wrap gap-2">
           {term.related.map((r) => (
-            <Link
-              key={r.slug}
-              href={hrefForSlug(r.slug)}
-              className="rounded-full border border-[var(--border)] px-2.5 py-1 text-xs text-[var(--fg-muted)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
-            >
-              {r.label}
-            </Link>
+            <Chip key={r.slug} size="sm" asChild>
+              <Link href={hrefForSlug(r.slug)}>{r.label}</Link>
+            </Chip>
           ))}
-          <Link
-            href={`/glossary#${term.id}`}
-            className="rounded-full border border-[var(--border)] px-2.5 py-1 text-xs text-[var(--fg-muted)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
-          >
-            용어 사전
-          </Link>
+          <Chip size="sm" asChild>
+            <Link href={`/glossary#${term.id}`}>용어 사전</Link>
+          </Chip>
         </div>
       </PopoverContent>
     </Popover>

@@ -32,7 +32,9 @@ import {
 import { highlight } from "@/lib/shiki";
 import { TermText } from "@/components/architecture/TermText";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
+import { Card } from "@/components/ui/card";
 import {
   Accordion,
   AccordionContent,
@@ -241,15 +243,16 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
             </div>
           </dl>
 
-          <div className="mt-3 rounded-[var(--radius)] border border-[var(--info-border)] bg-[var(--info-subtle)] p-4">
-            <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[var(--info)]">
-              <Layers className="size-3.5" aria-hidden />
-              분류 · {concern.label}
-            </p>
+          <Callout
+            tone="info"
+            title={`분류 · ${concern.label}`}
+            icon={Layers}
+            className="mt-3"
+          >
             <p className="text-sm leading-relaxed">
               <TermText>{arch.classificationNote}</TermText>
             </p>
-          </div>
+          </Callout>
 
           <div className="mt-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg-elevated)] p-4">
             <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-[var(--fg-subtle)]">
@@ -284,13 +287,14 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
               title={arch.title}
               href={hrefOf(arch)}
             />
-            <Link
-              href={`/compare?items=${arch.slug}`}
-              className="inline-flex h-10 items-center gap-2 rounded-[var(--radius)] border border-[var(--border-strong)] px-4 text-sm font-medium transition-colors hover:bg-[var(--bg-subtle)]"
-            >
-              다른 구조와 비교하기
-              <ArrowRight className="size-4" aria-hidden />
-            </Link>
+            {/* 비교 페이지가 읽는 질의 값은 `pick` 입니다. `items` 로
+                보내면 아무것도 고르지 않은 화면이 열립니다. */}
+            <Button variant="secondary" asChild>
+              <Link href={`/compare?pick=${arch.slug}`}>
+                다른 구조와 비교하기
+                <ArrowRight aria-hidden />
+              </Link>
+            </Button>
           </div>
         </header>
 
@@ -349,8 +353,8 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
           >
             <div className="space-y-4">
               {arch.components.map((c) => (
-                <Card key={c.name}>
-                  <CardContent className="p-5">
+                <Card key={c.name} padding="md">
+                  <div>
                     <h3 className="mb-3 text-base font-semibold">{c.name}</h3>
                     <dl className="grid gap-4 sm:grid-cols-2">
                       <div className="sm:col-span-2">
@@ -398,7 +402,7 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
                         </dd>
                       </div>
                     </dl>
-                  </CardContent>
+                  </div>
                 </Card>
               ))}
             </div>
@@ -606,7 +610,7 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
             lead="규모만으로 판단하지 마세요. 변경 빈도, 도메인 복잡도, 팀 구조와 운영 역량을 함께 봐야 합니다."
           >
             <div className="grid gap-5 lg:grid-cols-2">
-              <div className="rounded-[var(--radius-lg)] border border-[var(--good-border)] bg-[var(--good-subtle)] p-5">
+              <Card tone="good" padding="md">
                 <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[var(--good)]">
                   <Plus className="size-4" aria-hidden />
                   이럴 때 유용합니다
@@ -621,9 +625,9 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </Card>
 
-              <div className="rounded-[var(--radius-lg)] border border-[var(--bad-border)] bg-[var(--bad-subtle)] p-5">
+              <Card tone="bad" padding="md">
                 <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[var(--bad)]">
                   <Minus className="size-4" aria-hidden />
                   이럴 때는 오히려 복잡해집니다
@@ -638,7 +642,7 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </Card>
             </div>
 
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -678,9 +682,9 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
                       />
                       <span>
                         “{m.claim}”
-                        <span className="ml-2 inline-block rounded-full border border-[var(--border-strong)] px-2 py-0.5 text-[0.75rem] font-semibold text-[var(--fg-muted)]">
+                        <Badge tone="outline" className="ml-2">
                           {m.verdict}
-                        </span>
+                        </Badge>
                       </span>
                     </span>
                   </AccordionTrigger>
@@ -737,7 +741,7 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
 
           {/* ── 6-12 정리 + 퀴즈 ────────────────────────── */}
           <Section id="summary" title="핵심 정리와 이해도 확인">
-            <div className="mb-8 rounded-[var(--radius-lg)] border border-[var(--accent-border)] bg-[var(--accent-subtle)] p-5">
+            <Card tone="accent" padding="md" className="mb-8">
               <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[var(--accent)]">
                 <BookMarked className="size-4" aria-hidden />
                 핵심 요약
@@ -754,7 +758,7 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
                   </li>
                 ))}
               </ol>
-            </div>
+            </Card>
 
             <h3 className="mb-4 text-base font-semibold">이해도 확인</h3>
             <Quiz items={arch.quiz} />

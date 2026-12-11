@@ -22,6 +22,9 @@ import {
 import { cn } from "@/lib/utils";
 import { useProgress } from "@/lib/progress";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Chip } from "@/components/ui/chip";
+import { Card } from "@/components/ui/card";
 import { Term } from "@/components/architecture/Term";
 import { examHref } from "@/content/exams";
 import {
@@ -120,14 +123,8 @@ function StepCard({
         {done ? <CheckCircle2 className="size-4 sm:size-5" /> : index + 1}
       </span>
 
-      <article
-        className={cn(
-          "mb-5 rounded-[var(--radius-lg)] border bg-[var(--bg-elevated)] p-4 sm:p-5",
-          isNext
-            ? "border-[var(--accent-border)] shadow-[var(--shadow-sm)]"
-            : "border-[var(--border)]",
-        )}
-      >
+      <Card asChild padding="smUp" active={isNext}>
+        <article className="mb-5">
         <div className="mb-2 flex flex-wrap items-center gap-2">
           {done ? (
             <Badge tone="good">
@@ -218,24 +215,23 @@ function StepCard({
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2">
-          <Link
-            href={stepHref(step.slug, pathId)}
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--accent)] px-3 py-1.5 text-sm font-semibold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)]"
-          >
-            {done ? "다시 보기" : "읽기"}
-            <ArrowRight className="size-3.5" aria-hidden />
-          </Link>
-          {step.compare ? (
-            <Link
-              href={`/compare?pick=${step.compare.pick.join(",")}`}
-              className="inline-flex items-center gap-1.5 rounded-[var(--radius)] border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--fg-muted)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
-            >
-              <Scale className="size-3.5" aria-hidden />
-              {step.compare.label}
+          <Button variant="primary" size="sm" asChild>
+            <Link href={stepHref(step.slug, pathId)}>
+              {done ? "다시 보기" : "읽기"}
+              <ArrowRight aria-hidden />
             </Link>
+          </Button>
+          {step.compare ? (
+            <Button variant="secondary" size="sm" asChild>
+              <Link href={`/compare?pick=${step.compare.pick.join(",")}`}>
+                <Scale aria-hidden />
+                {step.compare.label}
+              </Link>
+            </Button>
           ) : null}
         </div>
-      </article>
+        </article>
+      </Card>
     </li>
   );
 }
@@ -259,7 +255,8 @@ function PathBlock({
       className="scroll-mt-24"
       id={path.id}
     >
-      <header className="mb-6 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)] p-5 sm:p-6">
+      <Card asChild padding="mdUp">
+        <header className="mb-6">
         <div className="flex flex-wrap items-center gap-2.5">
           <h3
             id={`path-${path.id}`}
@@ -302,27 +299,25 @@ function PathBlock({
         </div>
 
         {nextStep ? (
-          <Link
-            href={stepHref(nextStep.slug, path.id)}
-            className="mt-4 inline-flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)]"
-          >
-            <Play className="size-3.5" aria-hidden />
-            {doneSlugs.length === 0 ? "이 경로 시작하기" : "이어서 보기"} ·{" "}
-            {nextStep.title}
-          </Link>
+          <Button variant="primary" className="mt-4" asChild>
+            <Link href={stepHref(nextStep.slug, path.id)}>
+              <Play aria-hidden />
+              {doneSlugs.length === 0 ? "이 경로 시작하기" : "이어서 보기"} ·{" "}
+              {nextStep.title}
+            </Link>
+          </Button>
         ) : (
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <p className="inline-flex items-center gap-1.5 rounded-[var(--radius)] border border-[var(--good-border)] bg-[var(--good-subtle)] px-4 py-2 text-sm font-semibold text-[var(--good)]">
+            <p className="inline-flex h-10 items-center gap-1.5 rounded-[var(--radius)] border border-[var(--good-border)] bg-[var(--good-subtle)] px-4 text-sm font-semibold text-[var(--good)]">
               <Flag className="size-3.5" aria-hidden />이 경로를 모두 마쳤습니다
             </p>
             {/* 다 읽었으면 다음은 확인입니다. */}
-            <Link
-              href={examHref(path.domain)}
-              className="inline-flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)]"
-            >
-              <Target className="size-3.5" aria-hidden />
-              종합 시험으로 확인하기
-            </Link>
+            <Button variant="primary" asChild>
+              <Link href={examHref(path.domain)}>
+                <Target aria-hidden />
+                종합 시험으로 확인하기
+              </Link>
+            </Button>
           </div>
         )}
 
@@ -362,7 +357,8 @@ function PathBlock({
             </dd>
           </div>
         </dl>
-      </header>
+        </header>
+      </Card>
 
       <ol className="list-none">
         {path.steps.map((step, i) => (
@@ -377,7 +373,7 @@ function PathBlock({
         ))}
       </ol>
 
-      <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-subtle)] p-5">
+      <Card tone="subtle" padding="md">
         <p className="mb-1.5 flex items-center gap-1.5 text-sm font-semibold">
           <Flag className="size-4 shrink-0 text-[var(--accent)]" aria-hidden />
           경로를 마친 뒤
@@ -385,7 +381,7 @@ function PathBlock({
         <p className="text-[0.875rem] leading-relaxed text-[var(--fg-muted)]">
           {path.afterward}
         </p>
-      </div>
+      </Card>
     </section>
   );
 }
@@ -439,7 +435,7 @@ export function PathsView({
   return (
     <div className="space-y-14">
       {/* ── 전체 진도 · 이어서 보기 · 초기화 ──────────────── */}
-      <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)] p-5">
+      <Card padding="md">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-[14rem] flex-1">
             <p className="mb-2 text-sm font-semibold">
@@ -450,50 +446,42 @@ export function PathsView({
 
           <div className="flex flex-wrap items-center gap-2">
             {lastInScope ? (
-              <Link
-                href={lastInScope.href}
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius)] border border-[var(--accent-border)] bg-[var(--accent-subtle)] px-3 py-2 text-sm font-medium text-[var(--accent)]"
+              <Button
+                variant="secondary"
+                className="border-[var(--accent-border)] bg-[var(--accent-subtle)] text-[var(--accent)] hover:bg-[var(--accent-subtle)]"
+                asChild
               >
-                <Play className="size-3.5" aria-hidden />
-                이어서 보기 · {lastInScope.title}
-              </Link>
+                <Link href={lastInScope.href}>
+                  <Play aria-hidden />
+                  이어서 보기 · {lastInScope.title}
+                </Link>
+              </Button>
             ) : null}
 
             {confirming ? (
               <span className="inline-flex items-center gap-2">
-                <button
-                  type="button"
+                <Button
+                  variant="danger"
                   onClick={() => {
                     reset();
                     setConfirming(false);
                   }}
-                  className="rounded-[var(--radius)] border border-[var(--bad-border)] bg-[var(--bad-subtle)] px-3 py-2 text-sm font-semibold text-[var(--bad)]"
                 >
                   정말 초기화
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirming(false)}
-                  className="rounded-[var(--radius)] border border-[var(--border)] px-3 py-2 text-sm text-[var(--fg-muted)]"
-                >
+                </Button>
+                <Button variant="ghost" onClick={() => setConfirming(false)}>
                   취소
-                </button>
+                </Button>
               </span>
             ) : (
-              <button
-                type="button"
+              <Button
+                variant="outline"
                 onClick={() => setConfirming(true)}
                 disabled={completed.length === 0 && !last}
-                className={cn(
-                  "inline-flex items-center gap-1.5 rounded-[var(--radius)] border border-[var(--border)] px-3 py-2 text-sm transition-colors",
-                  completed.length === 0 && !last
-                    ? "cursor-not-allowed text-[var(--fg-subtle)]"
-                    : "text-[var(--fg-muted)] hover:text-[var(--fg)]",
-                )}
               >
-                <RotateCcw className="size-3.5" aria-hidden />
+                <RotateCcw aria-hidden />
                 진도 초기화
-              </button>
+              </Button>
             )}
           </div>
         </div>
@@ -506,19 +494,17 @@ export function PathsView({
             ? "초기화하면 완료 표시와 '이어서 보기' 기록이 모두 지워집니다. 되돌릴 수 없습니다."
             : "진도는 이 브라우저에만 저장됩니다. 서버로 보내지 않고, 가입도 필요 없습니다."}
         </p>
-      </div>
+      </Card>
 
       {/* ── 경로 바로가기 ─────────────────────────────────── */}
       <div className="!mt-8">
         <nav aria-label="경로 바로가기" className="flex flex-wrap gap-2">
           {shown.map((p) => (
-            <Link
-              key={p.id}
-              href={`#${p.id}`}
-              className="rounded-full border border-[var(--border)] px-3 py-1.5 text-[0.875rem] text-[var(--fg-muted)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
-            >
-              {p.title} · {p.steps.length}단계
-            </Link>
+            <Chip key={p.id} asChild>
+              <Link href={`#${p.id}`}>
+                {p.title} · {p.steps.length}단계
+              </Link>
+            </Chip>
           ))}
         </nav>
       </div>

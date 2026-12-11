@@ -8,6 +8,7 @@ import type {
   DiagramNode,
   NodeKind,
 } from "@/content/types";
+import { cardVariants } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 /* ── geometry ─────────────────────────────────────────────
@@ -182,7 +183,10 @@ export function ArchDiagram({ model, activeNodeId, title }: ArchDiagramProps) {
       {/* ── diagram (md and up) ──────────────────────────── */}
       <div className="hidden md:block">
         <div
-          className="relative w-full overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-subtle)] p-2"
+          className={cn(
+            cardVariants({ tone: "subtle" }),
+            "relative w-full overflow-hidden p-2",
+          )}
           role="img"
           aria-label={`${title} 구조도`}
           aria-describedby={describedById}

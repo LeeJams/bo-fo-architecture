@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { ArrowRight, Play } from "lucide-react";
 import { useProgress } from "@/lib/progress";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 /**
  * 진도가 있을 때만 나타나는 "이어서 보기" 카드.
@@ -16,7 +18,7 @@ export function HomeContinue({ total }: { total: number }) {
   if (!last && completed.length === 0) return null;
 
   return (
-    <div className="mb-10 rounded-[var(--radius-lg)] border border-[var(--accent-border)] bg-[var(--accent-subtle)] p-5">
+    <Card tone="accent" padding="md" className="mb-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm font-semibold text-[var(--accent)]">
@@ -29,23 +31,25 @@ export function HomeContinue({ total }: { total: number }) {
         </div>
         <div className="flex flex-wrap gap-2">
           {last ? (
-            <Link
-              href={last.href}
-              className="inline-flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--accent)] px-4 py-2 text-sm font-semibold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)]"
-            >
-              <Play className="size-3.5" aria-hidden />
-              이어서 보기
-            </Link>
+            <Button variant="primary" asChild>
+              <Link href={last.href}>
+                <Play aria-hidden />
+                이어서 보기
+              </Link>
+            </Button>
           ) : null}
-          <Link
-            href="/paths"
-            className="inline-flex items-center gap-1.5 rounded-[var(--radius)] border border-[var(--accent-border)] bg-[var(--bg-elevated)] px-4 py-2 text-sm font-medium transition-colors hover:text-[var(--accent)]"
+          <Button
+            variant="secondary"
+            className="border-[var(--accent-border)]"
+            asChild
           >
-            학습 경로에서 진도 보기
-            <ArrowRight className="size-3.5" aria-hidden />
-          </Link>
+            <Link href="/paths">
+              학습 경로에서 진도 보기
+              <ArrowRight aria-hidden />
+            </Link>
+          </Button>
         </div>
       </div>
-    </div>
+    </Card>
   );
 }

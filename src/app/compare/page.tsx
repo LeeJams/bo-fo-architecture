@@ -9,6 +9,9 @@ import { SAME_SCREEN } from "@/content/comparisons/same-requirement-frontend";
 import { highlight } from "@/lib/shiki";
 import { Badge } from "@/components/ui/badge";
 import { Section } from "@/components/architecture/Section";
+import { Callout } from "@/components/ui/callout";
+import { Card } from "@/components/ui/card";
+import { PageHeader, PageShell } from "@/components/layout/PageShell";
 import {
   DOMAIN_META,
   DomainFilterNav,
@@ -151,10 +154,10 @@ export default async function ComparePage({
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <header className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">아키텍처 비교</h1>
-        <p className="mt-3 max-w-[44rem] leading-relaxed text-[var(--fg-muted)]">
+    <PageShell size="wide">
+      <PageHeader
+        title="아키텍처 비교"
+        lead={<>
           이 페이지는 순위를 매기지 않습니다. 항목마다 잘 맞는 상황이 다르고, 그
           상황을 아는 것은 읽는 쪽이기 때문입니다. 대신 같은 질문을 양쪽에 던져
           무엇이 어떻게 다른지 나란히 보여 줍니다. 서로 다른 층위의 항목을
@@ -162,8 +165,8 @@ export default async function ComparePage({
           밝히고, 왜 그런지와 어떻게 함께 쓰이는지를 설명합니다. 아래에서 한쪽
           영역만 골라 보면 조합 목록과 고를 수 있는 항목, 코드 예시까지 그
           영역의 것만 남습니다.
-        </p>
-
+        </>}
+      >
         <DomainFilterNav
           current={domain}
           counts={{
@@ -174,14 +177,14 @@ export default async function ComparePage({
           hrefFor={(d) => hrefFor(picked, d)}
           className="mt-5"
         />
-      </header>
+      </PageHeader>
 
       {/* ── 결과가 있으면 가장 먼저 보여 줍니다 ─────────────── */}
       {model ? (
         <div className="mb-10">
           <ComparisonView model={model} />
           {outsideFilter && outsideFilter.length > 0 ? (
-            <p className="mt-3 rounded-[var(--radius)] border border-[var(--info-border)] bg-[var(--info-subtle)] px-4 py-3 text-[0.875rem] leading-relaxed">
+            <Callout tone="info" className="mt-3">
               이 비교에는 지금 거른 영역 밖의 항목이 들어 있습니다 —{" "}
               {outsideFilter
                 .map((slug) => BY_SLUG.get(slug)!.title)
@@ -194,7 +197,7 @@ export default async function ComparePage({
               >
                 전체로 보기
               </Link>
-            </p>
+            </Callout>
           ) : null}
         </div>
       ) : null}
@@ -213,16 +216,19 @@ export default async function ComparePage({
             const active = c.id === findPreset(picked)?.id;
             return (
               <li key={c.id}>
-                <Link
-                  href={hrefFor(c.slugs, domain)}
-                  scroll={false}
-                  aria-current={active ? "true" : undefined}
-                  className={`flex h-full flex-col rounded-[var(--radius-lg)] border p-4 transition-colors ${
-                    active
-                      ? "border-[var(--accent-border)] bg-[var(--accent-subtle)]"
-                      : "border-[var(--border)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)]"
-                  }`}
+                <Card
+                  asChild
+                  padding="sm"
+                  tone={active ? "accent" : "default"}
+                  interactive={!active}
+                  className="h-full"
                 >
+                  <Link
+                    href={hrefFor(c.slugs, domain)}
+                    scroll={false}
+                    aria-current={active ? "true" : undefined}
+                    className="flex flex-col"
+                  >
                   <div className="mb-2 flex items-start justify-between gap-2">
                     <span className="flex items-center gap-1.5 font-semibold">
                       <Scale className="size-4 shrink-0 text-[var(--fg-muted)]" aria-hidden />
@@ -257,7 +263,8 @@ export default async function ComparePage({
                         : ""}
                     </span>
                   </p>
-                </Link>
+                  </Link>
+                </Card>
               </li>
             );
           })}
@@ -324,6 +331,6 @@ export default async function ComparePage({
         />
       </Section>
       ) : null}
-    </div>
+    </PageShell>
   );
 }

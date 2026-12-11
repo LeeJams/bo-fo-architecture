@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { EXAMS, countByTier } from "@/content/exams";
 import { EXAM_LEVELS } from "@/content/exams/levels";
 import { ExamIndex } from "./ExamIndex";
+import { PageHeader, PageShell } from "@/components/layout/PageShell";
 
 export const metadata: Metadata = {
   title: "시험",
@@ -22,20 +23,13 @@ export default function ExamIndexPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-[52rem] px-4 py-10 sm:px-6">
-      <header className="mb-8">
-        <h1 className="mb-3 text-3xl font-bold tracking-tight sm:text-4xl">
-          시험
-        </h1>
-        <p className="max-w-[44rem] text-[0.9375rem] leading-relaxed text-[var(--fg-muted)]">
-          상세 페이지마다 있는 3문짜리 퀴즈는 그 페이지를 읽었는지 확인합니다.
-          이 시험은 다릅니다 &mdash; 여러 아키텍처를 가로질러, 상황을 보고 고를
-          수 있는지와 비슷해 보이는 둘을 구분할 수 있는지를 묻습니다. 그래서
-          어렵습니다. 한 페이지만 읽고 오면 절반을 넘기기 어렵습니다.
-        </p>
-      </header>
+    <PageShell size="reading">
+      <PageHeader
+        title="시험"
+        lead="상세 페이지마다 있는 3문짜리 퀴즈는 그 페이지를 읽었는지 확인합니다. 이 시험은 다릅니다 — 여러 아키텍처를 가로질러, 상황을 보고 고를 수 있는지와 비슷해 보이는 둘을 구분할 수 있는지를 묻습니다. 그래서 어렵습니다. 한 페이지만 읽고 오면 절반을 넘기기 어렵습니다."
+      />
 
       <ExamIndex exams={exams} levels={EXAM_LEVELS} />
-    </div>
+    </PageShell>
   );
 }

@@ -6,6 +6,9 @@ import { useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, Flag, Route, Target } from "lucide-react";
 import { examHref } from "@/content/exams";
 import type { DomainId } from "@/content/types";
+import { Chip } from "@/components/ui/chip";
+import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 /**
  * 학습 경로를 따라 읽는 중일 때, 상세 페이지 안에서 바로 다음 단계로
@@ -68,10 +71,8 @@ export function PathNav({
 
   if (!current) {
     return (
-      <nav
-        aria-label="이 글이 속한 학습 경로"
-        className="mt-10 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-subtle)] p-5"
-      >
+      <Card asChild tone="subtle" padding="md">
+        <nav aria-label="이 글이 속한 학습 경로" className="mt-10">
         <p className="mb-3 flex items-center gap-1.5 text-sm font-semibold">
           <Route className="size-4 shrink-0 text-[var(--accent)]" aria-hidden />
           이 글은 학습 경로 {positions.length}개에 들어 있습니다
@@ -79,28 +80,26 @@ export function PathNav({
         <ul className="flex flex-wrap gap-2">
           {positions.map((p) => (
             <li key={p.pathId}>
-              <Link
-                href={withPath(selfHref, p.pathId)}
-                className="inline-flex items-center gap-1.5 rounded-[var(--radius)] border border-[var(--border)] px-3 py-1.5 text-[0.875rem] text-[var(--fg-muted)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
-              >
-                {p.pathTitle} · {p.index + 1}/{p.total}단계로 읽기
-                <ArrowRight className="size-3.5" aria-hidden />
-              </Link>
+              <Chip asChild>
+                <Link href={withPath(selfHref, p.pathId)}>
+                  {p.pathTitle} · {p.index + 1}/{p.total}단계로 읽기
+                  <ArrowRight aria-hidden />
+                </Link>
+              </Chip>
             </li>
           ))}
         </ul>
         <p className="mt-3 text-xs text-[var(--fg-subtle)]">
           경로를 고르면 아래에 이전·다음 단계가 생겨 바로 이어 볼 수 있습니다.
         </p>
-      </nav>
+        </nav>
+      </Card>
     );
   }
 
   return (
-    <nav
-      aria-label="학습 경로에서 이어 보기"
-      className="mt-10 rounded-[var(--radius-lg)] border border-[var(--accent-border)] bg-[var(--accent-subtle)] p-5"
-    >
+    <Card asChild tone="accent" padding="md">
+      <nav aria-label="학습 경로에서 이어 보기" className="mt-10">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <p className="flex items-center gap-1.5 text-sm font-semibold text-[var(--accent)]">
           <Route className="size-4 shrink-0" aria-hidden />
@@ -195,7 +194,8 @@ export function PathNav({
           <ArrowRight className="size-3.5 shrink-0" aria-hidden />
         </Link>
       </div>
-    </nav>
+      </nav>
+    </Card>
   );
 }
 
@@ -208,11 +208,10 @@ export function PathNav({
  */
 export function PathNavFallback({ hasNext }: { hasNext: boolean }) {
   return (
-    <div
+    <Card
       aria-hidden
-      className={`mt-10 rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-subtle)] ${
-        hasNext ? "h-[17rem]" : "h-[10.5rem]"
-      }`}
+      tone="subtle"
+      className={cn("mt-10", hasNext ? "h-[17rem]" : "h-[10.5rem]")}
     />
   );
 }

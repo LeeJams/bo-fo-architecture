@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Check, Clock, Search, SlidersHorizontal, X } from "lucide-react";
+import { Check, Clock, SlidersHorizontal, X } from "lucide-react";
 import type { ArchitectureSummary } from "@/content/architectures";
 import {
   CONCERNS,
@@ -12,7 +12,11 @@ import {
 import type { CategoryId, DifficultyId, DomainId } from "@/content/types";
 import { useProgress } from "@/lib/progress";
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
+import { Card } from "@/components/ui/card";
+import { ToggleChip } from "@/components/ui/chip";
+import { SearchField } from "@/components/ui/input";
 
 const DIFFICULTY_TONE = {
   intro: "good",
@@ -53,20 +57,13 @@ export function ArchitectureBrowser({
   return (
     <div>
       {/* ── search ───────────────────────────────────────── */}
-      <div className="relative mb-4">
-        <Search
-          className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-[var(--fg-subtle)]"
-          aria-hidden
-        />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="이름, 해결하는 문제, 구성 요소로 검색 (예: 포트, 재고, 이벤트)"
-          aria-label="아키텍처 검색"
-          className="w-full rounded-[var(--radius)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] py-2.5 pl-10 pr-4 text-sm placeholder:text-[var(--fg-subtle)]"
-        />
-      </div>
+      <SearchField
+        value={query}
+        onValueChange={setQuery}
+        placeholder="이름, 해결하는 문제, 구성 요소로 검색 (예: 포트, 재고, 이벤트)"
+        aria-label="아키텍처 검색"
+        className="mb-4"
+      />
 
       {/* ── filters ──────────────────────────────────────── */}
       <div className="mb-6 space-y-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg-subtle)] p-4">
@@ -81,20 +78,15 @@ export function ArchitectureBrowser({
             {categoryList.map((c) => {
               const on = categories.includes(c.id);
               return (
-                <button
+                <ToggleChip
                   key={c.id}
-                  type="button"
-                  aria-pressed={on}
+                  size="sm"
+                  pressed={on}
                   onClick={() => toggle(categories, c.id, setCategories)}
-                  className={cn(
-                    "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
-                    on
-                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
-                      : "border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--fg-muted)] hover:text-[var(--fg)]",
-                  )}
                 >
+                  {on ? <Check aria-hidden /> : null}
                   {c.label}
-                </button>
+                </ToggleChip>
               );
             })}
           </div>
@@ -106,39 +98,35 @@ export function ArchitectureBrowser({
             {DIFFICULTIES.map((d) => {
               const on = levels.includes(d.id);
               return (
-                <button
+                <ToggleChip
                   key={d.id}
-                  type="button"
-                  aria-pressed={on}
+                  size="sm"
+                  pressed={on}
                   title={d.description}
                   onClick={() => toggle(levels, d.id, setLevels)}
-                  className={cn(
-                    "rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
-                    on
-                      ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
-                      : "border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--fg-muted)] hover:text-[var(--fg)]",
-                  )}
                 >
+                  {on ? <Check aria-hidden /> : null}
                   {d.label}
-                </button>
+                </ToggleChip>
               );
             })}
           </div>
         </fieldset>
 
         {hasFilters ? (
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={() => {
               setQuery("");
               setCategories([]);
               setLevels([]);
             }}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent)] hover:underline"
+            className="-ml-2 text-[var(--accent)] hover:text-[var(--accent)]"
           >
-            <X className="size-3.5" aria-hidden />
+            <X aria-hidden />
             필터 초기화
-          </button>
+          </Button>
         ) : null}
       </div>
 
@@ -149,12 +137,12 @@ export function ArchitectureBrowser({
 
       {/* ── results, grouped by category ─────────────────── */}
       {filtered.length === 0 ? (
-        <div className="rounded-[var(--radius-lg)] border border-dashed border-[var(--border-strong)] p-10 text-center">
+        <Card tone="dashed" className="p-10 text-center">
           <p className="mb-1 font-medium">조건에 맞는 항목이 없습니다.</p>
           <p className="text-sm text-[var(--fg-muted)]">
             검색어를 줄이거나 필터를 해제해 보세요.
           </p>
-        </div>
+        </Card>
       ) : (
         <div className="space-y-10">
           {categoryList.map((category) => {
@@ -171,20 +159,31 @@ export function ArchitectureBrowser({
                 <p className="mb-1 mt-1 text-sm leading-relaxed text-[var(--fg-muted)]">
                   {category.description}
                 </p>
-                <p className="mb-4 rounded-[var(--radius)] border border-[var(--info-border)] bg-[var(--info-subtle)] px-3 py-2 text-xs leading-relaxed">
-                  <span className="font-semibold text-[var(--info)]">비교 가능성 · </span>
+                <Callout
+                  tone="info"
+                  size="sm"
+                  title="비교 가능성"
+                  inlineTitle
+                  className="mb-4"
+                >
                   {category.comparability}
-                </p>
+                </Callout>
 
                 <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                   {group.map((item) => {
                     const done = completed.includes(item.slug);
                     return (
                       <li key={item.slug}>
-                        <Link
-                          href={`/${item.domain}/${item.slug}`}
-                          className="flex h-full flex-col rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)] p-4 transition-colors hover:border-[var(--accent-border)] hover:bg-[var(--accent-subtle)]"
+                        <Card
+                          asChild
+                          interactive
+                          padding="sm"
+                          className="h-full hover:bg-[var(--accent-subtle)]"
                         >
+                          <Link
+                            href={`/${item.domain}/${item.slug}`}
+                            className="flex flex-col"
+                          >
                           <div className="mb-2 flex items-start justify-between gap-2">
                             <h3 className="text-base font-semibold leading-snug">
                               {item.title}
@@ -211,7 +210,8 @@ export function ArchitectureBrowser({
                               {item.readingMinutes}분
                             </Badge>
                           </div>
-                        </Link>
+                          </Link>
+                        </Card>
                       </li>
                     );
                   })}

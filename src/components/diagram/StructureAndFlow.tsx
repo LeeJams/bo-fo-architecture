@@ -4,6 +4,8 @@ import * as React from "react";
 import { AlertTriangle, ArrowDownRight, Code2, MapPin } from "lucide-react";
 import type { DiagramModel, FlowStep } from "@/content/types";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { ArchDiagram } from "./ArchDiagram";
 
 interface StructureAndFlowProps {
@@ -63,14 +65,12 @@ export function StructureAndFlow({ model, flow, title }: StructureAndFlowProps) 
         </ol>
 
         {step ? (
-          <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)] p-5">
+          <Card padding="md">
             <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h4 className="text-base font-semibold">
                 {activeStep + 1}. {step.title}
               </h4>
-              <span className="rounded-full border border-[var(--accent-border)] bg-[var(--accent-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--accent)]">
-                {step.actor}
-              </span>
+              <Badge tone="accent">{step.actor}</Badge>
             </div>
 
             <dl className="grid gap-4 sm:grid-cols-2">
@@ -112,7 +112,7 @@ export function StructureAndFlow({ model, flow, title }: StructureAndFlowProps) 
                 </dd>
               </div>
             </dl>
-          </div>
+          </Card>
         ) : null}
       </div>
     </div>

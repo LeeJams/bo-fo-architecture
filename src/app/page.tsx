@@ -23,6 +23,11 @@ import { GLOSSARY } from "@/content/glossary";
 import { COMPARISONS } from "@/content/comparisons";
 import { LEARNING_PATHS } from "@/content/learning-paths";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
+import { Chip } from "@/components/ui/chip";
+import { Card } from "@/components/ui/card";
+import { PageHeader, PageShell } from "@/components/layout/PageShell";
 import { HomeContinue } from "./HomeContinue";
 
 export const metadata: Metadata = {
@@ -78,15 +83,18 @@ export default function Home() {
   const totalSources = ARCHITECTURES.reduce((n, a) => n + a.sources.length, 0);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+    <PageShell>
       {/* ── 머리말 ───────────────────────────────────────── */}
-      <header className="mb-10">
-        <Badge tone="accent" className="mb-4">
-          주문 관리 시스템(OMS) 하나로 전부 설명합니다
-        </Badge>
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
-          아키텍처 가이드
-        </h1>
+      <PageHeader
+        size="hero"
+        className="mb-10"
+        title="아키텍처 가이드"
+        eyebrow={
+          <Badge tone="accent">
+            주문 관리 시스템(OMS) 하나로 전부 설명합니다
+          </Badge>
+        }
+      >
         <p className="mt-5 max-w-[44rem] text-lg leading-relaxed text-[var(--fg-muted)]">
           아키텍처를 &lsquo;이름과 장단점&rsquo;으로 외우면 막상 설계할 때 쓰이지
           않습니다. 이 사이트는 모든 아키텍처를 같은 순서로 설명합니다 —{" "}
@@ -106,19 +114,15 @@ export default function Home() {
         </p>
 
         <div className="mt-7 flex flex-wrap gap-3">
-          <Link
-            href="/paths"
-            className="inline-flex items-center gap-2 rounded-[var(--radius)] bg-[var(--accent)] px-5 py-2.5 font-semibold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)]"
-          >
-            학습 경로로 시작하기
-            <ArrowRight className="size-4" aria-hidden />
-          </Link>
-          <Link
-            href="/frontend"
-            className="inline-flex items-center gap-2 rounded-[var(--radius)] border border-[var(--border-strong)] px-5 py-2.5 font-medium transition-colors hover:bg-[var(--bg-subtle)]"
-          >
-            프론트엔드부터 보기
-          </Link>
+          <Button variant="primary" size="lg" asChild>
+            <Link href="/paths">
+              학습 경로로 시작하기
+              <ArrowRight aria-hidden />
+            </Link>
+          </Button>
+          <Button variant="outline" size="lg" asChild>
+            <Link href="/frontend">프론트엔드부터 보기</Link>
+          </Button>
         </div>
 
         <dl className="mt-8 grid grid-cols-2 gap-4 border-t border-[var(--border)] pt-6 sm:grid-cols-4">
@@ -134,7 +138,7 @@ export default function Home() {
             </div>
           ))}
         </dl>
-      </header>
+      </PageHeader>
 
       {/* ── 두 영역 ──────────────────────────────────────── */}
       <section aria-labelledby="domains-heading" className="mb-14">
@@ -146,10 +150,13 @@ export default function Home() {
             const items = byDomain(domain.id);
             return (
               <li key={domain.id}>
-                <Link
-                  href={domain.href}
-                  className="flex h-full flex-col rounded-[var(--radius-lg)] border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6 transition-colors hover:border-[var(--accent-border)] hover:bg-[var(--accent-subtle)]"
+                <Card
+                  asChild
+                  interactive
+                  padding="lg"
+                  className="h-full border-[var(--border-strong)] hover:bg-[var(--accent-subtle)]"
                 >
+                  <Link href={domain.href} className="flex flex-col">
                   <div className="mb-2 flex items-baseline gap-2">
                     <h3 className="text-xl font-bold tracking-tight">
                       {domain.label}
@@ -168,7 +175,8 @@ export default function Home() {
                     {domain.short} 목록 보기
                     <ArrowRight className="size-3.5" aria-hidden />
                   </span>
-                </Link>
+                  </Link>
+                </Card>
               </li>
             );
           })}
@@ -185,10 +193,8 @@ export default function Home() {
         <ul className="grid gap-4 sm:grid-cols-2">
           {ENTRY_POINTS.map(({ href, Icon, title, body, cta }) => (
             <li key={href}>
-              <Link
-                href={href}
-                className="flex h-full flex-col rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)] p-5 transition-colors hover:border-[var(--accent-border)]"
-              >
+              <Card asChild interactive padding="md" className="h-full">
+                <Link href={href} className="flex flex-col">
                 <Icon className="mb-3 size-5 text-[var(--accent)]" aria-hidden />
                 <h3 className="text-base font-semibold">{title}</h3>
                 <p className="mt-2 flex-1 text-[0.875rem] leading-relaxed text-[var(--fg-muted)]">
@@ -198,7 +204,8 @@ export default function Home() {
                   {cta}
                   <ArrowRight className="size-3.5" aria-hidden />
                 </span>
-              </Link>
+                </Link>
+              </Card>
             </li>
           ))}
         </ul>
@@ -217,11 +224,8 @@ export default function Home() {
           {CATEGORIES.map((cat) => {
             const items = byCategory(cat.id);
             return (
-              <section
-                key={cat.id}
-                aria-labelledby={`cat-${cat.id}`}
-                className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)] p-5"
-              >
+              <Card key={cat.id} padding="md" asChild>
+                <section aria-labelledby={`cat-${cat.id}`}>
                 <div className="mb-2 flex flex-wrap items-baseline gap-2">
                   <Badge tone="neutral">{domainOf(cat.domain).short}</Badge>
                   <h3 id={`cat-${cat.id}`} className="text-lg font-semibold">
@@ -234,23 +238,25 @@ export default function Home() {
                 <p className="text-[0.875rem] leading-relaxed text-[var(--fg-muted)]">
                   {cat.description}
                 </p>
-                <p className="mt-2 rounded-[var(--radius)] bg-[var(--bg-subtle)] p-3 text-[0.875rem] leading-relaxed text-[var(--fg-muted)]">
-                  <span className="font-semibold text-[var(--fg)]">비교 가능성 · </span>
+                <Callout
+                  tone="neutral"
+                  title="비교 가능성"
+                  inlineTitle
+                  className="mt-2 text-[var(--fg-muted)]"
+                >
                   {cat.comparability}
-                </p>
+                </Callout>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {items.map((a) => (
                     <li key={a.slug}>
-                      <Link
-                        href={hrefForSlug(a.slug)}
-                        className="inline-block rounded-full border border-[var(--border)] px-3 py-1 text-sm text-[var(--fg-muted)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
-                      >
-                        {a.title}
-                      </Link>
+                      <Chip asChild>
+                        <Link href={hrefForSlug(a.slug)}>{a.title}</Link>
+                      </Chip>
                     </li>
                   ))}
                 </ul>
-              </section>
+                </section>
+              </Card>
             );
           })}
         </div>
@@ -305,10 +311,8 @@ export default function Home() {
         </h2>
         <div className="space-y-4">
           {PRINCIPLES.map(({ Icon, title, body }) => (
-            <article
-              key={title}
-              className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)] p-5"
-            >
+            <Card key={title} padding="md" asChild>
+              <article>
               <h3 className="mb-2 flex items-center gap-2 text-base font-semibold">
                 <Icon className="size-4 shrink-0 text-[var(--accent)]" aria-hidden />
                 {title}
@@ -316,7 +320,8 @@ export default function Home() {
               <p className="text-[0.875rem] leading-relaxed text-[var(--fg-muted)]">
                 {body}
               </p>
-            </article>
+              </article>
+            </Card>
           ))}
         </div>
         <p className="mt-4 text-sm text-[var(--fg-subtle)]">
@@ -333,10 +338,8 @@ export default function Home() {
         <ul className="grid gap-4 sm:grid-cols-2">
           {LEARNING_PATHS.map((p) => (
             <li key={p.id}>
-              <Link
-                href={`/paths#${p.id}`}
-                className="flex h-full flex-col rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)] p-5 transition-colors hover:border-[var(--accent-border)]"
-              >
+              <Card asChild interactive padding="md" className="h-full">
+                <Link href={`/paths#${p.id}`} className="flex flex-col">
                 <div className="mb-2 flex items-baseline gap-2">
                   <h3 className="text-base font-semibold">{p.title}</h3>
                   <span className="text-xs text-[var(--fg-subtle)]">
@@ -353,7 +356,8 @@ export default function Home() {
                   경로 열기
                   <ArrowRight className="size-3.5" aria-hidden />
                 </span>
-              </Link>
+                </Link>
+              </Card>
             </li>
           ))}
         </ul>
@@ -363,6 +367,6 @@ export default function Home() {
           기억했다가 다음에 이어서 볼 수 있게 합니다.
         </p>
       </section>
-    </div>
+    </PageShell>
   );
 }

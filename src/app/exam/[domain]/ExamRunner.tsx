@@ -23,6 +23,9 @@ import { useExamRecords } from "@/lib/exam-record";
 import { useHydrated } from "@/lib/use-hydrated";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Callout } from "@/components/ui/callout";
+import { Chip } from "@/components/ui/chip";
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 interface Resolved extends ExamQuestion {
@@ -75,7 +78,7 @@ export function ExamRunner({
   /* ── 시작 전 ────────────────────────────────────────── */
   if (phase === "intro") {
     return (
-      <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)] p-6">
+      <Card padding="lg">
         <p className="text-[0.9375rem] leading-relaxed text-[var(--fg-muted)]">
           {exam.intro}
         </p>
@@ -116,9 +119,9 @@ export function ExamRunner({
           </p>
         ) : null}
 
-        <p className="mt-5 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg-subtle)] px-4 py-3 text-[0.875rem] leading-relaxed text-[var(--fg-muted)]">
+        <Callout tone="neutral" className="mt-5 text-[var(--fg-muted)]">
           {exam.caveat}
-        </p>
+        </Callout>
 
         <div className="mt-6">
           <Button variant="primary" onClick={start}>
@@ -126,7 +129,7 @@ export function ExamRunner({
             {best ? "다시 응시하기" : "시험 시작하기"} · {total}문항
           </Button>
         </div>
-      </div>
+      </Card>
     );
   }
 
@@ -226,16 +229,9 @@ export function ExamRunner({
     return (
       <div ref={resultRef} className="scroll-mt-20 space-y-6">
         {/* 등급 ───────────────────────────────── */}
-        <div
-          className={cn(
-            "overflow-hidden rounded-[var(--radius-lg)] border",
-            level.tone === "good" && "border-[var(--good-border)] bg-[var(--good-subtle)]",
-            level.tone === "accent" && "border-[var(--accent-border)] bg-[var(--accent-subtle)]",
-            level.tone === "info" && "border-[var(--info-border)] bg-[var(--info-subtle)]",
-            level.tone === "warn" && "border-[var(--warn-border)] bg-[var(--warn-subtle)]",
-            level.tone === "bad" && "border-[var(--bad-border)] bg-[var(--bad-subtle)]",
-          )}
-        >
+        {/* 등급의 색 이름이 그대로 카드의 tone 입니다 — 둘을 따로 두면
+            등급을 하나 더할 때 한쪽만 고치게 됩니다. */}
+        <Card tone={level.tone} className="overflow-hidden">
           <div className="p-6 sm:p-8">
             <p className="text-sm font-semibold text-[var(--fg-muted)]">
               {exam.title} 결과
@@ -286,11 +282,11 @@ export function ExamRunner({
               </span>
             ))}
           </div>
-        </div>
+        </Card>
 
         {/* 무엇이 부족한가 ───────────────────────── */}
         {diagnosis ? (
-          <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)] p-5">
+          <Card padding="md">
             <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold">
               <Gauge className="size-4 shrink-0 text-[var(--accent)]" aria-hidden />
               무엇이 부족한가
@@ -335,12 +331,12 @@ export function ExamRunner({
                 </li>
               ))}
             </ul>
-          </div>
+          </Card>
         ) : null}
 
         {/* 다음에 볼 곳 ─────────────────────────── */}
         {weakSpots.length > 0 ? (
-          <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)] p-5">
+          <Card padding="md">
             <p className="mb-1 flex items-center gap-1.5 text-sm font-semibold">
               <Target className="size-4 shrink-0 text-[var(--accent)]" aria-hidden />
               먼저 다시 볼 페이지
@@ -351,27 +347,28 @@ export function ExamRunner({
             <ul className="flex flex-wrap gap-2">
               {weakSpots.map(([slug, s]) => (
                 <li key={slug}>
-                  <Link
-                    href={s.href}
-                    className="inline-flex items-center gap-1.5 rounded-[var(--radius)] border border-[var(--border)] px-3 py-1.5 text-[0.875rem] text-[var(--fg-muted)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
-                  >
-                    {s.title}
-                    {s.n > 1 ? (
-                      <span className="tabular-nums text-[var(--bad)]">
-                        {s.n}문항
-                      </span>
-                    ) : null}
-                    <ArrowRight className="size-3.5" aria-hidden />
-                  </Link>
+                  <Chip asChild>
+                    <Link href={s.href}>
+                      {s.title}
+                      {s.n > 1 ? (
+                        <span className="tabular-nums text-[var(--bad)]">
+                          {s.n}문항
+                        </span>
+                      ) : null}
+                      <ArrowRight aria-hidden />
+                    </Link>
+                  </Chip>
                 </li>
               ))}
             </ul>
-          </div>
+          </Card>
         ) : (
-          <p className="flex items-center gap-2 rounded-[var(--radius-lg)] border border-[var(--good-border)] bg-[var(--good-subtle)] px-5 py-4 text-sm font-semibold text-[var(--good)]">
-            <Flag className="size-4 shrink-0" aria-hidden />
-            전부 맞혔습니다. 다시 볼 페이지가 없습니다.
-          </p>
+          <Card asChild tone="good" className="px-5 py-4">
+            <p className="flex items-center gap-2 text-sm font-semibold text-[var(--good)]">
+              <Flag className="size-4 shrink-0" aria-hidden />
+              전부 맞혔습니다. 다시 볼 페이지가 없습니다.
+            </p>
+          </Card>
         )}
 
         {/* 문항별 복기 ──────────────────────────── */}
@@ -383,14 +380,10 @@ export function ExamRunner({
             const fellForTrap = q.trap && mine === q.trap.index;
 
             return (
-              <div
+              <Card
                 key={q.id}
-                className={cn(
-                  "rounded-[var(--radius-lg)] border bg-[var(--bg-elevated)] p-5",
-                  ok
-                    ? "border-[var(--border)]"
-                    : "border-[var(--bad-border)]",
-                )}
+                padding="md"
+                className={cn(!ok && "border-[var(--bad-border)]")}
               >
                 <div className="mb-3 flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs text-[var(--fg-subtle)]">
@@ -484,7 +477,7 @@ export function ExamRunner({
                     <ArrowRight className="size-3.5" aria-hidden />
                   </Link>
                 </div>
-              </div>
+              </Card>
             );
           })}
         </div>
@@ -508,7 +501,7 @@ export function ExamRunner({
   const last = at === total - 1;
 
   return (
-    <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)] p-5 sm:p-6">
+    <Card padding="mdUp">
       {/* 진행 상황 */}
       <div className="mb-5">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
@@ -616,7 +609,11 @@ export function ExamRunner({
 
       {/* 문항 바로가기 — 건너뛴 문항을 찾아 돌아가는 용도입니다. */}
       <nav aria-label="문항 바로가기" className="mt-5">
-        <ul className="flex flex-wrap gap-1.5">
+        {/* 고정 크기 버튼을 flex-wrap 으로 흘려보내면 폭이 조금 모자랄 때
+           마지막 하나만 다음 줄로 떨어집니다. 칸에 최소·최대를 주어 폭에
+           맞게 칸 수가 정해지게 하면, 넓은 화면에서는 한 줄에 다 들어가고
+           좁은 화면에서도 버튼이 눌리는 크기를 유지합니다. */}
+        <ul className="grid grid-cols-[repeat(auto-fit,minmax(1.75rem,1fr))] gap-1.5">
           {questions.map((item, i) => {
             const done = picked[i] !== undefined;
             const here = i === at;
@@ -628,7 +625,7 @@ export function ExamRunner({
                   aria-current={here ? "true" : undefined}
                   aria-label={`${i + 1}번 문항${done ? " · 응답함" : " · 아직 응답하지 않음"}`}
                   className={cn(
-                    "size-8 rounded-[var(--radius)] border text-xs font-medium tabular-nums transition-colors",
+                    "h-8 w-full rounded-[var(--radius)] border text-xs font-medium tabular-nums transition-colors",
                     here
                       ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
                       : done
@@ -649,6 +646,6 @@ export function ExamRunner({
           </p>
         ) : null}
       </nav>
-    </div>
+    </Card>
   );
 }

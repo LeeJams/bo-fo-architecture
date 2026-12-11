@@ -252,6 +252,60 @@
   }
 }
 
+/*
+ * Radix 가 열고 닫을 때 붙이는 data-state 에 맞춰 움직임을 답니다.
+ *
+ * 지금까지는 아코디언과 팝오버가 아무 예고 없이 나타났다 사라졌습니다.
+ * 짧게(120~160ms) 한 번 움직여 주면 "어디에서 나온 것인지"가 읽힙니다.
+ * 길게 끌면 기다리는 시간이 되므로 눈에 거의 안 띄는 길이로만 둡니다.
+ * `prefers-reduced-motion` 은 위 base 레이어에서 이미 전부 끕니다.
+ */
+@theme inline {
+  --animate-fade-in: fade-in 140ms ease-out;
+  --animate-pop-in: pop-in 140ms cubic-bezier(0.2, 0, 0.13, 1.5);
+  --animate-accordion-down: accordion-down 180ms ease-out;
+  --animate-accordion-up: accordion-up 150ms ease-in;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/*
+ * Radix 는 닫혀 있는 패널의 높이를 --radix-accordion-content-height 로
+ * 알려 줍니다. height:auto 로는 전이가 걸리지 않으므로 이 값을 씁니다.
+ */
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
 @layer utilities {
   .prose-ko {
     line-height: 1.9;

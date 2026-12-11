@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import type { Comparability, ComparisonRow } from "@/content/comparisons";
 import { Badge } from "@/components/ui/badge";
+import { Chip } from "@/components/ui/chip";
+import { Card } from "@/components/ui/card";
 
 export interface ViewModel {
   title: string;
@@ -50,10 +52,8 @@ export function ComparisonView({ model }: { model: ViewModel }) {
   const cols = model.slugs;
 
   return (
-    <section
-      aria-labelledby="comparison-heading"
-      className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)]"
-    >
+    <Card asChild>
+      <section aria-labelledby="comparison-heading">
       <header className="border-b border-[var(--border)] p-5 sm:p-6">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <Badge tone={meta.tone}>
@@ -61,13 +61,12 @@ export function ComparisonView({ model }: { model: ViewModel }) {
             {meta.label}
           </Badge>
           {cols.map((slug) => (
-            <Link
-              key={slug}
-              href={hrefForSlug(slug)}
-              className="rounded-full border border-[var(--border)] px-2.5 py-0.5 text-xs text-[var(--fg-muted)] transition-colors hover:border-[var(--accent-border)] hover:text-[var(--accent)]"
-            >
-              {model.labels[slug]} 상세 →
-            </Link>
+            <Chip key={slug} size="sm" asChild>
+              <Link href={hrefForSlug(slug)}>
+                {model.labels[slug]} 상세
+                <ArrowRight aria-hidden />
+              </Link>
+            </Chip>
           ))}
         </div>
 
@@ -258,6 +257,7 @@ export function ComparisonView({ model }: { model: ViewModel }) {
           </div>
         </div>
       ) : null}
-    </section>
+      </section>
+    </Card>
   );
 }

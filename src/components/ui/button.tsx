@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius)] text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius)] text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -17,6 +17,10 @@ const buttonVariants = cva(
         ghost: "text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]",
         outline:
           "border border-[var(--border-strong)] text-[var(--fg)] hover:bg-[var(--bg-subtle)]",
+        /* 되돌릴 수 없는 동작. 색만으로 알리지 않도록 늘 글자로 무엇이
+           지워지는지 함께 적습니다. */
+        danger:
+          "border border-[var(--bad-border)] bg-[var(--bad-subtle)] text-[var(--bad)] hover:bg-[var(--bad)] hover:text-[var(--accent-fg)] hover:border-[var(--bad)]",
       },
       size: {
         sm: "h-8 px-3 text-[0.875rem] [&_svg]:size-3.5",

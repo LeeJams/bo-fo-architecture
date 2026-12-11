@@ -11,6 +11,8 @@ import { DOMAIN_META } from "@/components/DomainFilter";
 import { useExamRecords } from "@/lib/exam-record";
 import { useHydrated } from "@/lib/use-hydrated";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 interface ExamCard {
@@ -51,10 +53,8 @@ export function ExamIndex({
           const level = rec ? levelFor(rec.correct, rec.total) : null;
 
           return (
-            <article
-              key={e.domain}
-              className="flex flex-col rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-elevated)] p-5"
-            >
+            <Card key={e.domain} padding="md" asChild>
+              <article className="flex flex-col">
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <Badge tone={tone}>
                   <Icon aria-hidden />
@@ -104,16 +104,16 @@ export function ExamIndex({
               ) : null}
 
               <div className="mt-auto pt-4">
-                <Link
-                  href={examHref(e.domain)}
-                  className="inline-flex items-center gap-1.5 rounded-[var(--radius)] bg-[var(--accent)] px-3.5 py-2 text-sm font-semibold text-[var(--accent-fg)] transition-colors hover:bg-[var(--accent-hover)]"
-                >
-                  <Target className="size-3.5" aria-hidden />
-                  {rec ? "다시 응시하기" : "응시하기"}
-                  <ArrowRight className="size-3.5" aria-hidden />
-                </Link>
+                <Button variant="primary" asChild>
+                  <Link href={examHref(e.domain)}>
+                    <Target aria-hidden />
+                    {rec ? "다시 응시하기" : "응시하기"}
+                    <ArrowRight aria-hidden />
+                  </Link>
+                </Button>
               </div>
-            </article>
+              </article>
+            </Card>
           );
         })}
       </div>
@@ -128,7 +128,8 @@ export function ExamIndex({
           가져왔습니다 &mdash; 맨 아래 칸도 비난이 아니라 출발선입니다.
         </p>
 
-        <ol className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)]">
+        <Card asChild>
+          <ol className="overflow-hidden">
           {levels.map((l, i) => (
             <li
               key={l.grade}
@@ -160,47 +161,49 @@ export function ExamIndex({
               </span>
             </li>
           ))}
-        </ol>
+          </ol>
+        </Card>
       </section>
 
       {/* 기록 지우기 ───────────────────────────── */}
       {hasAny ? (
-        <div className="rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--bg-subtle)] p-4">
+        <Card tone="subtle" padding="sm">
           {confirming ? (
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
+              <Button
+                variant="danger"
+                size="sm"
                 onClick={() => {
                   clear();
                   setConfirming(false);
                 }}
-                className="rounded-[var(--radius)] border border-[var(--bad-border)] bg-[var(--bad-subtle)] px-3 py-1.5 text-sm font-semibold text-[var(--bad)]"
               >
                 정말 지우기
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
                 onClick={() => setConfirming(false)}
-                className="rounded-[var(--radius)] border border-[var(--border)] px-3 py-1.5 text-sm text-[var(--fg-muted)]"
               >
                 취소
-              </button>
+              </Button>
               <span className="text-xs text-[var(--fg-subtle)]">
                 최고 기록과 응시 횟수가 모두 지워집니다. 학습 진도는 그대로
                 둡니다.
               </span>
             </div>
           ) : (
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={() => setConfirming(true)}
-              className="inline-flex items-center gap-1.5 text-sm text-[var(--fg-muted)] transition-colors hover:text-[var(--fg)]"
+              className="-ml-3"
             >
-              <RotateCcw className="size-3.5" aria-hidden />
+              <RotateCcw aria-hidden />
               시험 기록 지우기
-            </button>
+            </Button>
           )}
-        </div>
+        </Card>
       ) : null}
     </div>
   );
