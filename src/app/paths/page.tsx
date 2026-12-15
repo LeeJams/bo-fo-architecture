@@ -1,19 +1,17 @@
 import type { Metadata } from "next";
+import { Route } from "lucide-react";
 import { ARCHITECTURES, BY_SLUG } from "@/content/architectures";
 import { GLOSSARY_BY_ID } from "@/content/glossary";
 import { LEARNING_PATHS } from "@/content/learning-paths";
 import { difficultyOf } from "@/content/taxonomy";
-import {
-  DomainFilterNav,
-  domainHref,
-  parseDomainParam,
-} from "@/components/DomainFilter";
+import { DomainFilterNav, domainHref, parseDomainParam } from "@/components/DomainFilter";
 import { PageHeader, PageShell } from "@/components/layout/PageShell";
 import { PathsView, type PreparedPath } from "./PathsView";
 
 /** 전체 진도를 영역별로도 셀 수 있게, 슬러그마다 어느 쪽인지 넘깁니다. */
-const DOMAIN_OF_SLUG: Record<string, "frontend" | "backend"> =
-  Object.fromEntries(ARCHITECTURES.map((a) => [a.slug, a.domain]));
+const DOMAIN_OF_SLUG: Record<string, "frontend" | "backend"> = Object.fromEntries(
+  ARCHITECTURES.map((a) => [a.slug, a.domain]),
+);
 
 export const metadata: Metadata = {
   title: "학습 경로",
@@ -74,10 +72,16 @@ export default async function PathsPage({
   };
 
   return (
-    <PageShell size="reading">
+    <PageShell id="paths">
       <PageHeader
+        eyebrow={
+          <>
+            <Route aria-hidden />
+            입문부터 실무까지 · {paths.length}개 경로
+          </>
+        }
         title="학습 경로"
-        lead="프론트엔드와 백엔드에 각각 입문과 실무 확장 경로가 있습니다. 단계마다 제시된 질문에 먼저 답해 보고, 설명하기 어려운 주제부터 읽어 보세요. 영역을 선택하면 해당 영역의 진도만 표시됩니다."
+        lead="경로를 펼쳐 단계별 질문을 살펴보세요. 처음이라면 입문 경로의 첫 주제부터 시작해 보세요."
       >
         <DomainFilterNav
           current={domain}
@@ -87,11 +91,7 @@ export default async function PathsPage({
         />
       </PageHeader>
 
-      <PathsView
-        paths={paths}
-        domainOfSlug={DOMAIN_OF_SLUG}
-        filter={domain}
-      />
+      <PathsView key={domain} paths={paths} domainOfSlug={DOMAIN_OF_SLUG} filter={domain} />
     </PageShell>
   );
 }

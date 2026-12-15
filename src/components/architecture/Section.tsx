@@ -13,7 +13,7 @@ export function Section({ id, title, lead, children, className }: SectionProps) 
     <section
       id={id}
       aria-labelledby={`${id}-heading`}
-      className={cn("scroll-mt-24 border-t border-[var(--border)] pt-10", className)}
+      className={cn("scroll-mt-6 border-t border-border pt-7 sm:pt-10 xl:scroll-mt-0", className)}
     >
       <h2
         id={`${id}-heading`}

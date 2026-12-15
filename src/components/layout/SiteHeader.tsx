@@ -19,6 +19,7 @@ const NAV = [
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const menuButton = React.useRef<HTMLButtonElement>(null);
   const [open, setOpen] = React.useState(false);
 
   // 페이지가 바뀌면 모바일 메뉴를 닫습니다. effect에서 setState를 하면 렌더가
@@ -38,11 +39,22 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg-elevated)]/90 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-3 px-4 sm:px-6">
+    <header
+      className="sticky top-0 z-40 border-b border-border bg-bg-elevated/95 backdrop-blur"
+      onKeyDown={(event) => {
+        if (open && event.key === "Escape") {
+          setOpen(false);
+          menuButton.current?.focus();
+        }
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
+      <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-1 px-3 min-[360px]:gap-3 min-[360px]:px-4 sm:px-6">
         <Link
           href="/"
-          className="flex shrink-0 items-center gap-2 font-semibold tracking-tight"
+          className="flex shrink-0 items-center gap-1 text-sm font-semibold tracking-tight min-[360px]:gap-2 min-[360px]:text-base"
         >
           <Boxes className="size-5 text-[var(--accent)]" aria-hidden />
           <span>아키텍처 가이드</span>
@@ -72,6 +84,7 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-2">
           <ThemeToggle />
           <button
+            ref={menuButton}
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
@@ -91,7 +104,10 @@ export function SiteHeader() {
       {open ? (
         <div
           id="mobile-nav"
-          className="scrollbar-thin max-h-[70vh] overflow-y-auto border-t border-[var(--border)] bg-[var(--bg-elevated)] px-4 py-4 lg:hidden"
+          className="scrollbar-thin absolute inset-x-0 top-full max-h-[70dvh] overflow-y-auto overscroll-contain border-y border-border bg-bg-elevated p-4 shadow-md lg:hidden"
+          onClick={(event) => {
+            if (event.target instanceof Element && event.target.closest("a")) setOpen(false);
+          }}
         >
           {/* 지금 어느 칸에 있는지는 넓은 화면에서만 표시되고 있었습니다.
               메뉴를 접어 쓰는 좁은 화면일수록 더 필요한 표시입니다. */}
@@ -102,7 +118,6 @@ export function SiteHeader() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  onClick={() => setOpen(false)}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "rounded-[var(--radius)] border px-3 py-2.5 text-sm font-medium transition-colors",

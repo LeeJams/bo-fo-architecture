@@ -1,10 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { AlertTriangle, ArrowDownRight, Code2, MapPin } from "lucide-react";
+import { AlertTriangle, ArrowDownRight, ChevronLeft, ChevronRight, Code2, MapPin } from "lucide-react";
 import type { DiagramModel, FlowStep } from "@/content/types";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ArchDiagram } from "./ArchDiagram";
 
@@ -29,20 +30,48 @@ export function StructureAndFlow({ model, flow, title }: StructureAndFlowProps) 
       <div>
         <h3 className="mb-1 text-base font-semibold">단계별 요청 흐름</h3>
         <p className="mb-4 text-sm text-[var(--fg-muted)]">
-          주문 생성 요청이 어떤 순서로 처리되는지 단계를 눌러 확인하세요. 선택한
-          단계의 구성 요소가 위 구조도에서 강조됩니다.
+          단계를 선택하면 위 구조도에서 해당 구성 요소가 강조됩니다.
         </p>
 
-        {/* step rail */}
-        <ol className="scrollbar-thin mb-4 flex gap-2 overflow-x-auto pb-2">
+        <div className="mb-3 flex items-center gap-2 sm:hidden">
+          <Button
+            aria-label="이전 단계"
+            variant="outline"
+            className="size-10 shrink-0 p-0"
+            disabled={activeStep === 0}
+            onClick={() => setActiveStep(activeStep - 1)}
+          >
+            <ChevronLeft aria-hidden />
+          </Button>
+          <select
+            aria-label="요청 흐름 단계"
+            className="h-10 min-w-0 flex-1 truncate rounded-[var(--radius)] border border-border-strong bg-bg-elevated px-2 text-base"
+            value={activeStep}
+            onChange={(event) => setActiveStep(Number(event.target.value))}
+          >
+            {flow.map((s, i) => (
+              <option key={s.id} value={i}>{i + 1}. {s.title}</option>
+            ))}
+          </select>
+          <Button
+            aria-label="다음 단계"
+            variant="outline"
+            className="size-10 shrink-0 p-0"
+            disabled={activeStep >= flow.length - 1}
+            onClick={() => setActiveStep(activeStep + 1)}
+          >
+            <ChevronRight aria-hidden />
+          </Button>
+        </div>
+        <ol className="mb-4 hidden gap-2 sm:grid sm:grid-cols-2">
           {flow.map((s, i) => (
-            <li key={s.id} className="shrink-0">
+            <li key={s.id}>
               <button
                 type="button"
                 onClick={() => setActiveStep(i)}
                 aria-current={i === activeStep ? "step" : undefined}
                 className={cn(
-                  "flex items-center gap-2 rounded-[var(--radius)] border px-3 py-2 text-left text-[0.875rem] font-medium transition-colors",
+                  "flex h-full w-full items-center gap-2 rounded-[var(--radius)] border px-3 py-2 text-left text-sm font-medium transition-colors",
                   i === activeStep
                     ? "border-[var(--accent)] bg-[var(--accent-subtle)] text-[var(--fg)]"
                     : "border-[var(--border)] bg-[var(--bg-elevated)] text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]",
@@ -67,8 +96,9 @@ export function StructureAndFlow({ model, flow, title }: StructureAndFlowProps) 
         {step ? (
           <Card padding="md">
             <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <h4 className="text-base font-semibold">
-                {activeStep + 1}. {step.title}
+              <h4 className="text-base font-semibold" aria-live="polite">
+                <span className="mr-2 text-accent">{activeStep + 1}/{flow.length}</span>
+                {step.title}
               </h4>
               <Badge tone="accent">{step.actor}</Badge>
             </div>

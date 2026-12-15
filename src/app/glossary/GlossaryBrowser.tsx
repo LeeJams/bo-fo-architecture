@@ -3,7 +3,8 @@
 import * as React from "react";
 import { hrefForSlug } from "@/content/architectures";
 import Link from "next/link";
-import { AlertTriangle, Link2, Monitor, Server, Shuffle } from "lucide-react";
+import { AlertTriangle, Link2, Shuffle } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Callout } from "@/components/ui/callout";
 import { Chip } from "@/components/ui/chip";
@@ -11,6 +12,7 @@ import { Card } from "@/components/ui/card";
 import { SearchField } from "@/components/ui/input";
 import type { GlossaryScope } from "@/content/glossary";
 import {
+  DOMAIN_META,
   DomainFilterNav,
   domainHref,
   type DomainFilter,
@@ -32,59 +34,54 @@ export interface GlossaryEntry {
 /**
  * 용어 옆에 붙는 표시. 색만으로 구분하지 않도록 글자와 아이콘을 함께 둡니다.
  */
-const SCOPE_META: Record<
-  GlossaryScope,
-  { label: string; tone: "accent" | "info" | "neutral"; Icon: typeof Monitor }
-> = {
-  frontend: { label: "프론트엔드", tone: "accent", Icon: Monitor },
-  backend: { label: "백엔드", tone: "info", Icon: Server },
+const SCOPE_META = {
+  ...DOMAIN_META,
   shared: { label: "공통", tone: "neutral", Icon: Shuffle },
-};
+} as const;
 
 /** 공통 용어는 어느 쪽으로 걸러도 함께 보입니다 — 한쪽에서 사라지면 안 되니까요. */
 function inFilter(scope: GlossaryScope, filter: DomainFilter) {
   return filter === "all" || scope === "shared" || scope === filter;
 }
 
-/*
- * 영역과 검색어 모두 URL 이 정합니다.
- *
- * 다만 타자마다 주소를 바꾸면 글자 하나에 서버 왕복이 한 번씩 생기므로,
- * 입력하는 동안은 여기서 들고 있다가 영역 링크를 누를 때 그 시점의 검색어를
- * 주소에 실어 보냅니다. 첫 렌더는 주소에 적힌 검색어로 시작하므로, 공유받은
- * 링크를 열면 서버가 보낸 화면과 브라우저가 그리는 화면이 같습니다.
- */
 export function GlossaryBrowser({
   entries,
   filter,
-  counts,
   initialQuery,
 }: {
   entries: GlossaryEntry[];
   filter: DomainFilter;
-  counts: Record<DomainFilter, number>;
   initialQuery: string;
 }) {
   const [query, setQuery] = React.useState(initialQuery);
-  const [active, setActive] = React.useState<string | null>(null);
+  const resultsRef = React.useRef<HTMLParagraphElement>(null);
 
-  // 다른 페이지의 용어 팝오버에서 /glossary#id 로 들어오면 그 항목을 강조합니다.
-  React.useEffect(() => {
-    function sync() {
-      const id = window.location.hash.replace("#", "");
-      setActive(id || null);
+  function showFirstResult() {
+    const results = resultsRef.current;
+    if (results && results.getBoundingClientRect().top < 160) {
+      results.scrollIntoView({ behavior: "instant" });
     }
-    sync();
-    window.addEventListener("hashchange", sync);
-    return () => window.removeEventListener("hashchange", sync);
-  }, []);
+  }
+
+  function search(value: string) {
+    showFirstResult();
+    setQuery(value);
+    // 키 입력마다 서버에 요청하지 않고 현재 검색 결과를 공유할 수 있게 합니다.
+    window.history.replaceState(null, "", domainHref("/glossary", filter, { q: value }));
+  }
 
   const needle = query.trim().toLowerCase();
-  const shown = entries
-    .filter(
-      (e) =>
-        inFilter(e.scope, filter) && (!needle || e.haystack.includes(needle)),
-    )
+  const matches = entries.filter((e) => e.haystack.includes(needle));
+  const counts = {
+    all: matches.length,
+    frontend: matches.filter((e) => inFilter(e.scope, "frontend")).length,
+    backend: matches.filter((e) => inFilter(e.scope, "backend")).length,
+  };
+  const isName = (entry: GlossaryEntry) =>
+    entry.term.toLowerCase().includes(needle) ||
+    (entry.english ?? "").toLowerCase().includes(needle);
+  const shown = matches
+    .filter((e) => inFilter(e.scope, filter))
     /*
      * 한쪽으로 걸렀을 때는 그 영역의 용어를 먼저 보여 주고 공통 용어를 뒤에
      * 둡니다. 공통 용어가 앞에 섞여 있으면 "프론트엔드로 걸렀는데 왜 의존성이
@@ -92,105 +89,102 @@ export function GlossaryBrowser({
      * 순서)를 그대로 둡니다.
      */
     .sort((a, b) => {
+      if (needle) {
+        const byName = Number(isName(b)) - Number(isName(a));
+        if (byName) return byName;
+      }
       if (filter === "all") return 0;
       return Number(a.scope === "shared") - Number(b.scope === "shared");
     });
 
   return (
     <div>
-      <div className="sticky top-14 z-20 -mx-4 mb-6 border-b border-[var(--border)] bg-[var(--bg)]/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
-        <label htmlFor="glossary-search" className="sr-only">
-          용어 검색
-        </label>
+      <div className="sticky top-14 z-20 flex flex-wrap items-center gap-3 border-y border-border bg-bg/95 py-3 backdrop-blur sm:gap-5 sm:py-4">
         <SearchField
-          id="glossary-search"
+          aria-label="용어 검색"
           value={query}
-          onValueChange={setQuery}
-          placeholder="용어, 영문 표기, 설명으로 검색 (예: 멱등, port, 보상)"
-          className="max-w-[44rem]"
+          maxLength={100}
+          onValueChange={search}
+          placeholder="한글, 영문, 설명으로 검색"
+          className="w-full min-w-0 md:flex-1"
         />
         <DomainFilterNav
           current={filter}
           counts={counts}
-          hrefFor={(d) =>
-            domainHref("/glossary", d, { q: query.trim() || undefined })
-          }
-          className="mt-2.5"
+          onNavigate={showFirstResult}
+          hrefFor={(d) => domainHref("/glossary", d, { q: query.trim() })}
         />
-
-        <p
-          className="mt-2 max-w-[44rem] text-xs text-[var(--fg-subtle)]"
-          aria-live="polite"
-          role="status"
-        >
-          {needle
-            ? `${shown.length}개 용어가 검색되었습니다.`
-            : filter === "all"
-              ? `${shown.length}개 용어`
-              : `${shown.length}개 용어 · 양쪽에서 쓰는 공통 용어를 포함합니다`}
-        </p>
       </div>
+      <p
+        ref={resultsRef}
+        className="my-4 scroll-mt-28 text-sm text-fg-muted md:scroll-mt-16"
+        role="status"
+      >
+        {needle ? `검색 결과 ${shown.length}개` : `전체 ${shown.length}개`}
+        {filter !== "all" && " · 공통 용어 포함"}
+      </p>
 
       {shown.length === 0 ? (
-        <Card asChild tone="subtle" padding="lg">
-          <p className="text-center text-sm text-[var(--fg-muted)]">
-          {filter === "all"
-            ? "검색 결과가 없습니다. 다른 표현으로 찾아보거나, 아키텍처 목록에서 관련 페이지를 직접 열어 보세요."
-            : "이 영역에는 검색 결과가 없습니다. '전체'로 바꿔 보시면 다른 영역의 용어까지 함께 찾습니다."}
+        <Card tone="dashed" className="px-4 py-10 text-center">
+          <p className="font-semibold">조건에 맞는 용어가 없습니다.</p>
+          <p className="mb-4 mt-1 text-sm text-fg-muted">
+            {counts.all
+              ? "다른 영역에 일치하는 용어가 있습니다."
+              : "검색어를 줄이거나 다른 표현으로 찾아보세요."}
           </p>
+          {counts.all ? (
+            <Button asChild>
+              <Link href={domainHref("/glossary", "all", { q: query })}>
+                전체 영역에서 보기
+              </Link>
+            </Button>
+          ) : (
+            <Button onClick={() => search("")}>검색 초기화</Button>
+          )}
         </Card>
       ) : (
-        /*
-         * 용어 카드는 각자 완결된 조각이라 가로로 나란히 두어도 읽는 순서가
-         * 깨지지 않습니다. 폭이 넓어지면 단을 늘려 한 화면에 더 많이 보이게
-         * 하되, 한 장의 폭이 너무 좁아지지 않도록 세 단에서 멈춥니다.
-         * items-start 를 두어 짧은 카드가 같은 줄의 긴 카드 높이에 맞춰
-         * 늘어나지 않게 합니다.
-         */
-        <dl className="grid items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <dl className="grid gap-4 md:grid-cols-2">
           {shown.map((entry) => (
             <Card
               key={entry.id}
               id={entry.id}
-              padding="md"
-              active={active === entry.id}
-              className="scroll-mt-32"
+              padding="smUp"
+              className="flex scroll-mt-28 flex-col target:border-accent target:ring-2 target:ring-accent-border md:scroll-mt-16"
             >
-              <dt className="mb-2 flex flex-wrap items-baseline gap-2">
-                <a
-                  href={`#${entry.id}`}
-                  onClick={() => setActive(entry.id)}
-                  className="group text-lg font-semibold tracking-tight"
-                >
-                  {entry.term}
-                  <Link2
-                    className="ml-1.5 inline size-3.5 text-[var(--fg-subtle)] opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-                    aria-hidden
-                  />
-                  <span className="sr-only">이 용어로 바로 가는 링크</span>
-                </a>
-                {entry.english ? (
-                  <span className="font-mono text-xs text-[var(--fg-subtle)]">
-                    {entry.english}
-                  </span>
-                ) : null}
+              <dt className="mb-3 flex items-start justify-between gap-2">
+                <span className="min-w-0">
+                  <a
+                    href={`#${entry.id}`}
+                    className="group font-bold tracking-tight hover:text-accent sm:text-lg"
+                  >
+                    {entry.term}
+                    <Link2
+                      className="ml-1.5 inline size-3.5 text-fg-subtle group-hover:text-accent"
+                      aria-hidden
+                    />
+                    <span className="sr-only"> 바로가기</span>
+                  </a>
+                  {entry.english && (
+                    <span lang="en" className="mt-0.5 block text-sm text-fg-subtle">
+                      {entry.english}
+                    </span>
+                  )}
+                </span>
                 {(() => {
                   const { label, tone, Icon } = SCOPE_META[entry.scope];
                   return (
-                    <Badge tone={tone} className="ml-auto">
+                    <Badge tone={tone}>
                       <Icon aria-hidden />
                       {label}
                     </Badge>
                   );
                 })()}
               </dt>
-              <dd>
+              <dd className="flex flex-1 flex-col">
                 <p className="text-[0.9375rem] leading-relaxed">{entry.plain}</p>
 
-                <div className="mt-3 rounded-[var(--radius)] bg-[var(--bg-subtle)] p-3.5">
-                  <p className="mb-1 text-[0.75rem] font-semibold uppercase tracking-wide text-[var(--fg-subtle)]">
-                    주문 관리 시스템에서는
-                  </p>
+                <div className="mt-4 border-l-2 border-accent-border pl-3.5">
+                  <p className="mb-1 text-sm font-semibold text-accent">주문 관리 예시</p>
                   <p className="text-[0.875rem] leading-relaxed text-[var(--fg-muted)]">
                     {entry.oms}
                   </p>
@@ -208,7 +202,7 @@ export function GlossaryBrowser({
                   </Callout>
                 ) : null}
 
-                <div className="mt-3 flex flex-wrap gap-2">
+                <div className="mt-auto flex flex-wrap gap-2 pt-4">
                   {entry.related.map((r) => (
                     <Chip key={r.slug} size="sm" asChild>
                       <Link href={hrefForSlug(r.slug)}>{r.label}</Link>

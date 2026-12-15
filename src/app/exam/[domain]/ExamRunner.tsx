@@ -43,13 +43,15 @@ export function ExamRunner({
   exam,
   pool,
 }: {
-  exam: Exam;
+  exam: Pick<Exam, "domain" | "title" | "intro" | "caveat">;
   /* 묶음 전체입니다. 이 중에서 20문항을 뽑습니다. */
   pool: Resolved[];
 }) {
   const [phase, setPhase] = React.useState<Phase>("intro");
   const [picked, setPicked] = React.useState<Record<number, number>>({});
   const [at, setAt] = React.useState(0);
+  const [confirming, setConfirming] = React.useState(false);
+  const [wrongOnly, setWrongOnly] = React.useState(false);
   /* 이번 응시에 뽑힌 문항. 시작을 누르는 순간 정해집니다 — 서버에서 뽑으면
      미리 만들어 두는 페이지에 그 스무 개가 박혀 모두에게 같게 나갑니다. */
   const [questions, setQuestions] = React.useState<Resolved[]>([]);
@@ -64,31 +66,55 @@ export function ExamRunner({
   ).length;
   const best = hydrated ? records[exam.domain] : undefined;
 
-  const resultRef = React.useRef<HTMLDivElement | null>(null);
+  const topRef = React.useRef<HTMLDivElement>(null);
+
+  // 긴 지문을 읽은 뒤에도 다음 문항의 처음부터 읽고 키보드로 답할 수 있게 합니다.
+  React.useEffect(() => {
+    if (phase === "intro") return;
+    topRef.current?.focus({ preventScroll: true });
+    topRef.current?.scrollIntoView({ behavior: "instant" });
+  }, [at, phase]);
 
   function start() {
     setQuestions(drawQuestions(pool));
     setPicked({});
     setAt(0);
+    setWrongOnly(false);
+    setConfirming(false);
     setPhase("running");
+  }
+
+  function moveTo(index: number) {
+    setConfirming(false);
+    setAt(index);
+    if (index === at) {
+      topRef.current?.focus({ preventScroll: true });
+      topRef.current?.scrollIntoView({ behavior: "instant" });
+    }
   }
 
   function submit() {
     save(exam.domain, correctCount, total);
     setPhase("result");
-    // 결과는 화면 맨 위부터 읽어야 하므로 스크롤을 올려 둡니다.
-    window.requestAnimationFrame(() =>
-      resultRef.current?.scrollIntoView({ block: "start" }),
-    );
   }
 
   /* ── 시작 전 ────────────────────────────────────────── */
   if (phase === "intro") {
     return (
-      <Card padding="lg">
-        <p className="text-[0.9375rem] leading-relaxed text-[var(--fg-muted)]">
-          {exam.intro}
-        </p>
+      <Card padding="mdUp">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-5">
+          <div>
+            <h2 className="text-xl font-bold">총 {total}문항</h2>
+            <p className="mt-1 flex items-center gap-1.5 text-sm text-fg-muted">
+              <Shuffle className="size-4" aria-hidden />
+              응시할 때마다 {pool.length}문항 중 무작위로 출제합니다.
+            </p>
+          </div>
+          <Button variant="primary" onClick={start} className="max-sm:w-full">
+            {best ? "다시 응시하기" : "시험 시작하기"}
+            <ArrowRight aria-hidden />
+          </Button>
+        </div>
 
         <dl className="mt-5 grid gap-3 sm:grid-cols-3">
           {(Object.keys(TIER_META) as ExamTier[]).map((t) => {
@@ -113,17 +139,6 @@ export function ExamRunner({
           })}
         </dl>
 
-        <p className="mt-4 flex items-start gap-2 text-[0.875rem] leading-relaxed text-[var(--fg-muted)]">
-          <Shuffle
-            className="mt-0.5 size-4 shrink-0 text-[var(--fg-subtle)]"
-            aria-hidden
-          />
-          <span>
-            문항은 {pool.length}개 중에서 응시할 때마다 새로 뽑습니다. 다시
-            풀면 다른 문항이 나옵니다.
-          </span>
-        </p>
-
         {best ? (
           <p className="mt-5 flex flex-wrap items-center gap-2 rounded-[var(--radius)] border border-[var(--accent-border)] bg-[var(--accent-subtle)] px-4 py-3 text-sm">
             <Trophy className="size-4 shrink-0 text-[var(--accent)]" aria-hidden />
@@ -137,16 +152,11 @@ export function ExamRunner({
           </p>
         ) : null}
 
-        <Callout tone="neutral" className="mt-5 text-[var(--fg-muted)]">
-          {exam.caveat}
-        </Callout>
-
-        <div className="mt-6">
-          <Button variant="primary" onClick={start}>
-            <Target aria-hidden />
-            {best ? "다시 응시하기" : "시험 시작하기"} · {total}문항
-          </Button>
-        </div>
+        <p className="mt-5 text-[0.9375rem] leading-relaxed">{exam.intro}</p>
+        <details className="mt-3 text-sm leading-relaxed text-fg-muted">
+          <summary className="w-fit font-medium text-accent">출제 범위와 등급 안내</summary>
+          <p className="mt-2">{exam.caveat}</p>
+        </details>
       </Card>
     );
   }
@@ -232,7 +242,7 @@ export function ExamRunner({
                 };
 
     return (
-      <div ref={resultRef} className="scroll-mt-20 space-y-6">
+      <div ref={topRef} tabIndex={-1} className="space-y-6 focus:outline-none">
         {/* 등급 ───────────────────────────────── */}
         {/* 등급의 색 이름이 그대로 카드의 tone 입니다 — 둘을 따로 두면
             등급을 하나 더할 때 한쪽만 고치게 됩니다. */}
@@ -294,7 +304,7 @@ export function ExamRunner({
           <Card padding="md">
             <p className="mb-2 flex items-center gap-1.5 text-sm font-semibold">
               <Gauge className="size-4 shrink-0 text-[var(--accent)]" aria-hidden />
-              무엇이 부족한가
+              다음에 연습할 내용
             </p>
             <p className="text-[0.9375rem] font-semibold leading-relaxed">
               {diagnosis.head}
@@ -347,7 +357,7 @@ export function ExamRunner({
               먼저 다시 볼 페이지
             </p>
             <p className="mb-3 text-[0.875rem] text-[var(--fg-muted)]">
-              틀린 문항이 걸린 아키텍처입니다. 많이 틀린 순서로 두었습니다.
+              오답이 많은 주제부터 정리했습니다.
             </p>
             <ul className="flex flex-wrap gap-2">
               {weakSpots.map(([slug, s]) => (
@@ -378,10 +388,22 @@ export function ExamRunner({
 
         {/* 문항별 복기 ──────────────────────────── */}
         <div className="space-y-4">
-          <h2 className="text-lg font-bold tracking-tight">문항별 복기</h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-xl font-bold tracking-tight">문항별 해설</h2>
+            {wrong.length > 0 && (
+              <Button
+                variant={wrongOnly ? "primary" : "outline"}
+                aria-pressed={wrongOnly}
+                onClick={() => setWrongOnly(!wrongOnly)}
+              >
+                {wrongOnly && <Check aria-hidden />}오답만 보기 · {wrong.length}개
+              </Button>
+            )}
+          </div>
           {questions.map((q, i) => {
             const mine = picked[i];
             const ok = mine === q.answerIndex;
+            if (wrongOnly && ok) return null;
             const fellForTrap = q.trap && mine === q.trap.index;
 
             return (
@@ -506,19 +528,19 @@ export function ExamRunner({
   const last = at === total - 1;
 
   return (
-    <Card padding="mdUp">
+    <Card padding="smUp">
       {/* 진행 상황 */}
-      <div className="mb-5">
+      <div ref={topRef} tabIndex={-1} className="mb-5 focus:outline-none">
         <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-          <span className="text-sm font-semibold tabular-nums">
-            {at + 1} / {total}
+          <span className="text-lg font-bold tabular-nums text-accent">
+            {at + 1} <span className="text-sm font-medium text-fg-subtle">/ {total}</span>
           </span>
           <span
             className="text-xs tabular-nums text-[var(--fg-subtle)]"
             aria-live="polite"
             role="status"
           >
-            {answeredCount}문항 응답함 · 남은 문항 {total - answeredCount}개
+            응답 {answeredCount}개 · 남은 문항 {total - answeredCount}개
           </span>
         </div>
         <div
@@ -537,7 +559,7 @@ export function ExamRunner({
       </div>
 
       {/* 문항 */}
-      <fieldset>
+      <fieldset aria-labelledby="exam-question">
         <legend className="mb-3 flex flex-wrap items-center gap-2">
           <Badge tone={TIER_META[q.tier].tone}>{TIER_META[q.tier].label}</Badge>
           {mine !== undefined ? (
@@ -554,7 +576,7 @@ export function ExamRunner({
           </p>
         ) : null}
 
-        <p className="mb-4 text-base font-semibold leading-relaxed">
+        <p id="exam-question" className="mb-4 text-base font-semibold leading-relaxed">
           {q.question}
         </p>
 
@@ -575,7 +597,10 @@ export function ExamRunner({
                   type="radio"
                   name={`q-${at}`}
                   checked={chosen}
-                  onChange={() => setPicked((p) => ({ ...p, [at]: oi }))}
+                  onChange={() => {
+                    setConfirming(false);
+                    setPicked((p) => ({ ...p, [at]: oi }));
+                  }}
                   className="mt-1 size-4 shrink-0 accent-[var(--accent)]"
                 />
                 <span className="flex-1">{o}</span>
@@ -586,39 +611,58 @@ export function ExamRunner({
       </fieldset>
 
       {/* 이동 */}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-5">
-        <Button
-          variant="secondary"
-          onClick={() => setAt((i) => Math.max(0, i - 1))}
-          disabled={at === 0}
-        >
-          <ArrowLeft aria-hidden />
-          이전
-        </Button>
+      {confirming ? (
+        <Callout tone="warn" className="mt-5">
+          <p role="alert">
+            응답하지 않은 {total - answeredCount}문항은 오답으로 처리됩니다. 그대로
+            제출할까요?
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button
+              variant="primary"
+              onClick={() =>
+                moveTo(questions.findIndex((_, i) => picked[i] === undefined))
+              }
+            >
+              미응답 문항으로
+            </Button>
+            <Button onClick={submit}>그대로 제출</Button>
+            <Button variant="ghost" onClick={() => setConfirming(false)}>
+              취소
+            </Button>
+          </div>
+        </Callout>
+      ) : (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-5">
+          <Button variant="secondary" onClick={() => moveTo(at - 1)} disabled={at === 0}>
+            <ArrowLeft aria-hidden />
+            이전
+          </Button>
 
-        {last ? (
-          <Button variant="primary" onClick={submit}>
-            <Flag aria-hidden />
-            제출하고 등급 보기
-          </Button>
-        ) : (
-          <Button
-            variant="primary"
-            onClick={() => setAt((i) => Math.min(total - 1, i + 1))}
-          >
-            다음
-            <ArrowRight aria-hidden />
-          </Button>
-        )}
-      </div>
+          {last || answeredCount === total ? (
+            <Button
+              variant="primary"
+              onClick={() => (answeredCount < total ? setConfirming(true) : submit())}
+            >
+              <Flag aria-hidden />
+              제출하기
+            </Button>
+          ) : null}
+          {!last && (
+            <Button
+              variant={answeredCount === total ? "secondary" : "primary"}
+              onClick={() => moveTo(at + 1)}
+            >
+              다음
+              <ArrowRight aria-hidden />
+            </Button>
+          )}
+        </div>
+      )}
 
       {/* 문항 바로가기 — 건너뛴 문항을 찾아 돌아가는 용도입니다. */}
       <nav aria-label="문항 바로가기" className="mt-5">
-        {/* 고정 크기 버튼을 flex-wrap 으로 흘려보내면 폭이 조금 모자랄 때
-           마지막 하나만 다음 줄로 떨어집니다. 칸에 최소·최대를 주어 폭에
-           맞게 칸 수가 정해지게 하면, 넓은 화면에서는 한 줄에 다 들어가고
-           좁은 화면에서도 버튼이 눌리는 크기를 유지합니다. */}
-        <ul className="grid grid-cols-[repeat(auto-fit,minmax(1.75rem,1fr))] gap-1.5">
+        <ul className="grid grid-cols-5 gap-1.5 sm:grid-cols-10">
           {questions.map((item, i) => {
             const done = picked[i] !== undefined;
             const here = i === at;
@@ -626,11 +670,11 @@ export function ExamRunner({
               <li key={item.id}>
                 <button
                   type="button"
-                  onClick={() => setAt(i)}
+                  onClick={() => moveTo(i)}
                   aria-current={here ? "true" : undefined}
                   aria-label={`${i + 1}번 문항${done ? " · 응답함" : " · 아직 응답하지 않음"}`}
                   className={cn(
-                    "h-8 w-full rounded-[var(--radius)] border text-xs font-medium tabular-nums transition-colors",
+                    "h-10 w-full rounded-[var(--radius)] border text-sm font-medium tabular-nums transition-colors",
                     here
                       ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-fg)]"
                       : done

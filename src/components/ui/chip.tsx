@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
  */
 
 const chipVariants = cva(
-  "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border font-medium transition-colors disabled:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex max-w-full items-center gap-1.5 whitespace-normal rounded-full border font-medium transition-colors disabled:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       size: {

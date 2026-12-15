@@ -10,12 +10,12 @@ import { cn } from "@/lib/utils";
  * 폭은 다섯 단계로 줄이고 여백은 하나로 묶습니다.
  *
  *   prose   읽고 끝나는 짧은 화면 (오류·찾을 수 없음)
- *   reading 위에서 아래로 길게 읽는 화면 (학습 경로·시험)
- *   default 목록과 본문이 섞인 보통 화면
- *   wide    좌우로 견주어 보는 화면 (비교)
- *   full    카드가 여러 단으로 깔리는 화면 (용어 사전)
+ *   reading 위에서 아래로 길게 읽는 화면 (시험 응시)
+ *   default 홈과 각 메뉴의 첫 화면
+ *   wide    넓은 표나 그림이 필요한 화면
+ *   full    카드가 여러 단으로 깔리는 화면
  */
-const shellVariants = cva("mx-auto px-4 py-12 sm:px-6", {
+const shellVariants = cva("mx-auto px-4 py-8 sm:px-6 sm:py-12", {
   variants: {
     size: {
       prose: "max-w-3xl",
@@ -36,8 +36,7 @@ export function PageShell({
   return <div className={cn(shellVariants({ size }), className)} {...props} />;
 }
 
-interface PageHeaderProps
-  extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
+interface PageHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
   title: React.ReactNode;
   /** 제목 위에 놓이는 한 줄 — 뱃지나 짧은 꼬리표. */
   eyebrow?: React.ReactNode;
@@ -67,24 +66,27 @@ export function PageHeader({
 }: PageHeaderProps) {
   return (
     <header className={cn("mb-8", className)} {...props}>
-      {eyebrow ? <div className="mb-4">{eyebrow}</div> : null}
+      {eyebrow ? (
+        <div
+          className={cn(
+            "flex items-center gap-2 text-sm font-semibold text-accent [&_svg]:size-4",
+            size === "hero" ? "mb-4" : "mb-2.5",
+          )}
+        >
+          {eyebrow}
+        </div>
+      ) : null}
       <h1
         className={cn(
           "font-bold tracking-tight",
-          size === "hero"
-            ? "text-4xl sm:text-5xl"
-            : "text-3xl sm:text-4xl",
+          size === "hero" ? "text-4xl sm:text-5xl" : "text-3xl leading-tight sm:text-4xl",
         )}
       >
         {title}
       </h1>
-      {tagline ? (
-        <p className="mt-2 text-[var(--fg-muted)]">{tagline}</p>
-      ) : null}
+      {tagline ? <p className="mt-2 text-[var(--fg-muted)]">{tagline}</p> : null}
       {lead ? (
-        <div className="mt-4 max-w-[44rem] leading-relaxed text-[var(--fg-muted)]">
-          {lead}
-        </div>
+        <div className="mt-3 max-w-[44rem] leading-relaxed text-fg-muted">{lead}</div>
       ) : null}
       {children}
     </header>

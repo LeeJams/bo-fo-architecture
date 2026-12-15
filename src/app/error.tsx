@@ -33,9 +33,7 @@ export default function Error({
           이 문서를 여는 중에 문제가 생겼습니다
         </h1>
         <p className="text-[0.9375rem] leading-relaxed text-[var(--fg-muted)]">
-          내용이 사라진 것은 아닙니다. 화면을 그리는 과정에서 오류가 났을 뿐이니,
-          다시 시도해 보세요. 그래도 같은 화면이 나온다면 다른 페이지에서 이어
-          보셔도 됩니다 — 학습 진도는 이 브라우저에 그대로 남아 있습니다.
+          다시 시도해 주세요. 문제가 계속되면 학습 경로에서 다른 글을 열어 보세요.
         </p>
 
         <div className="mt-5 flex flex-wrap gap-2">
@@ -44,7 +42,7 @@ export default function Error({
             다시 시도
           </Button>
           <Button variant="secondary" asChild>
-            <Link href="/backend">아키텍처 목록으로</Link>
+            <Link href="/paths">학습 경로 보기</Link>
           </Button>
           <Button variant="ghost" asChild>
             <Link href="/">홈으로</Link>

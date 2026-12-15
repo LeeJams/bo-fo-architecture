@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
+import { BookOpen } from "lucide-react";
 import { GLOSSARY } from "@/content/glossary";
-import { parseDomainParam, type DomainFilter } from "@/components/DomainFilter";
+import { parseDomainParam } from "@/components/DomainFilter";
 import { GlossaryBrowser, type GlossaryEntry } from "./GlossaryBrowser";
 import { PageHeader, PageShell } from "@/components/layout/PageShell";
-
-/** 공통 용어는 어느 쪽으로 걸러도 함께 보입니다 — 한쪽에서 사라지면 안 되니까요. */
-function inFilter(scope: GlossaryEntry["scope"], filter: DomainFilter) {
-  return filter === "all" || scope === "shared" || scope === filter;
-}
 
 export const metadata: Metadata = {
   title: "용어 사전",
@@ -37,29 +33,24 @@ export default async function GlossaryPage({
 }) {
   const params = await searchParams;
   const domain = parseDomainParam(params.domain);
-  // 검색어도 URL 에 둡니다. 영역을 바꿔도 입력한 말이 남고, 링크를 공유하면
-  // 같은 검색 결과가 열립니다. 타자마다 주소를 바꾸지는 않습니다.
   const rawQuery = Array.isArray(params.q) ? params.q[0] : params.q;
   const query = (rawQuery ?? "").slice(0, 100);
-  const counts = {
-    all: ENTRIES.filter((e) => inFilter(e.scope, "all")).length,
-    frontend: ENTRIES.filter((e) => inFilter(e.scope, "frontend")).length,
-    backend: ENTRIES.filter((e) => inFilter(e.scope, "backend")).length,
-  };
 
   return (
-    <PageShell size="full">
+    <PageShell>
       <PageHeader
+        className="mb-6"
+        eyebrow={
+          <>
+            <BookOpen aria-hidden />
+            주문 관리 예시로 배우는 용어 {ENTRIES.length}개
+          </>
+        }
         title="용어 사전"
-        lead="개념의 뜻과 주문 관리 예시를 함께 살펴보세요. 본문에서 점선 밑줄이 있는 용어를 누르면 같은 설명이 열립니다. 공통 용어는 어느 영역을 선택해도 보입니다."
+        lead="용어의 뜻과 실제 쓰임을 함께 살펴보세요. 학습 중에는 점선 밑줄을 누르면 설명이 열립니다."
       />
 
-      <GlossaryBrowser
-        entries={ENTRIES}
-        filter={domain}
-        counts={counts}
-        initialQuery={query}
-      />
+      <GlossaryBrowser entries={ENTRIES} filter={domain} key={query} initialQuery={query} />
     </PageShell>
   );
 }

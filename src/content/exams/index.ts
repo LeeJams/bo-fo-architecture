@@ -26,17 +26,17 @@ export const TIER_META: Record<
 > = {
   basics: {
     label: "기본기",
-    blurb: "정의와 구분. 외워서 되는 것이 아니라, 헷갈리는 둘을 가르는 문제입니다.",
+    blurb: "헷갈리기 쉬운 두 개념의 차이를 구분합니다.",
     tone: "neutral",
   },
   judgement: {
     label: "판단",
-    blurb: "상황을 주고 고르게 합니다. 정답이 '더 나은 구조'가 아니라 '이 상황에 맞는 구조'입니다.",
+    blurb: "주어진 요구사항과 제약에 맞는 설계를 고릅니다.",
     tone: "accent",
   },
   trap: {
     label: "함정",
-    blurb: "자주 하는 오해를 그대로 선택지에 올립니다. 성립 조건과 예외를 구분해 보세요.",
+    blurb: "흔히 듣는 주장이 성립하는 조건과 예외를 찾습니다.",
     tone: "warn",
   },
 };

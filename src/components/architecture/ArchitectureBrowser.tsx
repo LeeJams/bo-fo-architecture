@@ -2,18 +2,14 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Check, Clock, SlidersHorizontal, X } from "lucide-react";
+import { ArrowRight, Check, Clock, SlidersHorizontal, X } from "lucide-react";
 import type { ArchitectureSummary } from "@/content/architectures";
-import {
-  CONCERNS,
-  DIFFICULTIES,
-  categoriesOfDomain,
-} from "@/content/taxonomy";
+import { CONCERNS, DIFFICULTIES, categoriesOfDomain } from "@/content/taxonomy";
 import type { CategoryId, DifficultyId, DomainId } from "@/content/types";
+import { cn } from "@/lib/utils";
 import { useProgress } from "@/lib/progress";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Callout } from "@/components/ui/callout";
 import { Card } from "@/components/ui/card";
 import { ToggleChip } from "@/components/ui/chip";
 import { SearchField } from "@/components/ui/input";
@@ -37,6 +33,7 @@ export function ArchitectureBrowser({
   const [query, setQuery] = React.useState("");
   const [categories, setCategories] = React.useState<CategoryId[]>([]);
   const [levels, setLevels] = React.useState<DifficultyId[]>([]);
+  const [expanded, setExpanded] = React.useState(false);
   const { completed } = useProgress();
 
   const needle = query.trim().toLowerCase();
@@ -48,7 +45,14 @@ export function ArchitectureBrowser({
     return true;
   });
 
-  const hasFilters = needle !== "" || categories.length > 0 || levels.length > 0;
+  const count = categories.length + levels.length;
+  const hasFilters = needle !== "" || count > 0;
+
+  function reset() {
+    setQuery("");
+    setCategories([]);
+    setLevels([]);
+  }
 
   function toggle<T>(list: T[], value: T, set: (next: T[]) => void) {
     set(list.includes(value) ? list.filter((v) => v !== value) : [...list, value]);
@@ -56,95 +60,93 @@ export function ArchitectureBrowser({
 
   return (
     <div>
-      {/* ── search ───────────────────────────────────────── */}
-      <SearchField
-        value={query}
-        onValueChange={setQuery}
-        placeholder="이름, 해결하는 문제, 구성 요소로 검색 (예: 포트, 재고, 이벤트)"
-        aria-label="아키텍처 검색"
-        className="mb-4"
-      />
-
-      {/* ── filters ──────────────────────────────────────── */}
-      <div className="mb-6 space-y-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg-subtle)] p-4">
-        <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--fg-subtle)]">
-          <SlidersHorizontal className="size-3.5" aria-hidden />
-          필터
-        </p>
-
-        <fieldset>
-          <legend className="mb-2 text-xs text-[var(--fg-muted)]">분류</legend>
-          <div className="flex flex-wrap gap-2">
-            {categoryList.map((c) => {
-              const on = categories.includes(c.id);
-              return (
-                <ToggleChip
-                  key={c.id}
-                  size="sm"
-                  pressed={on}
-                  onClick={() => toggle(categories, c.id, setCategories)}
-                >
-                  {on ? <Check aria-hidden /> : null}
-                  {c.label}
-                </ToggleChip>
-              );
-            })}
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend className="mb-2 text-xs text-[var(--fg-muted)]">이해 난이도</legend>
-          <div className="flex flex-wrap gap-2">
-            {DIFFICULTIES.map((d) => {
-              const on = levels.includes(d.id);
-              return (
-                <ToggleChip
-                  key={d.id}
-                  size="sm"
-                  pressed={on}
-                  title={d.description}
-                  onClick={() => toggle(levels, d.id, setLevels)}
-                >
-                  {on ? <Check aria-hidden /> : null}
-                  {d.label}
-                </ToggleChip>
-              );
-            })}
-          </div>
-        </fieldset>
-
-        {hasFilters ? (
+      <div className="border-y border-border py-4">
+        <div className="flex items-center gap-2">
+          <SearchField
+            value={query}
+            onValueChange={setQuery}
+            placeholder="이름, 문제, 구성 요소 검색"
+            aria-label="아키텍처 검색"
+            className="min-w-0 flex-1"
+          />
           <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              setQuery("");
-              setCategories([]);
-              setLevels([]);
-            }}
-            className="-ml-2 text-[var(--accent)] hover:text-[var(--accent)]"
+            className="h-11 px-3 md:hidden"
+            variant={count ? "primary" : "secondary"}
+            aria-expanded={expanded}
+            aria-controls="architecture-filters"
+            onClick={() => setExpanded(!expanded)}
           >
-            <X aria-hidden />
-            필터 초기화
+            <SlidersHorizontal aria-hidden />
+            필터{count ? ` ${count}` : ""}
           </Button>
-        ) : null}
+        </div>
+        <div
+          id="architecture-filters"
+          className={cn(
+            "mt-4 flex-wrap gap-x-6 gap-y-3 md:flex md:justify-between",
+            !expanded && "hidden",
+          )}
+        >
+          <fieldset className="flex flex-wrap items-center gap-1.5">
+            <legend className="sr-only">분류</legend>
+            <span className="mr-1 text-sm font-semibold" aria-hidden>
+              분류
+            </span>
+            {categoryList.map((c) => (
+              <ToggleChip
+                key={c.id}
+                pressed={categories.includes(c.id)}
+                onClick={() => toggle(categories, c.id, setCategories)}
+                title={c.label}
+                className="px-3 text-sm"
+              >
+                {c.short}
+              </ToggleChip>
+            ))}
+          </fieldset>
+          <fieldset className="mt-3 flex flex-wrap items-center gap-1.5 md:mt-0">
+            <legend className="sr-only">난이도</legend>
+            <span className="mr-1 text-sm font-semibold" aria-hidden>
+              난이도
+            </span>
+            {DIFFICULTIES.map((d) => (
+              <ToggleChip
+                key={d.id}
+                pressed={levels.includes(d.id)}
+                title={d.description}
+                onClick={() => toggle(levels, d.id, setLevels)}
+                className="px-3 text-sm"
+              >
+                {d.label}
+              </ToggleChip>
+            ))}
+          </fieldset>
+        </div>
       </div>
 
-      <p aria-live="polite" className="mb-4 text-sm text-[var(--fg-muted)]">
-        {filtered.length}개 항목
-        {hasFilters ? ` · 전체 ${items.length}개 중` : ""}
-      </p>
+      {hasFilters && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p role="status" className="text-sm text-fg-muted">
+            전체 {items.length}개 중{" "}
+            <strong className="text-accent">{filtered.length}개</strong>
+          </p>
+          <Button variant="ghost" size="sm" onClick={reset}>
+            <X aria-hidden />
+            전체 초기화
+          </Button>
+        </div>
+      )}
 
       {/* ── results, grouped by category ─────────────────── */}
       {filtered.length === 0 ? (
-        <Card tone="dashed" className="p-10 text-center">
+        <Card tone="dashed" className="mt-6 px-4 py-10 text-center">
           <p className="mb-1 font-medium">조건에 맞는 항목이 없습니다.</p>
           <p className="text-sm text-[var(--fg-muted)]">
             검색어를 줄이거나 필터를 해제해 보세요.
           </p>
         </Card>
       ) : (
-        <div className="space-y-10">
+        <div className="mt-7 space-y-10">
           {categoryList.map((category) => {
             const group = filtered.filter((i) => i.category === category.id);
             if (group.length === 0) return null;
@@ -152,24 +154,23 @@ export function ArchitectureBrowser({
               <section key={category.id} aria-labelledby={`cat-${category.id}`}>
                 <h2
                   id={`cat-${category.id}`}
-                  className="text-lg font-semibold tracking-tight"
+                  className="flex items-baseline gap-2 text-xl font-bold tracking-tight"
                 >
                   {category.label}
+                  <span className="text-sm font-medium text-fg-subtle">{group.length}개</span>
                 </h2>
-                <p className="mb-1 mt-1 text-sm leading-relaxed text-[var(--fg-muted)]">
+                <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">
                   {category.description}
                 </p>
-                <Callout
-                  tone="info"
-                  size="sm"
-                  title="비교 가능성"
-                  inlineTitle
-                  className="mb-4"
-                >
-                  {category.comparability}
-                </Callout>
-
-                <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                <details className="mt-1.5 text-sm leading-relaxed text-fg-muted">
+                  <summary className="w-fit font-medium text-accent">
+                    비교할 때 살펴볼 점
+                  </summary>
+                  <p className="mt-2 max-w-[44rem] border-l-2 border-accent-border pl-3">
+                    {category.comparability}
+                  </p>
+                </details>
+                <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {group.map((item) => {
                     const done = completed.includes(item.slug);
                     return (
@@ -177,39 +178,38 @@ export function ArchitectureBrowser({
                         <Card
                           asChild
                           interactive
-                          padding="sm"
-                          className="h-full hover:bg-[var(--accent-subtle)]"
+                          padding="smUp"
+                          className="group h-full hover:shadow-sm"
                         >
-                          <Link
-                            href={`/${item.domain}/${item.slug}`}
-                            className="flex flex-col"
-                          >
-                          <div className="mb-2 flex items-start justify-between gap-2">
-                            <h3 className="text-base font-semibold leading-snug">
+                          <Link href={`/${item.domain}/${item.slug}`} className="flex flex-col">
+                            <div className="mb-3 flex flex-wrap items-center gap-2 text-xs text-fg-subtle">
+                              <Badge tone={DIFFICULTY_TONE[item.difficulty]}>
+                                {DIFFICULTIES.find((d) => d.id === item.difficulty)?.label}
+                              </Badge>
+                              <span className="inline-flex items-center gap-1">
+                                <Clock className="size-3.5" aria-hidden />
+                                {item.readingMinutes}분
+                              </span>
+                              {done && (
+                                <span className="ml-auto inline-flex items-center gap-1 font-semibold text-good">
+                                  <Check className="size-3.5" aria-hidden />
+                                  완료
+                                </span>
+                              )}
+                            </div>
+                            <h3 className="text-lg font-bold leading-snug group-hover:text-accent">
                               {item.title}
                             </h3>
-                            {done ? (
-                              <span className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--good-subtle)] px-2 py-0.5 text-[0.75rem] font-medium text-[var(--good)]">
-                                <Check className="size-3" aria-hidden />
-                                완료
-                              </span>
-                            ) : null}
-                          </div>
-                          <p className="mb-3 flex-1 text-[0.875rem] leading-relaxed text-[var(--fg-muted)]">
-                            {item.oneLiner}
-                          </p>
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <Badge tone={DIFFICULTY_TONE[item.difficulty]}>
-                              {DIFFICULTIES.find((d) => d.id === item.difficulty)?.label}
-                            </Badge>
-                            <Badge tone="outline">
+                            <p className="mt-2 flex-1 text-sm leading-relaxed text-fg-muted">
+                              {item.oneLiner}
+                            </p>
+                            <span className="mt-4 flex items-center justify-between gap-2 text-xs text-fg-subtle">
                               {CONCERNS[item.concern].label}
-                            </Badge>
-                            <Badge tone="neutral">
-                              <Clock aria-hidden />
-                              {item.readingMinutes}분
-                            </Badge>
-                          </div>
+                              <ArrowRight
+                                className="size-4 text-accent transition-transform group-hover:translate-x-1"
+                                aria-hidden
+                              />
+                            </span>
                           </Link>
                         </Card>
                       </li>

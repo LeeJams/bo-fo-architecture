@@ -1,14 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 import { BY_SLUG, hrefOf } from "@/content/architectures";
 import { DRAW_TOTAL, EXAMS, EXAM_BY_DOMAIN } from "@/content/exams";
 import type { DomainId } from "@/content/types";
-import { DOMAIN_META } from "@/components/DomainFilter";
-import { Badge } from "@/components/ui/badge";
-import { PageShell } from "@/components/layout/PageShell";
+import { PageHeader, PageShell } from "@/components/layout/PageShell";
 import { ExamRunner } from "./ExamRunner";
 
 export function generateStaticParams() {
@@ -64,38 +62,24 @@ export default async function ExamPage({
     };
   });
 
-  const { label, tone, Icon } = DOMAIN_META[exam.domain];
+  const { domain, title, subtitle, intro, caveat } = exam;
 
   return (
     <PageShell size="reading">
-      <nav aria-label="위치" className="mb-5 text-sm text-[var(--fg-muted)]">
-        <Link href="/exam" className="hover:text-[var(--accent)]">
-          시험
-        </Link>
-        <span className="mx-1.5 text-[var(--fg-subtle)]">/</span>
-        <span className="text-[var(--fg)]">{exam.title}</span>
-      </nav>
+      <PageHeader
+        title={title}
+        lead={subtitle}
+        eyebrow={
+          <Link href="/exam" className="inline-flex items-center gap-1.5 hover:underline">
+            <ArrowLeft aria-hidden />종합 시험 목록
+          </Link>
+        }
+      />
 
-      <header className="mb-8">
-        <div className="mb-2.5 flex flex-wrap items-center gap-2.5">
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            {exam.title}
-          </h1>
-          <Badge tone={tone}>
-            <Icon aria-hidden />
-            {label}
-          </Badge>
-        </div>
-        <p className="text-[0.9375rem] text-[var(--fg-muted)]">
-          {exam.subtitle}
-        </p>
-      </header>
-
-      <ExamRunner exam={exam} pool={pool} />
+      <ExamRunner exam={{ domain, title, intro, caveat }} pool={pool} />
 
       <p className="mt-8 text-xs leading-relaxed text-[var(--fg-subtle)]">
-        결과는 이 브라우저에만 저장됩니다. 서버로 보내지 않고, 가입도 필요
-        없으며, 다른 기기와 공유되지도 않습니다.{" "}
+        최고 기록과 응시 횟수는 이 브라우저에만 저장됩니다.{" "}
         <Link href="/exam" className="text-[var(--accent)] hover:underline">
           다른 시험 보기
           <ArrowRight className="ml-0.5 inline size-3" aria-hidden />

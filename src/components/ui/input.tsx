@@ -50,6 +50,7 @@ export function SearchField({
   className,
   ...props
 }: SearchFieldProps) {
+  const inputRef = React.useRef<HTMLInputElement>(null);
   return (
     <div className={cn("relative", className)}>
       <Search
@@ -57,11 +58,12 @@ export function SearchField({
         aria-hidden
       />
       <Input
+        ref={inputRef}
         type="search"
         value={value}
         onChange={(e) => onValueChange(e.target.value)}
         className={cn(
-          "pl-10",
+          "pl-10 text-base sm:text-sm",
           // 지우기 단추 자리를 늘 비워 둡니다. 글자를 넣는 순간 단추가 나타나며
           // 글자가 밀리면, 쓰는 동안 글자가 흔들려 보입니다.
           "pr-10",
@@ -73,8 +75,11 @@ export function SearchField({
       {value ? (
         <button
           type="button"
-          onClick={() => onValueChange("")}
-          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-[calc(var(--radius)-4px)] p-1.5 text-[var(--fg-subtle)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]"
+          onClick={() => {
+            onValueChange("");
+            inputRef.current?.focus();
+          }}
+          className="absolute right-1 top-1/2 -translate-y-1/2 rounded-[calc(var(--radius)-4px)] p-2.5 text-[var(--fg-subtle)] transition-colors hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]"
         >
           <X className="size-4" aria-hidden />
           <span className="sr-only">{clearLabel}</span>

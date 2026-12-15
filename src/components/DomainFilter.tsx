@@ -35,9 +35,7 @@ export const DOMAIN_META = {
 } as const;
 
 /** `?domain=` 을 읽습니다. 모르는 값은 조용히 '전체'로 둡니다. */
-export function parseDomainParam(
-  raw: string | string[] | undefined,
-): DomainFilter {
+export function parseDomainParam(raw: string | string[] | undefined): DomainFilter {
   const value = Array.isArray(raw) ? raw[0] : raw;
   return value === "frontend" || value === "backend" ? value : "all";
 }
@@ -62,6 +60,7 @@ export function DomainFilterNav({
   hrefFor,
   counts,
   className,
+  onNavigate,
 }: {
   current: DomainFilter;
   /** 각 칸으로 가는 링크. 페이지마다 지켜야 할 질의 값이 다릅니다. */
@@ -69,29 +68,31 @@ export function DomainFilterNav({
   /** 칸마다 보여 줄 개수. 생략하면 숫자를 적지 않습니다. */
   counts?: Record<DomainFilter, number>;
   className?: string;
+  onNavigate?: () => void;
 }) {
   return (
-    <nav
-      aria-label="영역으로 거르기"
-      className={cn("flex flex-wrap gap-2", className)}
-    >
+    <nav aria-label="영역 선택" className={cn("flex flex-wrap gap-1.5 sm:gap-2", className)}>
       {DOMAIN_FILTERS.map((f) => {
         const on = current === f.id;
         return (
-          <Chip key={f.id} state={on ? "on" : "off"} asChild>
+          <Chip
+            key={f.id}
+            state={on ? "on" : "off"}
+            className={cn(
+              "min-h-10 gap-1 px-2 text-sm sm:gap-1.5 sm:px-3.5",
+              on && "border-accent bg-accent font-semibold text-accent-fg",
+            )}
+            asChild
+          >
             <Link
               href={hrefFor(f.id)}
+              onNavigate={onNavigate}
               scroll={false}
               aria-current={on ? "true" : undefined}
             >
               {f.label}
               {counts ? (
-                <span
-                  className={cn(
-                    "tabular-nums",
-                    on ? "text-[var(--accent)]/70" : "text-[var(--fg-subtle)]",
-                  )}
-                >
+                <span className={cn("tabular-nums", !on && "text-fg-subtle")}>
                   {counts[f.id]}
                 </span>
               ) : null}

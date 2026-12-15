@@ -10,7 +10,6 @@ import {
   ExternalLink,
   FolderTree,
   Layers,
-  Link2,
   Minus,
   Plus,
   ShieldQuestion,
@@ -175,10 +174,15 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
   ]);
 
   return (
-    <div className="mx-auto flex max-w-[90rem] gap-8 px-4 sm:px-6">
+    <div className="mx-auto grid max-w-[90rem] grid-cols-[minmax(0,44rem)] items-start justify-center gap-x-8 px-4 sm:px-6 lg:grid-cols-[14rem_minmax(0,44rem)] xl:grid-cols-[14rem_minmax(0,44rem)_14rem]">
       {/* ── left: category nav ───────────────────────────── */}
-      <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-56 shrink-0 overflow-y-auto py-8 lg:block scrollbar-thin">
+      <aside className="scrollbar-thin sticky top-14 row-span-2 hidden h-[calc(100dvh-3.5rem)] overflow-y-auto py-8 lg:block xl:row-span-1">
         <CategoryNav domain={arch.domain} />
+      </aside>
+
+      {/* 키보드로도 긴 본문을 지나기 전에 목차를 열 수 있게 합니다. */}
+      <aside className="scrollbar-thin sticky top-14 z-20 col-start-1 row-start-1 border-b border-border bg-bg/95 backdrop-blur lg:col-start-2 xl:col-start-3 xl:h-[calc(100dvh-3.5rem)] xl:overflow-y-auto xl:border-0 xl:bg-transparent xl:py-10 xl:backdrop-blur-none">
+        <TableOfContents items={toc} />
       </aside>
 
       {/* ── center: article ──────────────────────────────── */}
@@ -186,55 +190,43 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
         본문 폭을 44rem(약 750px)으로 묶습니다. 더 넓으면 한 줄이 60자를
         넘어, 줄 끝에서 다음 줄 첫 글자로 돌아오는 눈의 이동이 길어집니다.
       */}
-      <article className="min-w-0 max-w-[44rem] flex-1 py-8 lg:py-10">
+      <article className="min-w-0 py-6 xl:py-10">
         {/* breadcrumb */}
-        <nav aria-label="위치" className="mb-5 text-sm text-[var(--fg-muted)]">
-          <ol className="flex flex-wrap items-center gap-1.5">
-            <li>
-              <Link href={domainHref} className="hover:text-[var(--accent)]">
-                {domainLabel}
-              </Link>
-            </li>
-            <li aria-hidden>/</li>
-            <li>{category.label}</li>
-            <li aria-hidden>/</li>
-            <li className="font-medium text-[var(--fg)]">{arch.title}</li>
-          </ol>
+        <nav aria-label="위치" className="mb-4 text-sm font-semibold text-accent">
+          <Link href={domainHref} className="hover:underline">{domainLabel}</Link>
+          <span className="mx-2 font-normal text-fg-subtle" aria-hidden>/</span>
+          <Link href={`${domainHref}#cat-${category.id}`} className="hover:underline">
+            {category.label}
+          </Link>
         </nav>
 
         {/* ── 6-1 한눈에 이해하기 ───────────────────────── */}
-        <header id="overview" className="scroll-mt-24">
-          <div className="mb-3 flex flex-wrap items-center gap-2">
-            <Badge tone="accent">{category.short}</Badge>
-            <Badge tone={DIFFICULTY_TONE[arch.difficulty]}>
-              난이도 · {difficulty.label}
-            </Badge>
-            <Badge tone="outline">
-              <Clock aria-hidden />약 {arch.readingMinutes}분
-            </Badge>
-          </div>
-
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+        <header id="overview" className="scroll-mt-8 xl:scroll-mt-0">
+          <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
             {arch.title}
           </h1>
-          <p className="mt-1 font-mono text-sm text-[var(--fg-subtle)]">
-            {arch.englishTitle}
-          </p>
-          <p className="mt-4 max-w-[44rem] text-lg leading-relaxed">
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-fg-subtle">
+            <span lang="en">{arch.englishTitle}</span>
+            <Badge tone={DIFFICULTY_TONE[arch.difficulty]}>{difficulty.label}</Badge>
+            <span className="inline-flex items-center gap-1">
+              <Clock className="size-3.5" aria-hidden />약 {arch.readingMinutes}분
+            </span>
+          </div>
+          <p className="mt-5 text-lg leading-relaxed">
             <TermText>{arch.oneLiner}</TermText>
           </p>
 
-          <dl className="mt-7 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg-elevated)] p-4">
-              <dt className="mb-1.5 text-xs font-semibold text-[var(--fg-subtle)]">
+          <dl className="mt-6 grid gap-5 rounded-lg border border-border-strong bg-bg-elevated p-5 sm:grid-cols-2 sm:gap-7 sm:p-6">
+            <div>
+              <dt className="mb-2 text-sm font-semibold text-accent">
                 해결하려는 문제
               </dt>
               <dd className="text-sm leading-relaxed">
                 <TermText limit={2}>{arch.solves}</TermText>
               </dd>
             </div>
-            <div className="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg-elevated)] p-4">
-              <dt className="mb-1.5 text-xs font-semibold text-[var(--fg-subtle)]">
+            <div>
+              <dt className="mb-2 text-sm font-semibold text-accent">
                 핵심 아이디어
               </dt>
               <dd className="text-sm leading-relaxed">
@@ -254,12 +246,11 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
             </p>
           </Callout>
 
-          <div className="mt-3 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg-elevated)] p-4">
-            <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-[var(--fg-subtle)]">
-              <Link2 className="size-3.5" aria-hidden />
-              함께 사용할 수 있는 구조와 패턴
-            </p>
-            <ul className="space-y-2.5">
+          <details className="mt-4 border-b border-border pb-4">
+            <summary className="w-fit text-sm font-semibold text-accent">
+              함께 사용할 수 있는 구조와 패턴 · {arch.combinesWith.length}개
+            </summary>
+            <ul className="mt-3 space-y-2.5">
               {arch.combinesWith.map((c) => {
                 const target = BY_SLUG.get(c.slug);
                 return (
@@ -279,9 +270,9 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
                 );
               })}
             </ul>
-          </div>
+          </details>
 
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-5 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <CompleteButton
               slug={arch.slug}
               title={arch.title}
@@ -290,7 +281,7 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
             {/* 비교 페이지가 읽는 질의 값은 `pick` 입니다. `items` 로
                 보내면 아무것도 고르지 않은 화면이 열립니다. */}
             <Button variant="secondary" asChild>
-              <Link href={`/compare?pick=${arch.slug}`}>
+              <Link href={`/compare?pick=${arch.slug}#picker`}>
                 다른 구조와 비교하기
                 <ArrowRight aria-hidden />
               </Link>
@@ -828,11 +819,6 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
           </Section>
         </div>
       </article>
-
-      {/* ── right: page toc ──────────────────────────────── */}
-      <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-56 shrink-0 overflow-y-auto py-10 xl:block scrollbar-thin">
-        <TableOfContents items={toc} />
-      </aside>
     </div>
   );
 }

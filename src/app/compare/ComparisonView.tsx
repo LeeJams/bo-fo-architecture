@@ -60,6 +60,12 @@ export function ComparisonView({ model }: { model: ViewModel }) {
             <Scale aria-hidden />
             {meta.label}
           </Badge>
+          <a href="#picker" className="ml-auto text-sm font-medium text-accent hover:underline">비교 대상 변경</a>
+        </div>
+        <h2 id="comparison-heading" className="text-xl font-bold leading-snug sm:text-2xl">
+          {model.title}
+        </h2>
+        <div className="mt-3 flex flex-wrap gap-2">
           {cols.map((slug) => (
             <Chip key={slug} size="sm" asChild>
               <Link href={hrefForSlug(slug)}>
@@ -70,13 +76,9 @@ export function ComparisonView({ model }: { model: ViewModel }) {
           ))}
         </div>
 
-        <h2 id="comparison-heading" className="text-2xl font-bold tracking-tight">
-          {model.title}
-        </h2>
-
         {model.situation ? (
           <p className="mt-3 max-w-[44rem] text-[0.9375rem] leading-relaxed text-[var(--fg-muted)]">
-            <span className="font-semibold text-[var(--fg)]">이런 상황에서 나옵니다 · </span>
+            <span className="font-semibold text-[var(--fg)]">상황 · </span>
             {model.situation}
           </p>
         ) : null}
@@ -99,31 +101,22 @@ export function ComparisonView({ model }: { model: ViewModel }) {
           <p className="text-[0.875rem] leading-relaxed text-[var(--fg-muted)]">
             {model.comparabilityNote}
           </p>
-          <p className="mt-2 text-[0.875rem] leading-relaxed text-[var(--fg-subtle)]">
-            이 표는 점수를 매기거나 순위를 정하지 않습니다. 항목마다 잘 맞는 상황이
-            다르고, 그 상황을 아는 것은 읽는 쪽이기 때문입니다.
-          </p>
         </div>
       </header>
 
       {/* ── 비교 표 ───────────────────────────────────────── */}
-      <div
-        className="scrollbar-thin overflow-x-auto"
-        role="region"
-        aria-label={`${model.title} 비교 표. 가로로 스크롤할 수 있습니다.`}
-        tabIndex={0}
-      >
-        <table className="w-full min-w-[46rem] border-collapse text-left text-sm">
+      <div>
+        <table className="block w-full table-fixed border-collapse text-left text-sm md:table">
           <caption className="sr-only">
             {model.title} 비교 표. 첫 열은 비교 축이고, 나머지 열은{" "}
             {cols.map((s) => model.labels[s]).join(", ")}에 대한 설명입니다. 각 칸은
             해당 아키텍처 상세 페이지에 쓰인 내용을 요약한 것입니다.
           </caption>
-          <thead>
+          <thead className="sr-only md:not-sr-only md:sticky md:top-14 md:z-10 md:shadow-sm">
             <tr className="border-b border-[var(--border-strong)] bg-[var(--bg-subtle)]">
               <th
                 scope="col"
-                className="w-[11rem] px-4 py-3 align-bottom text-xs font-semibold uppercase tracking-wide text-[var(--fg-subtle)]"
+                className="w-1/5 px-4 py-3 align-bottom text-xs font-semibold uppercase tracking-wide text-[var(--fg-subtle)]"
               >
                 비교 축
               </th>
@@ -135,23 +128,24 @@ export function ComparisonView({ model }: { model: ViewModel }) {
                 >
                   <Link
                     href={hrefForSlug(slug)}
-                    className="transition-colors hover:text-[var(--accent)]"
+                    className="hidden transition-colors hover:text-accent md:inline"
                   >
                     {model.labels[slug]}
                   </Link>
+                  <span className="md:hidden">{model.labels[slug]}</span>
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody>
+          <tbody className="block md:table-row-group">
             {model.rows.map((row) => (
               <tr
                 key={row.axis}
-                className="border-b border-[var(--border)] align-top last:border-0"
+                className="block border-b border-border pb-3 align-top last:border-0 md:table-row md:pb-0"
               >
-                <th scope="row" className="px-4 py-4 text-sm font-semibold">
+                <th scope="row" className="block bg-bg-subtle px-5 py-3 font-semibold md:table-cell md:px-4 md:py-4">
                   {row.axis}
-                  <span className="mt-1 block text-[0.75rem] font-normal leading-relaxed text-[var(--fg-subtle)]">
+                  <span className="mt-1 block text-xs font-normal leading-relaxed text-[var(--fg-subtle)]">
                     {row.question}
                   </span>
                 </th>
@@ -160,8 +154,11 @@ export function ComparisonView({ model }: { model: ViewModel }) {
                   return (
                     <td
                       key={slug}
-                      className="px-4 py-4 text-[0.875rem] leading-relaxed text-[var(--fg-muted)]"
+                      className="block px-5 py-2.5 leading-relaxed text-fg-muted md:table-cell md:px-4 md:py-4"
                     >
+                      <span aria-hidden className="block font-semibold text-accent md:hidden">
+                        {model.labels[slug]}
+                      </span>
                       {na ? (
                         <span className="text-[var(--fg-subtle)]">
                           <span className="font-medium text-[var(--warn)]">
@@ -186,7 +183,7 @@ export function ComparisonView({ model }: { model: ViewModel }) {
         <div className="border-t border-[var(--border)] p-5 sm:p-6">
           <h3 className="mb-1 text-base font-semibold">어느 쪽을 고를까</h3>
           <p className="mb-4 text-sm text-[var(--fg-muted)]">
-            점수가 아니라 조건입니다. 왼쪽이 지금 상황에 맞으면 오른쪽을 보세요.
+            지금 상황과 비슷한 조건에서 어떤 구조가 적합한지 살펴보세요.
           </p>
           <ul className="grid gap-3 sm:grid-cols-2">
             {model.decide.map((d) => (

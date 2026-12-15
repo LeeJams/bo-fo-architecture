@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Scale } from "lucide-react";
+import { ArrowRight, GitCompareArrows, X } from "lucide-react";
 import { BY_SLUG, SUMMARIES } from "@/content/architectures";
 import { CATEGORIES } from "@/content/taxonomy";
 import { COMPARISONS, buildAdHoc, findPreset } from "@/content/comparisons";
 import { SAME_REQUIREMENT } from "@/content/comparisons/same-requirement";
 import { SAME_SCREEN } from "@/content/comparisons/same-requirement-frontend";
 import { highlight } from "@/lib/shiki";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Section } from "@/components/architecture/Section";
 import { Callout } from "@/components/ui/callout";
@@ -19,6 +20,7 @@ import {
   parseDomainParam,
   type DomainFilter,
 } from "@/components/DomainFilter";
+import { ComparePanels } from "./ComparePanels";
 import { ComparePicker } from "./ComparePicker";
 import { ComparisonView, type ViewModel } from "./ComparisonView";
 import { SameRequirement, type PreparedVariant } from "./SameRequirement";
@@ -62,18 +64,14 @@ function parsePick(raw: string | string[] | undefined): string[] {
 
 function toModel(picked: string[]): ViewModel | null {
   const preset = findPreset(picked);
-  const labels = Object.fromEntries(
-    picked.map((s) => [s, BY_SLUG.get(s)!.title]),
-  );
+  const labels = Object.fromEntries(picked.map((s) => [s, BY_SLUG.get(s)!.title]));
 
   if (preset) {
     const adhoc = buildAdHoc(preset.slugs);
     return {
       title: preset.title,
       slugs: preset.slugs,
-      labels: Object.fromEntries(
-        preset.slugs.map((s) => [s, BY_SLUG.get(s)!.title]),
-      ),
+      labels: Object.fromEntries(preset.slugs.map((s) => [s, BY_SLUG.get(s)!.title])),
       situation: preset.situation,
       comparability: preset.comparability,
       comparabilityNote: preset.comparabilityNote,
@@ -132,12 +130,9 @@ export default async function ComparePage({
   const domain = parseDomainParam(params.domain);
   const model = picked.length >= 2 ? toModel(picked) : null;
 
-  const presets = COMPARISONS.filter(
-    (c) => domain === "all" || c.domain === domain,
-  );
-  const pickerCategories = CATEGORIES.filter(
-    (c) => domain === "all" || c.domain === domain,
-  );
+  const currentPreset = findPreset(picked);
+  const presets = COMPARISONS.filter((c) => domain === "all" || c.domain === domain);
+  const pickerCategories = CATEGORIES.filter((c) => domain === "all" || c.domain === domain);
 
   /*
    * 링크를 받아 들어온 경우, 고른 항목이 지금 걸러 둔 영역 밖일 수 있습니다.
@@ -145,183 +140,222 @@ export default async function ComparePage({
    * 그 항목이 안 보이는 이유를 밝힙니다.
    */
   const outsideFilter =
-    domain !== "all" &&
-    picked.filter((slug) => BY_SLUG.get(slug)!.domain !== domain);
-  const variants = await prepareVariants(SAME_REQUIREMENT.variants, "javascript");
-  const screenVariants = await prepareVariants(
-    SAME_SCREEN.variants,
-    SAME_SCREEN.lang,
-  );
+    domain !== "all" && picked.filter((slug) => BY_SLUG.get(slug)!.domain !== domain);
+  const [variants, screenVariants] = await Promise.all([
+    domain === "frontend" ? null : prepareVariants(SAME_REQUIREMENT.variants, "javascript"),
+    domain === "backend" ? null : prepareVariants(SAME_SCREEN.variants, SAME_SCREEN.lang),
+  ]);
 
   return (
-    <PageShell size="wide">
+    <PageShell id="compare">
       <PageHeader
+        eyebrow={
+          <>
+            <GitCompareArrows aria-hidden />
+            판단 연습 · {COMPARISONS.length}가지 조합
+          </>
+        }
         title="아키텍처 비교"
-        lead="같은 요구사항을 구현할 때 어떤 코드가 바뀌고 어떤 비용이 드는지 비교해 보세요. 직접 2~3개를 고르거나 아래 조합에서 시작할 수 있습니다."
-      >
-        <DomainFilterNav
-          current={domain}
-          counts={{
-            all: COMPARISONS.length,
-            frontend: COMPARISONS.filter((c) => c.domain === "frontend").length,
-            backend: COMPARISONS.filter((c) => c.domain === "backend").length,
-          }}
-          hrefFor={(d) => hrefFor(picked, d)}
-          className="mt-5"
-        />
-      </PageHeader>
-
-      {/* ── 결과가 있으면 가장 먼저 보여 줍니다 ─────────────── */}
-      {model ? (
-        <div className="mb-10">
-          <ComparisonView model={model} />
-          {outsideFilter && outsideFilter.length > 0 ? (
-            <Callout tone="info" className="mt-3">
-              이 비교에는 지금 거른 영역 밖의 항목이 들어 있습니다 —{" "}
-              {outsideFilter
-                .map((slug) => BY_SLUG.get(slug)!.title)
-                .join(", ")}
-              . 결과는 그대로 보여 주지만, 아래 고르기 칸에는 나타나지 않습니다.{" "}
-              <Link
-                href={hrefFor(picked, "all")}
-                scroll={false}
-                className="font-medium text-[var(--accent)] underline-offset-4 hover:underline"
-              >
-                전체로 보기
-              </Link>
-            </Callout>
-          ) : null}
-        </div>
-      ) : null}
-
-      {/* ── 미리 준비된 비교 ──────────────────────────────── */}
-      <section aria-labelledby="presets-heading" className="mb-10">
-        <h2 id="presets-heading" className="mb-1 text-xl font-semibold tracking-tight">
-          자주 헷갈리는 조합
-        </h2>
-        <p className="mb-5 max-w-[44rem] text-[0.9375rem] leading-relaxed text-[var(--fg-muted)]">
-          각 조합에서 설계 조건을 바꿔 가며 어떤 선택이 적합할지 판단해 보세요.
-        </p>
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {presets.map((c) => {
-            const active = c.id === findPreset(picked)?.id;
-            return (
-              <li key={c.id}>
-                <Card
-                  asChild
-                  padding="sm"
-                  tone={active ? "accent" : "default"}
-                  interactive={!active}
-                  className="h-full"
-                >
-                  <Link
-                    href={hrefFor(c.slugs, domain)}
-                    scroll={false}
-                    aria-current={active ? "true" : undefined}
-                    className="flex flex-col"
-                  >
-                  <div className="mb-2 flex items-start justify-between gap-2">
-                    <span className="flex items-center gap-1.5 font-semibold">
-                      <Scale className="size-4 shrink-0 text-[var(--fg-muted)]" aria-hidden />
-                      {c.title}
-                    </span>
-                    <Badge tone={COMPARABILITY_TONE[c.comparability]}>
-                      {COMPARABILITY_LABEL[c.comparability]}
-                    </Badge>
-                  </div>
-                  <p className="text-[0.875rem] leading-relaxed text-[var(--fg-muted)]">
-                    {c.situation}
-                  </p>
-                  <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--fg-subtle)]">
-                    {c.domain ? (
-                      <span className="inline-flex items-center gap-1 font-medium">
-                        {(() => {
-                          const { label, Icon } = DOMAIN_META[c.domain];
-                          return (
-                            <>
-                              <Icon className="size-3" aria-hidden />
-                              {label}
-                            </>
-                          );
-                        })()}
-                      </span>
-                    ) : null}
-                    <span aria-hidden>·</span>
-                    <span>
-                      비교 축 {c.rows.length}개
-                      {c.decide.length > 0
-                        ? ` · 선택 기준 ${c.decide.length}개`
-                        : ""}
-                    </span>
-                  </p>
+        lead="같은 주문 기능을 구현할 때 구조에 따라 어떤 코드가 바뀌고 어떤 비용이 드는지 살펴보세요."
+      />
+      <ComparePanels
+        key={picked.join(",")}
+        initial={model ? "result" : picked.length ? "picker" : ""}
+        result={
+          model ? (
+            <>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-semibold text-accent">
+                  비교 항목 {model.rows.length}개
+                  {model.decide?.length ? ` · 선택 기준 ${model.decide.length}개` : ""}
+                </p>
+                <Button variant="ghost" size="sm" asChild>
+                  <Link href={hrefFor([], domain)}>
+                    <X aria-hidden />
+                    비교 닫기
                   </Link>
-                </Card>
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-
-      {/* ── 직접 고르기 ───────────────────────────────────── */}
-      <section aria-labelledby="picker-heading" className="mb-12">
-        <h2 id="picker-heading" className="sr-only">
-          직접 골라서 비교하기
-        </h2>
-        <ComparePicker
-          items={SUMMARIES}
-          categories={pickerCategories.map((c) => ({
-            id: c.id,
-            label: c.label,
-            short: c.short,
-          }))}
-          selected={picked}
-          domain={domain === "all" ? undefined : domain}
-        />
-        {picked.length >= 2 && !model ? (
-          <p className="mt-3 text-sm text-[var(--warn)]">
-            선택한 항목을 찾지 못했습니다. 다시 골라 주세요.
-          </p>
-        ) : null}
-      </section>
-
-      {/* ── 같은 요구사항을 다른 구조로 (백엔드) ──────────── */}
-      {domain !== "frontend" ? (
-      <Section
-        id="same-requirement"
-        title={SAME_REQUIREMENT.title}
-        lead="표로 보는 차이와 코드로 보는 차이는 다릅니다. 아래는 똑같은 요구사항을 다섯 가지 구조로 구현한 것입니다."
-      >
-        <SameRequirement
-          requirement={SAME_REQUIREMENT.requirement}
-          why={SAME_REQUIREMENT.why}
-          caveat={SAME_REQUIREMENT.caveat}
-          variants={variants}
-          closing={SAME_REQUIREMENT.closing}
-        />
-      </Section>
-      ) : null}
-
-      {/* ── 같은 화면을 다른 구조로 (프론트엔드) ──────────── */}
-      {domain !== "backend" ? (
-      <Section
-        id="same-screen"
-        title={SAME_SCREEN.title}
-        lead="프론트엔드에서도 같은 질문이 반복됩니다. 아래는 똑같은 주문 관리 화면을 네 가지 구조로 구현한 것입니다."
-      >
-        <SameRequirement
-          requirement={SAME_SCREEN.requirement}
-          why={SAME_SCREEN.why}
-          caveat={SAME_SCREEN.caveat}
-          variants={screenVariants}
-          closing={SAME_SCREEN.closing}
-          entryLabel={SAME_SCREEN.entryLabel}
-          changeALabel={SAME_SCREEN.changeALabel}
-          changeBLabel={SAME_SCREEN.changeBLabel}
-          closingHeading={SAME_SCREEN.closingHeading}
-          langLabel={SAME_SCREEN.langLabel}
-        />
-      </Section>
-      ) : null}
+                </Button>
+              </div>
+              <ComparisonView model={model} />
+              {outsideFilter && outsideFilter.length > 0 ? (
+                <Callout tone="info" className="mt-3">
+                  다른 영역에서 선택한 주제도 비교에 포함했습니다.{" "}
+                  {outsideFilter.map((slug) => BY_SLUG.get(slug)!.title).join(", ")}.{" "}
+                  <Link
+                    href={hrefFor(picked, "all")}
+                    scroll={false}
+                    className="font-medium text-[var(--accent)] underline-offset-4 hover:underline"
+                  >
+                    전체로 보기
+                  </Link>
+                </Callout>
+              ) : null}
+              <div className="mt-4 flex flex-wrap gap-3">
+                <Button variant="primary" asChild>
+                  <a href="#picker">비교 대상 변경</a>
+                </Button>
+                <Button asChild>
+                  <a href="#presets">다른 조합 보기</a>
+                </Button>
+              </div>
+            </>
+          ) : null
+        }
+        presets={
+          <>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-xl font-bold">자주 헷갈리는 조합</h2>
+              <DomainFilterNav
+                current={domain}
+                counts={{
+                  all: COMPARISONS.length,
+                  frontend: COMPARISONS.filter((c) => c.domain === "frontend").length,
+                  backend: COMPARISONS.filter((c) => c.domain === "backend").length,
+                }}
+                hrefFor={(d) => `${hrefFor(picked, d)}#presets`}
+              />
+            </div>
+            <div className="grid items-start gap-4 lg:grid-cols-2">
+              {(["frontend", "backend"] as const).map((scope) => {
+                const items = presets.filter((c) => c.domain === scope);
+                if (items.length === 0) return null;
+                const { Icon, label } = DOMAIN_META[scope];
+                return (
+                  <Card key={scope} className={domain === "all" ? "" : "lg:col-span-2"}>
+                    <h3 className="flex items-center gap-2 border-b border-border px-4 py-3 font-semibold">
+                      <Icon className="size-4 text-accent" aria-hidden />
+                      {label}
+                      <span className="text-sm font-normal text-fg-subtle">
+                        {items.length}개
+                      </span>
+                    </h3>
+                    <ul className="divide-y divide-border">
+                      {items.map((c) => {
+                        const active = c.id === currentPreset?.id;
+                        const linkContent = (
+                          <>
+                            <span className="min-w-0 flex-1">
+                              <span className="block font-semibold leading-snug group-hover:text-accent">
+                                {c.title}
+                              </span>
+                              {c.comparability !== "same-level" && (
+                                <Badge
+                                  className="mt-2"
+                                  tone={COMPARABILITY_TONE[c.comparability]}
+                                >
+                                  {COMPARABILITY_LABEL[c.comparability]}
+                                </Badge>
+                              )}
+                            </span>
+                            <ArrowRight
+                              className="size-4 shrink-0 text-accent transition-transform group-hover:translate-x-1"
+                              aria-hidden
+                            />
+                          </>
+                        );
+                        const linkClass =
+                          "group flex items-center gap-2 px-4 py-3.5 transition-colors hover:bg-accent-subtle";
+                        return (
+                          <li key={c.id}>
+                            {active ? (
+                              <a
+                                href="#result"
+                                className={`${linkClass} bg-accent-subtle`}
+                                aria-current="true"
+                              >
+                                {linkContent}
+                              </a>
+                            ) : (
+                              <Link
+                                href={`${hrefFor(c.slugs, domain)}#result`}
+                                className={linkClass}
+                              >
+                                {linkContent}
+                              </Link>
+                            )}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </Card>
+                );
+              })}
+            </div>
+          </>
+        }
+        picker={
+          <>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-xl font-bold">직접 골라서 비교하기</h2>
+              <DomainFilterNav
+                current={domain}
+                hrefFor={(d) => `${hrefFor(picked, d)}#picker`}
+              />
+            </div>
+            <ComparePicker
+              items={SUMMARIES.map(({ slug, title, category, englishTitle }) => ({
+                slug,
+                title,
+                category,
+                englishTitle,
+              }))}
+              categories={pickerCategories.map(({ id, label, domain }) => ({
+                id,
+                label,
+                domain,
+              }))}
+              selected={picked}
+              domain={domain === "all" ? undefined : domain}
+            />
+            {picked.length >= 2 && !model ? (
+              <p className="mt-3 text-sm text-[var(--warn)]">
+                선택한 항목을 찾지 못했습니다. 다시 골라 주세요.
+              </p>
+            ) : null}
+          </>
+        }
+        backend={
+          variants ? (
+            <Section
+              id="same-requirement"
+              title={SAME_REQUIREMENT.title}
+              lead="같은 요구사항을 다섯 가지 백엔드 구조로 구현했습니다. 알림 방식이 바뀌면 어느 파일을 고쳐야 할지 찾아보세요."
+            >
+              <SameRequirement
+                key="backend"
+                requirement={SAME_REQUIREMENT.requirement}
+                why={SAME_REQUIREMENT.why}
+                caveat={SAME_REQUIREMENT.caveat}
+                variants={variants}
+                closing={SAME_REQUIREMENT.closing}
+              />
+            </Section>
+          ) : null
+        }
+        frontend={
+          screenVariants ? (
+            <Section
+              id="same-screen"
+              title={SAME_SCREEN.title}
+              lead="같은 주문 관리 화면을 네 가지 프론트엔드 구조로 구현했습니다. 상태를 관리하는 위치와 변경 범위를 비교해 보세요."
+            >
+              <SameRequirement
+                key="frontend"
+                requirement={SAME_SCREEN.requirement}
+                why={SAME_SCREEN.why}
+                caveat={SAME_SCREEN.caveat}
+                variants={screenVariants}
+                closing={SAME_SCREEN.closing}
+                entryLabel={SAME_SCREEN.entryLabel}
+                changeALabel={SAME_SCREEN.changeALabel}
+                changeBLabel={SAME_SCREEN.changeBLabel}
+                closingHeading={SAME_SCREEN.closingHeading}
+                langLabel={SAME_SCREEN.langLabel}
+              />
+            </Section>
+          ) : null
+        }
+      />
     </PageShell>
   );
 }
