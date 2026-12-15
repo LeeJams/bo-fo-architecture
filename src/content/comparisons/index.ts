@@ -535,7 +535,7 @@ const BACKEND_COMPARISONS: Comparison[] = [
           microservices:
             "띄워 둔 시간에 냅니다. 트래픽이 없어도 비용이 발생합니다.",
           serverless:
-            "실행한 만큼 냅니다. 호출이 드문 기능에서는 훨씬 싸고, 호출이 아주 많고 꾸준하면 역전될 수 있습니다.",
+            "온디맨드 함수는 호출이 드물면 비용이 낮을 수 있습니다. 미리 확보한 실행 용량과 연계 서비스의 비용도 계산해야 합니다.",
         },
       },
       {
@@ -555,7 +555,7 @@ const BACKEND_COMPARISONS: Comparison[] = [
           microservices:
             "연결 풀을 프로세스가 유지합니다. 인스턴스 수를 알면 전체 연결 수를 계산할 수 있습니다.",
           serverless:
-            "동시 실행이 자동으로 늘어나므로 연결 수도 함께 폭증할 수 있습니다. 연결 수를 가운데서 조절하는 장치가 필요한 경우가 많고, 이것이 서버리스 도입에서 가장 자주 부딪히는 벽입니다.",
+            "동시 실행이 자동으로 늘어나므로 연결 수도 함께 폭증할 수 있습니다. 연결 수를 가운데서 조절하는 장치가 필요한 경우가 많고, 예상 동시 실행 수와 데이터베이스의 연결 한도를 비교해야 합니다.",
         },
       },
       {
@@ -1154,23 +1154,16 @@ export function buildAdHoc(slugs: string[]): AdHocResult | null {
   if (architectures.length < 2) return null;
 
   const concerns = new Set(architectures.map((a) => a.concern));
-  const categories = new Set(architectures.map((a) => a.category));
 
   let comparability: Comparability;
   let comparabilityNote: string;
 
-  if (concerns.size === 1 && categories.size === 1) {
-    comparability = "same-level";
-    comparabilityNote = `선택한 항목은 모두 ${
-      CONCERNS[architectures[0].concern].label
-    }입니다. ${
-      categoryOf(architectures[0].category).comparability
-    } 아래 표의 각 줄은 같은 질문에 대한 서로 다른 답입니다.`;
-  } else if (concerns.size === 1) {
+  // 같은 분류만으로 대체 관계를 단정하지 않습니다. 직접 비교는 검토한 조합에서만 표시합니다.
+  if (concerns.size === 1) {
     comparability = "partial";
     comparabilityNote = `선택한 항목은 모두 ${
       CONCERNS[architectures[0].concern].label
-    }이지만 분류가 다릅니다. 같은 종류의 결정이라 축을 맞춰 볼 수는 있으나, 하나를 고르면 다른 하나를 버리는 관계가 아닐 수 있습니다. 아래 "함께 쓸 수 있는가"를 함께 보세요.`;
+    }입니다. 같은 유형에 속해도 적용 범위와 해결하려는 문제가 다를 수 있습니다. 함께 적용할 수 있는지 먼저 살펴보세요.`;
   } else {
     comparability = "different-level";
     const parts = [...concerns]
@@ -1201,12 +1194,12 @@ export function buildAdHoc(slugs: string[]): AdHocResult | null {
       values: bySlug((a) => a.oneLiner),
     },
     {
-      axis: "가장 큰 이점",
+      axis: "주요 이점",
       question: "가장 분명하게 얻는 것은?",
       values: bySlug((a) => `${a.pros[0].claim} — ${a.pros[0].because}`),
     },
     {
-      axis: "가장 큰 비용",
+      axis: "주요 비용",
       question: "무엇을 지불해야 합니까?",
       values: bySlug((a) => `${a.cons[0].claim} — ${a.cons[0].because}`),
     },

@@ -11,7 +11,7 @@ export const verticalSlice: Architecture = {
   readingMinutes: 13,
 
   oneLiner:
-    "코드를 기술 계층이 아니라 기능 단위로 자르고, 기능 하나가 요청부터 저장까지 자기 폴더 안에서 끝나도록 구성하는 방식입니다.",
+    "주문 생성이나 주문 조회처럼 함께 변경되는 코드를 기능별로 묶고, 기능 사이의 결합을 줄이는 방식입니다.",
   solves:
     "기능 하나를 고치려고 Controller, Service, Repository, DTO 폴더를 번갈아 열어야 하고, 쓰지도 않는 추상화를 계층마다 통과해야 하는 상황을 해결합니다.",
   coreIdea:
@@ -372,7 +372,7 @@ public class OrderService {
     tracks: [
       {
         id: "java",
-        label: "Java / Spring",
+        label: "Java",
         stack: "Java 21 · Spring Boot 3.x 이상. 패키지 구조만 바꾼 것이며 추가 라이브러리는 없습니다.",
         files: [
       {
@@ -386,7 +386,7 @@ public class OrderService {
           "이 기능을 고치려면 이 폴더만 열면 됩니다. 또 리포지토리 인터페이스가 없다는 점을 보세요. 이 슬라이스에서만 쓰는 저장 코드이므로 추상화할 이유가 없습니다. Bogard의 \"most abstractions melt away\"가 이 부분입니다. 테스트에서 대역이 필요하면 그때 가서 이 슬라이스 안에서만 인터페이스를 뽑으면 됩니다.",
         production:
           "트랜잭션이 없습니다. 실제로는 핸들러 메서드에 @Transactional을 붙이거나, 슬라이스 안에서 명시적으로 트랜잭션을 여는 코드를 써야 합니다. 재고 확인과 차감 사이의 경쟁 상태도 그대로 남아 있습니다.",
-        highlightLines: [12, 13],
+        highlightLines: [14, 25, 35, 39],
         highlightNote:
           "이 슬라이스가 리포지토리 인터페이스를 두지 않는 이유입니다.",
         code: `package com.example.oms.features.createOrder;
@@ -508,8 +508,8 @@ public record OrderSummary(String orderId, long totalAmount,
       },
       {
         id: "javascript",
-        label: "JavaScript / Express",
-        stack: "Node.js 20+ · Express 5 (expressjs.com 기준 5.3.0, 2026-12-08 확인)",
+        label: "JavaScript",
+        stack: "Node.js 20+ · Express 5",
         files: [
       {
         path: "features/createOrder/index.js",
@@ -928,36 +928,32 @@ app.listen(3000, () => console.log('listening on :3000'));`,
       title: "Vertical Slice Architecture",
       author: "Jimmy Bogard · 2018-04-19",
       url: "https://www.jimmybogard.com/vertical-slice-architecture/",
-      helpsWith:
-        "이 페이지의 거의 모든 핵심 주장의 출처입니다. \"Minimize coupling between slices, and maximize coupling in a slice\"(원문은 'in a slice'이며 'within a slice'가 아닙니다), \"couple along the axis of change\", \"most abstractions melt away\", \"Sometimes these are still required by our tools (like controllers or ORM units-of-work)\", \"each of our vertical slices can decide for itself how to best fulfill the request\", 도메인 패턴이 \"no longer need to be an application-wide choice\"라는 문장, \"Controller MUST talk to a Service that MUST use a Repository\"라는 과잉 추상화 비판, 그리고 전제 조건 \"it does assume that your team understands code smells and refactoring\"이 모두 이 글에 있습니다. 참고로 '한 슬라이스는 ORM을 쓰고 다른 슬라이스는 raw SQL을 쓴다'는 예시는 이 글에 없습니다 — 글은 각 슬라이스가 처리 방법을 스스로 정한다고만 합니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "요청별로 변경이 모이도록 코드를 구성하고 슬라이스 사이의 결합을 줄이는 방법입니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
     },
     {
       title: "Microservices",
       author: "James Lewis, Martin Fowler · 2014-03-25",
       url: "https://martinfowler.com/articles/microservices.html",
-      helpsWith:
-        "마이크로서비스와의 차이를 설명하는 근거로 썼습니다. 특히 \"Microservices prefer letting each service manage its own database\"를 인용해, 코드만 나누고 데이터를 공유하는 상태와 서비스 분리의 차이를 짚었습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "독립 배포, 업무 역량에 따른 서비스 분리, 데이터 소유권과 자동화의 관계를 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "N-tier architecture style",
       author: "Microsoft Learn · Azure Architecture Center",
       url: "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/n-tier",
-      helpsWith:
-        "계층 구조에서 '아무 일도 하지 않는 중간 계층'이 비용만 더한다는 지적의 출처입니다. 수직 슬라이스가 왜 그 통과 비용을 없애려 하는지 설명하는 데 썼습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "논리적 레이어와 물리적 티어의 차이, 티어 간 통신과 독립 확장의 비용을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Express 공식 홈페이지",
       author: "Express · OpenJS Foundation",
       url: "https://expressjs.com/",
-      helpsWith:
-        "JavaScript 예제가 기준으로 삼은 Express 버전(홈페이지 표기 5.3.0)을 확인했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "Express에서 HTTP 요청을 라우트 핸들러로 처리하는 기본 예입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

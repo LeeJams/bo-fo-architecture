@@ -351,7 +351,7 @@ export const microkernel: Architecture = {
     tracks: [
       {
         id: "java",
-        label: "Java / Spring",
+        label: "Java",
         stack: "Java 21 · Spring Boot 3.x 이상. 자동 발견 부분은 Spring의 주입과 표준 ServiceLoader 두 방식을 모두 언급합니다.",
         files: [
       {
@@ -365,7 +365,7 @@ export const microkernel: Architecture = {
           "계약 설계가 이 패턴의 전부라고 해도 과장이 아닙니다. 두 가지를 보세요. ① `supports(mallCode)`로 플러그인이 스스로 '내가 처리할 수 있다'고 말합니다 — 핵심이 몰 코드와 플러그인의 매핑을 알 필요가 없어집니다. ② `capabilities()`로 몰마다 다른 지원 범위를 표현합니다. 이것이 없으면 핵심에 `if (mall == \"B\") 부분취소 불가`가 생깁니다. 즉 계약은 '무엇을 하는가'뿐 아니라 '무엇을 할 수 있는가'도 표현해야 합니다. 다만 여기에 함정이 있습니다 — capabilities를 늘리다 보면 결국 플래그 모음이 되고, 핵심이 그 플래그로 분기하게 됩니다. 분기가 사라진 게 아니라 옮겨 간 것입니다. 그래서 가능하면 능력을 묻는 대신 플러그인이 직접 처리하게 넘기는 쪽이 낫습니다.",
         production:
           "계약이 바뀌면 모든 플러그인이 깨집니다. 메서드를 추가할 때는 기본 구현(default method)을 주어 기존 플러그인이 계속 동작하게 하고, 제거할 때는 유예 기간을 두어야 합니다. 플러그인이 많아질수록 계약 변경 비용이 커지므로, 처음에 좁게 시작하는 편이 안전합니다.",
-        highlightLines: [11, 12, 24, 25, 26],
+        highlightLines: [14, 28],
         highlightNote:
           "플러그인이 스스로 처리 가능 여부를 답하는 계약입니다. 핵심에 몰별 분기가 생기지 않게 합니다.",
         code: `package com.example.oms.contract;
@@ -491,8 +491,8 @@ public class OrderService {
       },
       {
         id: "javascript",
-        label: "JavaScript / Express",
-        stack: "Node.js 20+ · Express 5 (expressjs.com 기준 5.3.0, 2026-12-08 확인)",
+        label: "JavaScript",
+        stack: "Node.js 20+ · Express 5",
         files: [
       {
         path: "plugins/bmall/index.js",
@@ -917,37 +917,25 @@ module.exports = { createRegistry, createOrderService };`,
       title: "Software Architecture Patterns — Microkernel Architecture",
       author: "Mark Richards · O'Reilly Media · 2015",
       url: "https://www.oreilly.com/content/software-architecture-patterns/",
-      helpsWith:
-        "이 페이지의 구조 설명이 근거로 삼은 자료입니다. 이 패턴이 플러그인 아키텍처라고도 불린다는 점, 구성 요소가 \"a core system and plug-in modules\" 두 종류라는 점, 핵심 시스템은 시스템을 동작하게 만드는 데 필요한 최소 기능을 담는다는 점, 플러그인 모듈은 \"stand-alone, independent components\"로서 특화된 처리와 추가 기능을 담는다는 점, 레지스트리가 각 플러그인의 정보를 담는다는 점, 그리고 연결 방식으로 \"OSGi (open service gateway initiative), messaging, web services, or even direct point-to-point binding (i.e., object instantiation)\"이 가능하다는 점을 참조했습니다. 제품 기반 애플리케이션에 자연스러운 패턴이라는 서술도 이 자료의 설명입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "마이크로커널 장에서 핵심 시스템과 플러그인의 역할, 확장 지점을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "서적 공개 자료",
     },
     {
       title: "Microkernel (위키백과)",
       author: "Wikipedia 기여자",
       url: "https://en.wikipedia.org/wiki/Microkernel",
-      helpsWith:
-        "운영체제 분야의 마이크로커널과 이 애플리케이션 패턴을 구분하는 데 썼습니다. OS의 마이크로커널은 운영체제를 구현하는 데 필요한 메커니즘을 제공하는 최소한의 소프트웨어를 가리키며, 이 페이지에서 다루는 애플리케이션 구성 방식과는 적용 대상이 다릅니다. 이 페이지는 두 개념이 이름을 공유한다는 사실과 적용 대상이 다르다는 점만 서술하고, 그 이상으로 OS 커널 설계를 설명하지 않습니다.",
-      checkedOn: "2026-12-08",
-      kind: "기술 블로그",
+      helpsWith: "운영체제의 마이크로커널을 설명합니다. 애플리케이션 플러그인 패턴과 용어를 구별하기 위한 참고 자료입니다.",
+      checkedOn: "2026-12-15",
+      kind: "참고 자료",
     },
     {
       title: "Creating Extensible Applications (Java Tutorials)",
       author: "Oracle",
       url: "https://docs.oracle.com/javase/tutorial/ext/basics/spi.html",
-      helpsWith:
-        "Java 표준의 서비스 제공자 메커니즘(`java.util.ServiceLoader`)을 플러그인 자동 발견의 예로 언급하는 데 썼습니다. 서비스를 인터페이스로 정의하고 구현을 별도 jar로 제공하면 런타임에 찾아내는 구조가, 이 패턴의 레지스트리를 표준 방식으로 구현한 예에 해당합니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "Java의 서비스 제공자 인터페이스를 통해 확장 구현을 찾는 예입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
-    },
-    {
-      title: "Eclipse 플러그인 구조에 대한 자료",
-      author: "— (부분 확인 항목)",
-      url: "https://www.oreilly.com/content/software-architecture-patterns/",
-      helpsWith:
-        "확인 범위에 대한 단서입니다. 이 패턴의 대표적인 사례로 IDE(특히 Eclipse)가 자주 인용되고, Richards의 자료도 그 예를 듭니다. 다만 이번 조사에서 Eclipse 플러그인 구조를 다룬 별도 기술 문서는 뒷부분(마이크로커널 패턴과의 비교, 구체적 구현 예)을 원문 그대로 확인하지 못했습니다. 그래서 이 페이지는 Eclipse의 구체적인 내부 구조나 OSGi 구현 세부를 서술하지 않았고, 'IDE가 이 패턴의 사례로 자주 언급된다'는 수준에서 멈췄습니다. 또한 '나중에 플러그인 구조로 바꾸기 어렵다' 같은 흔히 떠도는 주장은 이번에 확인한 어떤 자료에도 없었으므로 이 페이지에 쓰지 않았습니다.",
-      checkedOn: "2026-12-08",
-      kind: "기술 블로그",
     },
   ],
 };

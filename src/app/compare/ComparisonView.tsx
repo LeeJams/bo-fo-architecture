@@ -243,7 +243,7 @@ export function ComparisonView({ model }: { model: ViewModel }) {
         <div className="border-t border-[var(--border)] p-5 sm:p-6">
           <h3 className="mb-3 flex items-center gap-1.5 text-base font-semibold">
             <CircleHelp className="size-4 shrink-0 text-[var(--fg-muted)]" aria-hidden />
-            이 비교에서 가장 자주 생기는 오해
+            헷갈리기 쉬운 점
           </h3>
           <div className="rounded-[var(--radius)] border border-[var(--warn-border)] bg-[var(--warn-subtle)] p-4">
             <p className="mb-2 text-sm font-semibold">

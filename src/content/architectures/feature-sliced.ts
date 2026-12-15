@@ -460,7 +460,7 @@ export type { Order, OrderStatus } from "./model/types";`,
           {
             path: "src/features/confirm-order/",
             lang: "tsx",
-            highlightLines: [1, 2, 3, 4, 5, 6],
+            highlightLines: [7, 8, 9, 22],
             highlightNote:
               "feature 가 entities 를 쓰되 다른 feature 는 쓰지 않는다는 점입니다. 옆을 보지 않는다는 규칙이 여기서 체감됩니다.",
             code: `// ── features/confirm-order/ui/ConfirmOrderButton.tsx ──
@@ -514,7 +514,7 @@ export { ConfirmOrderButton } from "./ui/ConfirmOrderButton";`,
           {
             path: "src/widgets/order-list/ui/OrderList.tsx",
             lang: "tsx",
-            highlightLines: [1, 2, 3, 4, 5, 6],
+            highlightLines: [17, 18, 19],
             highlightNote:
               "조합이 위에서 일어난다는 점입니다. 아래 레이어들이 서로를 모르기 때문에 가능한 구조입니다.",
             code: `// widgets 는 features 와 entities 와 shared 를 씁니다.
@@ -899,18 +899,16 @@ export default [
       title: "Overview — Feature-Sliced Design",
       author: "Feature-Sliced Design 공식 문서 (feature-sliced.design)",
       url: "https://feature-sliced.design/docs/get-started/overview",
-      helpsWith:
-        "이 페이지의 정의와 두 축 설명의 근거입니다. FSD 를 프론트엔드 애플리케이션을 짜기 위한 아키텍처 방법론이라고 정의하고, 간단히 말해 코드를 조직하는 규칙과 관례의 모음이라고 설명합니다. 레이어의 요령이 한 레이어의 모듈이 엄격히 아래에 있는 레이어의 모듈만 알고 import 할 수 있다는 것이라고 적고, 레이어 다음에 오는 슬라이스가 업무 도메인으로 코드를 나눈다고 설명하며, 슬라이스가 같은 레이어의 다른 슬라이스를 쓸 수 없고 이것이 높은 응집도와 낮은 결합도에 도움이 된다고 밝힙니다. 세그먼트에 대해서는 코드를 목적에 따라 묶는다고 설명하면서 이름이 표준으로 제약되지는 않지만 가장 흔한 목적에 대한 관례적 이름이 있다고 적고 ui·api·model·lib·config 를 듭니다. 적용 범위에 대해서는 프론트엔드를 하고 있고 라이브러리가 아니라 애플리케이션을 만드는 경우에 맞는다고 하며, 현재 아키텍처가 동작한다면 바꾸지 않는 편이 나을 수 있다고도 적습니다. 각 레이어의 설명 — app 은 라우팅·진입점·전역 스타일·프로바이더 등 앱을 돌아가게 하는 모든 것, pages 는 전체 페이지나 중첩 라우팅에서의 큰 부분, widgets 는 보통 하나의 유스케이스 전체를 전달하는 크고 자기 완결적인 덩어리, features 는 사용자에게 업무적 가치를 주는 행위의 재사용되는 구현, entities 는 프로젝트가 다루는 업무 엔티티, shared 는 프로젝트나 업무의 특수성에서 분리된 재사용 가능한 기능 — 도 이 문서에서 확인했습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "기능 단위 분할 설계에서 레이어, 슬라이스, 세그먼트가 무엇을 구분하는지 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Layers — Feature-Sliced Design",
       author: "Feature-Sliced Design 공식 문서 (feature-sliced.design)",
       url: "https://feature-sliced.design/docs/reference/layers",
-      helpsWith:
-        "레이어의 순서와 예외 규칙의 근거입니다. 레이어가 책임과 의존이 가장 많은 것에서 가장 적은 것 순으로 배열된다고 적고, 슬라이스 안의 모듈이 엄격히 아래에 있는 레이어에 위치할 때만 다른 슬라이스를 import 할 수 있다고 설명합니다. app 과 shared 는 슬라이스를 갖지 않고 세그먼트로 바로 나뉘며 이 규칙의 예외여서 그 안에서는 세그먼트끼리 자유롭게 import 할 수 있다고 밝힙니다. 또 레이어를 모두 쓸 필요는 없고 가치가 있다고 생각할 때만 추가하라고 적는 한편, 레이어의 의미가 표준화되어 있으므로 새 레이어를 추가하는 것은 권장되지 않는다고 적습니다. features 에 대해 모든 것이 feature 일 필요는 없다고 덧붙이고, entities 가 슬라이스이며 기본적으로 슬라이스끼리는 서로를 알 수 없다고 못박습니다. processes 레이어는 더 이상 사용되지 않는다고 표시되어 있습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "레이어별 역할과 참조 방향, 같은 레이어의 다른 슬라이스를 참조할 때의 제약을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

@@ -412,7 +412,7 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
           <Section
             id="diagram"
             title="전체 구조와 요청 흐름"
-            lead="구조도는 두 가지를 따로 보여 줍니다. 요청이 실제로 흐르는 방향과, 소스 코드가 컴파일 시점에 의존하는 방향입니다. 이 둘은 다를 수 있습니다."
+            lead="실행 순서와 코드가 다른 모듈을 참조하는 방향을 비교해 보세요. 한 단계가 실패하면 어디까지 영향을 받을까요?"
           >
             <StructureAndFlow
               model={arch.diagram}
@@ -425,7 +425,7 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
           <Section
             id="directory"
             title="디렉터리 구조"
-            lead="실제 프로젝트에 그대로 옮길 수 있는 구성입니다. 다만 폴더를 나눴다는 사실 자체가 설계 원칙을 보장하지는 않습니다."
+            lead="주문 관리 예제의 폴더 구성입니다. 각 파일이 어떤 모듈을 참조하는지도 함께 살펴보세요."
           >
             <div className="grid gap-5 lg:grid-cols-[minmax(0,22rem)_1fr]">
               <div className="scrollbar-thin overflow-x-auto rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg-subtle)] p-4">
@@ -492,7 +492,7 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
           </Section>
 
           {/* ── 6-6 코드 ────────────────────────────────── */}
-          <Section id="code" title="Java와 JavaScript 코드" lead={arch.code.intro}>
+          <Section id="code" title="코드로 보기" lead={arch.code.intro}>
             <div className="mb-5 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg-elevated)] p-4">
               <p className="mb-1 text-xs font-semibold text-[var(--fg-subtle)]">
                 파일 관계와 실행 방법
@@ -533,7 +533,7 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
           <Section
             id="changes"
             title="요구사항 변경 시뮬레이션"
-            lead="상황을 선택하면 어디를 고쳐야 하고 어디는 건드리지 않아도 되는지, 그리고 그 주장이 성립하는 조건이 무엇인지 보여 줍니다."
+            lead="먼저 바꿔야 할 파일과 그대로 둘 파일을 예상해 보세요. 아래 예시와 다르다면 어떤 가정에서 판단이 달라졌는지 확인해 보세요."
           >
             <ChangeSimulator scenarios={arch.changes} />
           </Section>
@@ -700,7 +700,7 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
           <Section
             id="related"
             title="관련 아키텍처"
-            lead="이 구조를 이해한 다음에 보면 가장 이해가 빠른 페이지들입니다."
+            lead="같은 문제를 다른 방식으로 풀거나 함께 적용할 수 있는 주제입니다."
           >
             <ul className="grid gap-3 sm:grid-cols-2">
               {arch.related.map((r) => {
@@ -789,7 +789,7 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
           <Section
             id="sources"
             title="출처"
-            lead="아래는 이 페이지를 작성하며 실제로 확인한 자료입니다. 확인하지 못한 내용은 본문에서 단정하지 않았습니다."
+            lead="각 자료에서 확인할 수 있는 개념을 정리했습니다. 주문 관리 사례와 수치, 코드는 학습을 위해 구성한 예시입니다."
           >
             <ul className="space-y-3">
               {arch.sources.map((s, i) => (
@@ -816,9 +816,9 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
                   <p className="mb-2 text-[0.875rem] leading-relaxed text-[var(--fg-muted)]">
                     {s.helpsWith}
                   </p>
-                  <p className="flex items-center gap-1.5 font-mono text-[0.75rem] text-[var(--fg-subtle)]">
+                  <p className="flex flex-wrap items-center gap-1.5 font-mono text-[0.75rem] text-[var(--fg-subtle)]">
                     <CalendarCheck className="size-3" aria-hidden />
-                    확인일 {s.checkedOn}
+                    링크 확인 {s.checkedOn}
                     <span className="font-sans">·</span>
                     <span className="break-all font-sans">{s.url}</span>
                   </p>

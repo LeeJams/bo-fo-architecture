@@ -157,15 +157,7 @@ export default async function ComparePage({
     <PageShell size="wide">
       <PageHeader
         title="아키텍처 비교"
-        lead={<>
-          이 페이지는 순위를 매기지 않습니다. 항목마다 잘 맞는 상황이 다르고, 그
-          상황을 아는 것은 읽는 쪽이기 때문입니다. 대신 같은 질문을 양쪽에 던져
-          무엇이 어떻게 다른지 나란히 보여 줍니다. 서로 다른 층위의 항목을
-          고르면 점수를 매기는 대신 &ldquo;직접 비교하기 어려움&rdquo;이라고
-          밝히고, 왜 그런지와 어떻게 함께 쓰이는지를 설명합니다. 아래에서 한쪽
-          영역만 골라 보면 조합 목록과 고를 수 있는 항목, 코드 예시까지 그
-          영역의 것만 남습니다.
-        </>}
+        lead="같은 요구사항을 구현할 때 어떤 코드가 바뀌고 어떤 비용이 드는지 비교해 보세요. 직접 2~3개를 고르거나 아래 조합에서 시작할 수 있습니다."
       >
         <DomainFilterNav
           current={domain}
@@ -208,8 +200,7 @@ export default async function ComparePage({
           자주 헷갈리는 조합
         </h2>
         <p className="mb-5 max-w-[44rem] text-[0.9375rem] leading-relaxed text-[var(--fg-muted)]">
-          실무에서 실제로 질문이 되는 조합을 골라, 각 상세 페이지가 근거로 삼은
-          자료에 맞춰 축을 세워 두었습니다.
+          각 조합에서 설계 조건을 바꿔 가며 어떤 선택이 적합할지 판단해 보세요.
         </p>
         <ul className="grid gap-3 sm:grid-cols-2">
           {presets.map((c) => {

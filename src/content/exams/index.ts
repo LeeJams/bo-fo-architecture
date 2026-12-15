@@ -36,7 +36,7 @@ export const TIER_META: Record<
   },
   trap: {
     label: "함정",
-    blurb: "자주 하는 오해를 그대로 선택지에 올립니다. 아는 사람도 여기서 틀립니다.",
+    blurb: "자주 하는 오해를 그대로 선택지에 올립니다. 성립 조건과 예외를 구분해 보세요.",
     tone: "warn",
   },
 };

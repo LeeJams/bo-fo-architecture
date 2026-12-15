@@ -125,8 +125,7 @@ export function ExamIndex({
           등급
         </h2>
         <p className="mb-4 max-w-[44rem] text-[0.875rem] leading-relaxed text-[var(--fg-muted)]">
-          정답 비율로 정해집니다. 칭호는 개발자라면 한 번쯤 겪어 본 장면에서
-          가져왔습니다 &mdash; 맨 아래 칸도 비난이 아니라 출발선입니다.
+          이번 시험의 정답률에 따라 다음 연습을 추천합니다. 등급은 복습을 위한 참고 지표입니다.
         </p>
 
         <Card asChild>

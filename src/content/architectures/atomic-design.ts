@@ -986,27 +986,24 @@ const STATUSES = [
       title: "Atomic Design Methodology (Chapter 2)",
       author: "Brad Frost",
       url: "https://atomicdesign.bradfrost.com/chapter-2/",
-      helpsWith:
-        "이 페이지의 다섯 단계 정의와 '선형 과정이 아니다'라는 설명 전부의 근거입니다. 아토믹 디자인을 인터페이스 디자인 시스템을 만들기 위해 함께 작동하는 다섯 단계의 방법론으로 정의하고, 선형 과정이 아니라 인터페이스를 완결된 전체이자 부분의 모음으로 동시에 생각하게 하는 사고 모형이라고 적습니다. 원자는 더 이상 쪼갤 수 없는 기본 단위, 분자는 원자들이 모인 비교적 단순한 컴포넌트, 유기체는 인터페이스의 구분되는 구역을 이루는 비교적 복잡한 컴포넌트, 템플릿은 컴포넌트를 레이아웃에 배치해 콘텐츠 구조를 보여 주는 것, 페이지는 실제 콘텐츠가 들어간 템플릿의 구체적 사례로 설명합니다. 또한 엄격한 교리가 아니며, CSS 나 JavaScript 아키텍처 같은 웹 전용 주제와는 무관하고, 웹이 아닌 인터페이스에도 적용된다고 밝힙니다. 확인 범위에 대한 단서 — 이 장에는 'React' 나 'component library' 라는 말이 등장하지 않습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "원자부터 실제 콘텐츠를 넣은 페이지까지 다섯 단계를 예로 들어 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "서적 공개 자료",
     },
     {
       title: "Thinking in React",
       author: "React 공식 문서 (react.dev)",
       url: "https://react.dev/learn/thinking-in-react",
-      helpsWith:
-        "화면을 보고 반복되는 조각을 찾아 컴포넌트 계층으로 나누는 첫 단계의 근거입니다. UI 를 컴포넌트 계층으로 쪼개는 것을 첫 단계로 두고, 정적 버전을 먼저 만든 뒤 상태를 다루는 순서를 제시합니다. 확인 범위에 대한 단서 — 이 문서는 아토믹 디자인이나 원자·분자 같은 용어를 쓰지 않습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "화면을 컴포넌트로 분해하고 최소 상태와 소유 위치를 정하는 과정입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Single-File Components",
       author: "Vue 공식 문서 (vuejs.org)",
       url: "https://vuejs.org/guide/scaling-up/sfc.html",
-      helpsWith:
-        "조각의 템플릿·로직·스타일을 한데 두는 것이 관심사 분리를 어기는 것이 아니라는 설명의 근거입니다. 관심사 분리가 파일 종류의 분리와 같지 않으며 컴포넌트의 세 요소가 본래 결합되어 있다고 적습니다. 이 페이지에서는 원자 하나를 한 파일로 다루는 예제의 근거로 참고했습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Vue에서 템플릿, 로직, 스타일을 하나의 컴포넌트 파일에 담는 방법입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

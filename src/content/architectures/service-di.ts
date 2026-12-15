@@ -531,7 +531,7 @@ export function OrderListPage() {
           {
             path: "src/app/order.service.ts",
             lang: "tsx",
-            highlightLines: [1, 2, 3, 4, 5, 6],
+            highlightLines: [7, 8, 9],
             highlightNote:
               "프레임워크가 제공과 생명주기를 맡아 준다는 점입니다. 직접 연결 코드를 쓰지 않아도 됩니다.",
             code: `// Angular 공식 문서는 @Injectable({providedIn: 'root'}) 가
@@ -924,18 +924,16 @@ describe("OrderListComponent", () => {
       title: "Dependency injection",
       author: "Angular 공식 문서 (angular.dev)",
       url: "https://angular.dev/guide/di",
-      helpsWith:
-        "이 페이지의 정의와 원칙 서술의 근거입니다. 의존성 주입을 클래스 안에서 의존성을 만드는 대신 그 클래스에 공급함으로써 애플리케이션 전반에 걸쳐 코드를 조직하고 공유하는 데 쓰는 디자인 패턴으로 정의하고, 이것이 애플리케이션의 서로 다른 부분을 더 재사용 가능하고 관리하기 쉽게 만든다고 적습니다. 값을 제공하는 것과 그 값을 의존성으로 요청하는 것을 두 동작으로 설명하며, inject() 함수로 의존성을 주입할 수 있고 그 호출이 생성자나 필드 초기화 자리에 올 수 있다고 밝힙니다. providedIn: 'root' 로 등록하면 그 서비스가 애플리케이션 전체에서 싱글톤으로 사용 가능해진다고 적고, 더 나은 테스트에 대해서는 DI 가 필요할 때 단위 테스트에서 실제 구현 대신 테스트 대역을 쓸 수 있게 한다고 설명합니다. 확인 범위에 대한 단서 — 이 페이지는 Angular 최신 버전 문서이며, 계층적 인젝터와 서비스 생성 상세는 별도 문서로 분리되어 있어 이 페이지에서는 확인하지 않았습니다. 또 요청한 /guide/di/dependency-injection 주소는 이 페이지로 넘어가는 안내만 담고 있었습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Angular에서 의존성을 등록하고 주입하는 방식과 인젝터의 역할을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Thinking in React",
       author: "React 공식 문서 (react.dev)",
       url: "https://react.dev/learn/thinking-in-react",
-      helpsWith:
-        "React 쪽 구성에서 데이터를 아래로 흘려보내는 방식의 근거로 참고했습니다. props 로 데이터를 전달하며 컴포넌트를 조립하는 흐름과, 상태를 공통 부모에 두어 아래로 내려보내는 접근을 설명합니다. 이 페이지에서 Context 로 서비스를 내려보내는 구성이 그 연장선에 있습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "화면을 컴포넌트로 분해하고 최소 상태와 소유 위치를 정하는 과정입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

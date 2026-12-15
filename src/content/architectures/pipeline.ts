@@ -375,7 +375,7 @@ export const pipeline: Architecture = {
     tracks: [
       {
         id: "java",
-        label: "Java / Spring",
+        label: "Java",
         stack: "Java 21 · Spring Boot 3.x 이상",
         files: [
       {
@@ -539,7 +539,7 @@ class ValidateStage implements Stage {
       },
       {
         id: "javascript",
-        label: "JavaScript / Express",
+        label: "JavaScript",
         stack: "Node.js 20+ (Express는 이 예제에 직접 쓰이지 않습니다)",
         files: [
       {
@@ -998,27 +998,24 @@ module.exports = { createNormalizeStage };`,
       title: "Pipes and Filters pattern",
       author: "Microsoft Learn · Azure Architecture Center",
       url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/pipes-and-filters",
-      helpsWith:
-        "이 페이지의 구조 설명이 근거로 삼은 자료입니다. 복잡한 처리를 수행하는 작업을 재사용 가능한 개별 요소들로 분해한다는 패턴의 목적, 각 처리를 하나의 일만 하는 개별 구성 요소(필터)로 나눈다는 설명, 그리고 각 구성 요소가 받고 내보내는 데이터 형식을 표준화하는 것이 필터들을 파이프라인으로 조합할 수 있게 한다는 핵심 원리를 참조했습니다. 고려사항으로 제시된 복잡도, 신뢰성, 멱등성, 반복 메시지, 상태 유지, 모니터링 문제도 이 페이지의 단점과 전제 설명에 반영했습니다. 확인 범위에 대한 단서: 이번 조사에서 이 문서에 '필터 세분화(filter granularity)'를 다루는 별도 절은 없었습니다. 이 페이지의 '쪼개는 적정 크기' 서술은 이 문서의 주장이 아니라, 단계가 늘 때 통과 데이터와 암묵적 의존이 복잡해진다는 구조적 귀결을 정리한 것입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "처리를 독립된 단계로 나누고 각 단계의 입출력을 연결하는 방식입니다.",
+      checkedOn: "2026-12-15",
       kind: "기업 엔지니어링 문서",
     },
     {
       title: "Competing Consumers pattern",
       author: "Microsoft Learn · Azure Architecture Center",
       url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers",
-      helpsWith:
-        "단계를 분산했을 때 생기는 문제를 설명하는 데 참조했습니다. 소비자들이 메시지를 받는 순서가 보장되지 않는다는 점과, 처리의 멱등성·중복 메시지를 고려해야 한다는 점이 '단계를 떼어 내면 성격이 달라진다'는 서술의 근거입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "여러 소비자가 한 큐의 작업을 나누는 방식과 중복 처리 및 순서 문제를 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "기업 엔지니어링 문서",
     },
     {
       title: "Asynchronous Request-Reply pattern",
       author: "Microsoft Learn · Azure Architecture Center",
       url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/async-request-reply",
-      helpsWith:
-        "파이프라인 전체가 오래 걸릴 때 호출자에게 결과를 돌려주는 방법을 확인하는 데 참고했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "작업 접수와 완료를 구별하고, 오래 걸리는 작업의 상태를 별도 요청으로 조회하는 방법입니다.",
+      checkedOn: "2026-12-15",
       kind: "기업 엔지니어링 문서",
     },
   ],

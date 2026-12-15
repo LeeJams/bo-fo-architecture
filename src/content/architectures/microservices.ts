@@ -15,7 +15,7 @@ export const microservices: Architecture = {
   solves:
     "하나의 배포 단위가 여러 팀의 속도를 묶고, 한 기능의 장애가 전체를 멈추고, 필요한 부분만 확장할 수 없는 상황을 해결합니다. 대신 분산 시스템의 모든 문제를 떠안습니다.",
   coreIdea:
-    "Lewis와 Fowler의 정의가 기준입니다. \"the microservice architectural style is an approach to developing a single application as a suite of small services\", \"each running in its own process and communicating with lightweight mechanisms, often an HTTP resource API\", \"These services are built around business capabilities and independently deployable by fully automated deployment machinery.\" 같은 글이 밝히듯 \"We cannot say there is a formal definition of the microservices architectural style\"이고, 아홉 가지 공통 특징도 \"not all microservice architectures have all the characteristics\"입니다.",
+    "주문, 재고, 배송처럼 업무 경계를 따라 서비스를 나누고 각각 독립적으로 배포할 수 있게 합니다. 각 서비스는 자신이 소유한 데이터와 외부 계약을 관리합니다. 서비스 사이 호출에는 지연과 부분 실패가 생길 수 있어 재시도와 복구 절차를 설계합니다.",
   classificationNote:
     "마이크로서비스는 배포와 운영 단위에 관한 선택입니다. 코드 구성 방식(레이어드·헥사고날·수직 슬라이스)과는 다른 축이고, 통신 방식(동기 요청·응답이냐 이벤트냐)과도 다른 축입니다. 마이크로서비스가 곧 이벤트 기반이라는 말은 틀렸습니다 — Lewis와 Fowler가 가장 흔한 수단으로 든 것은 \"often an HTTP resource API\"입니다. 서비스 하나의 내부는 레이어드일 수도 헥사고날일 수도 있고, 그 선택은 서비스마다 달라도 됩니다.",
   combinesWith: [
@@ -395,7 +395,7 @@ export const microservices: Architecture = {
     tracks: [
       {
         id: "java",
-        label: "Java / Spring",
+        label: "Java",
         stack: "Java 21 · Spring Boot 3.x 이상. 서비스마다 별도 프로젝트, 별도 데이터베이스.",
         files: [
       {
@@ -562,8 +562,8 @@ public class InventoryClient {
       },
       {
         id: "javascript",
-        label: "JavaScript / Express",
-        stack: "Node.js 20+ · Express 5 (expressjs.com 기준 5.3.0, 2026-12-08 확인). 서비스마다 별도 프로세스.",
+        label: "JavaScript",
+        stack: "Node.js 20+ · Express 5. 서비스마다 별도 프로세스.",
         files: [
       {
         path: "inventory-service/reservations.js",
@@ -1087,90 +1087,80 @@ module.exports = { createOrderPlacedConsumer };`,
       title: "Microservices",
       author: "James Lewis, Martin Fowler · 2014-03-25",
       url: "https://martinfowler.com/articles/microservices.html",
-      helpsWith:
-        "정의와 아홉 가지 특징의 출처입니다. \"the microservice architectural style is an approach to developing a single application as a suite of small services\", \"each running in its own process and communicating with lightweight mechanisms, often an HTTP resource API\", \"These services are built around business capabilities and independently deployable by fully automated deployment machinery\", \"We cannot say there is a formal definition of the microservices architectural style\", \"not all microservice architectures have all the characteristics\", 컴포넌트 정의 \"a unit of software that is independently replaceable and upgradeable\", \"Microservices prefer letting each service manage its own database\", \"consistency may only be eventual consistency and problems are dealt with by compensating operations\", \"The largest sizes reported follow Amazon's notion of the Two Pizza Team\", 동기 호출 사이드바의 \"you will encounter the multiplicative effect of downtime\", Design for failure에 대한 \"This is a disadvantage compared to a monolithic design as it introduces additional complexity to handle it\", SOA 관계에 대한 \"others consider microservices to be one form of SOA\"가 모두 이 글에 있습니다. 2014년 글이며 당시 이 스타일이 \"becoming the default style for building enterprise applications\"이라고 적었다는 점도 함께 밝힙니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "독립 배포, 업무 역량에 따른 서비스 분리, 데이터 소유권과 자동화의 관계를 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Microservice Trade-Offs",
       author: "Martin Fowler · 2015-07-01",
       url: "https://martinfowler.com/articles/microservice-trade-offs.html",
-      helpsWith:
-        "이점 셋과 비용 셋의 출처입니다. Strong Module Boundaries · Independent Deployment · Technology Diversity와 Distribution · Eventual Consistency · Operational Complexity가 이 글의 섹션 제목입니다. \"Distributed systems are harder to program, since remote calls are slow\", \"Maintaining strong consistency is extremely difficult for a distributed system\", \"You need a mature operations team to manage lots of services\", \"there is no reason, in theory, why a microservices should have stronger module boundaries than a monolith\", \"Asynchronous programming is hard: hard to get right, and much harder to debug\", \"you also need to introduce a devops culture\", \"the low bar for skill is higher in a microservice environment\", \"microservices impose a cost on productivity that can only be made up for in more complex systems\", \"So if you can manage your system's complexity with a monolithic architecture then you shouldn't be using microservices\", \"Monoliths and microservices are not a simple binary choice\"가 이 글에 있습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스 경계의 이점과 원격 호출, 일관성, 운영 복잡성의 비용을 비교합니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Microservice Premium",
       author: "Martin Fowler · 2015-05-13",
       url: "https://martinfowler.com/bliki/MicroservicePremium.html",
-      helpsWith:
-        "도입 판단 기준의 출처입니다. \"The fulcrum of whether or not to use microservices is the complexity of the system you're contemplating\", \"don't even consider microservices unless you have a system that's too complex to manage as a monolith\", \"The majority of software systems should be built as a single monolithic application\", 복잡도의 원천으로 든 \"dealing with large teams\", 사례 편차 \"a team of 60 with 20 services to a team of 4 with 200 services\", 그리고 서비스 크기에 대해 \"It's not clear to what degree service size affects the premium\"이라고 모른다고 밝힌 문장을 인용했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스 분리에 따른 추가 비용과 이를 감당할 이유가 있는지 판단하는 기준입니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Monolith First",
       author: "Martin Fowler · 2015-06-03",
       url: "https://martinfowler.com/bliki/MonolithFirst.html",
-      helpsWith:
-        "새 프로젝트에 쓰지 말라는 권고의 출처입니다. \"you shouldn't start a new project with microservices\", \"they only work well if you come up with good, stable boundaries between the services\", \"Any refactoring of functionality between services is much harder than it is in a monolith\", \"A more common approach is to start with a monolith and gradually peel off microservices at the edges\"를 인용했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "도메인 경계를 탐색할 때 모놀리스로 시작하는 전략과 한계를 다룬 저자의 견해입니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Microservice Prerequisites",
       author: "Martin Fowler · 2014-08-28",
       url: "https://martinfowler.com/bliki/MicroservicePrerequisites.html",
-      helpsWith:
-        "최소 운영 역량 세 가지의 출처입니다. \"if you don't have certain baseline competencies, you shouldn't consider using the microservice style\"과 \"Rapid provisioning\", \"Basic Monitoring\", \"Rapid application deployment\"를 인용했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스 분리 전 갖춰야 할 배포 자동화와 모니터링 등 운영 역량을 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Microservices Architecture Style",
       author: "Microsoft Learn · Azure Architecture Center",
       url: "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices",
-      helpsWith:
-        "이점과 과제 목록의 출처입니다. 이점 항목(Agility, Small focused teams, Small code base, Mix of technologies, Fault isolation, Scalability, Data isolation)과 과제 항목(Complexity, Development and testing, Lack of governance, Network congestion and latency, Data integrity, Management, Versioning, Skill set)이 이 문서의 제목들이며, \"Development and testing: Existing tools aren't always designed to work with service dependencies\"와 \"Versioning: Updates to a service must not break services that depend on it\"을 인용했습니다. 본문에 발행일이 없고 메타데이터 갱신일은 2026-08-06입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스별 배포와 데이터 소유권, 장애 대응 및 운영상 고려 사항을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Pattern: Saga",
       author: "Chris Richardson · microservices.io",
       url: "https://microservices.io/patterns/data/saga.html",
-      helpsWith:
-        "서비스 분리 후 트랜잭션 처리의 근거입니다. \"the changes made by the completed steps are undone by compensating transactions\", \"Lack of automatic rollback\", \"rather than relying on the automatic rollback feature of ACID transactions\", \"Lack of isolation (the 'I' in ACID)\"를 인용했습니다. 발행일 표시가 없는 페이지입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스별 로컬 트랜잭션과 보상 작업, 두 가지 조율 방식, 격리의 한계를 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
     },
     {
       title: "Pattern: Transactional outbox",
       author: "Chris Richardson · microservices.io",
       url: "https://microservices.io/patterns/data/transactional-outbox.html",
-      helpsWith:
-        "아웃박스 패턴의 근거입니다. \"How to atomically update the database and send messages to a message broker?\", \"sending a message in the middle of a transaction is not reliable\", \"first store the message in the database as part of the transaction that updates the business entities\", \"A separate process then sends the messages to the message broker\", \"The Message relay might publish a message more than once\", \"a message consumer must be idempotent\"를 인용했습니다. 발행일 표시가 없는 페이지입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "업무 데이터와 발행할 메시지를 함께 기록하는 방법과 중복 발행 가능성을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
     },
     {
       title: "Pattern: Command Query Responsibility Segregation (CQRS)",
       author: "Chris Richardson · microservices.io",
       url: "https://microservices.io/patterns/data/cqrs.html",
-      helpsWith:
-        "서비스를 가로지르는 조회 대안의 근거입니다. \"Define a view database, which is a read-only 'replica' that is designed specifically to support that query\"와 단점 \"Replication lag/eventually consistent views\"를 인용했습니다. 발행일 표시가 없는 페이지입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "조회용 뷰를 유지하는 방식과 갱신 지연으로 생기는 일관성 문제를 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
     },
     {
       title: "Pattern: API Gateway / Backends for Frontends",
       author: "Chris Richardson · microservices.io",
       url: "https://microservices.io/patterns/apigateway.html",
-      helpsWith:
-        "게이트웨이가 필요해지는 이유의 근거입니다. \"Implement an API gateway that is the single entry point for all clients\"를 인용했습니다. 발행일 표시가 없는 페이지입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "게이트웨이를 진입점으로 두는 이유와 클라이언트별 백엔드 구성, 요청을 모을 때의 비용을 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
     },
   ],

@@ -11,11 +11,11 @@ export const monolith: Architecture = {
   readingMinutes: 12,
 
   oneLiner:
-    "애플리케이션 전체를 하나의 배포 단위로 만들어, 한 번에 빌드하고 한 번에 배포하며 하나의 프로세스로 실행하는 구성 방식입니다.",
+    "애플리케이션의 여러 기능을 하나의 단위로 묶어 배포합니다. 같은 배포본을 여러 인스턴스에서 실행할 수도 있습니다.",
   solves:
-    "서비스를 나눠서 생기는 네트워크 호출, 분산 트랜잭션, 여러 개의 배포 파이프라인과 모니터링을 아예 만들지 않음으로써, 복잡도를 시스템이 감당할 수 있는 수준으로 유지합니다.",
+    "기능을 별도 서비스로 분리할 때 생기는 원격 호출, 버전 조율, 개별 배포와 모니터링 부담을 줄입니다.",
   coreIdea:
-    "Fowler와 Lewis의 정의가 그대로입니다. \"This server-side application is a monolith - a single logical executable\". 하나의 실행 단위 안에 모든 기능이 있으므로 호출은 함수 호출이고, 데이터는 하나의 트랜잭션으로 묶이고, 배포는 한 번입니다. Fowler의 판단은 분명합니다. \"The majority of software systems should be built as a single monolithic application.\"",
+    "주문과 재고를 함께 배포하면 두 기능은 같은 프로세스 안에서 함수를 호출할 수 있습니다. 같은 데이터베이스를 사용한다면 하나의 로컬 트랜잭션으로 묶기도 쉽습니다. 외부 결제사와의 통신은 여전히 별도의 실패 처리가 필요합니다.",
   classificationNote:
     "모놀리식은 배포와 실행 단위에 관한 선택입니다. 코드를 어떻게 구성하는지와는 다른 축이어서, 모놀리스 안을 레이어드로 구성할 수도 있고 헥사고날이나 수직 슬라이스로 구성할 수도 있습니다. '모놀리스 = 스파게티 코드'는 흔한 오해인데, Fowler는 \"there's no reason why you can't make a single monolith with well defined module boundaries\"라고 했습니다. 구조가 없는 것과 배포 단위가 하나인 것은 다른 얘기입니다.",
   combinesWith: [
@@ -331,7 +331,7 @@ export const monolith: Architecture = {
     tracks: [
       {
         id: "java",
-        label: "Java / Spring",
+        label: "Java",
         stack: "Java 21 · Spring Boot 3.x 이상. 하나의 Gradle 프로젝트, 하나의 jar.",
         files: [
       {
@@ -448,8 +448,8 @@ SELECT o.id, o.total_amount, o.status,
       },
       {
         id: "javascript",
-        label: "JavaScript / Express",
-        stack: "Node.js 20+ · Express 5 (expressjs.com 기준 5.3.0, 2026-12-08 확인). 하나의 프로세스.",
+        label: "JavaScript",
+        stack: "Node.js 20+ · Express 5. 하나의 프로세스.",
         files: [
       {
         path: "app.js",
@@ -631,30 +631,30 @@ module.exports = { createOrderModule };`,
 
   pros: [
     {
-      claim: "분산 시스템의 문제가 아예 생기지 않습니다",
+      claim: "모듈 사이의 원격 호출을 줄일 수 있습니다",
       because:
-        "모듈 간 호출이 함수 호출이므로 타임아웃도, 부분 실패도, 재시도도, 멱등성도 설계할 필요가 없습니다. Fowler가 비용으로 꼽은 Distribution, Eventual Consistency, Operational Complexity 세 가지가 전부 해당 없음이 됩니다. 이것은 작은 이점이 아니라 시스템 복잡도의 한 차원이 통째로 없는 것입니다.",
+        "같은 프로세스에서 주문과 재고 모듈을 직접 호출하면 두 모듈 사이에 네트워크 지연이나 메시지 전달 실패를 처리할 필요가 없습니다.",
       unless:
         "외부 결제사나 쇼핑몰 API를 부르는 순간 그쪽에는 분산의 문제가 그대로 있습니다. 모놀리스가 없애는 것은 '내부' 분산입니다.",
     },
     {
-      claim: "트랜잭션으로 데이터 정합성을 보장할 수 있습니다",
+      claim: "같은 데이터베이스의 작업을 한 트랜잭션으로 묶기 쉽습니다",
       because:
-        "@Transactional 한 줄이면 여러 영역의 작업이 원자적으로 처리됩니다. Fowler는 모놀리스도 불일치에서 완전히 자유롭지는 않다고 하면서도 \"they do suffer from them much less\"라고 했습니다. 사가와 보상 작업을 설계하는 대신 DB에 맡기는 것은 압도적으로 저렴합니다.",
+        "주문 저장과 재고 차감이 같은 로컬 트랜잭션에 참여하면 한쪽이 실패할 때 두 변경을 함께 롤백할 수 있습니다. 동시에 들어오는 주문의 재고 경합에는 잠금이나 조건부 갱신 등 별도의 처리가 필요합니다.",
       unless:
         "트랜잭션 안에 외부 API 호출이 들어가면 커넥션을 오래 잡아 오히려 장애 원인이 됩니다. 긴 작업은 트랜잭션 밖으로 빼야 합니다.",
     },
     {
       claim: "전체를 로컬에서 띄우고 디버깅할 수 있습니다",
       because:
-        "새 팀원이 첫날 전체 시스템을 돌려 볼 수 있고, 스택 트레이스가 요청의 처음부터 끝까지 이어집니다. 마이크로서비스에서는 분산 추적을 붙여야 겨우 비슷한 것을 봅니다. Microsoft Learn이 과제로 꼽은 \"Development and testing: Existing tools aren't always designed to work with service dependencies\"가 여기서는 없습니다.",
+        "하나의 애플리케이션 안에서 이어지는 호출은 한 디버거로 따라가기 쉽습니다. 별도 결제사나 인프라가 필요하면 테스트 대역이나 로컬 환경도 준비해야 합니다.",
       unless:
         "코드베이스가 아주 커지면 빌드와 기동에 시간이 오래 걸려 이 이점이 줄어듭니다.",
     },
     {
-      claim: "운영할 대상이 하나입니다",
+      claim: "애플리케이션 배포 절차를 단순하게 유지할 수 있습니다",
       because:
-        "배포 파이프라인 하나, 모니터링 대상 하나, 설정 하나, 버전 하나입니다. Fowler가 마이크로서비스의 전제로 든 \"Rapid provisioning\", \"Basic Monitoring\", \"Rapid application deployment\"가 없어도 운영할 수 있고, 그래서 작은 팀이 선택할 수 있는 거의 유일한 구성입니다.",
+        "하나의 배포본으로 버전을 관리하므로 서비스마다 배포 순서를 맞추는 부담이 줄어듭니다. 데이터베이스나 메시지 브로커 같은 외부 의존성은 별도로 운영해야 합니다.",
       unless:
         "트래픽이 커져 인스턴스가 수십 대가 되면 모놀리스도 운영이 간단하지 않습니다. 다만 그때도 '종류'는 하나입니다.",
     },
@@ -736,7 +736,7 @@ module.exports = { createOrderModule };`,
       },
       {
         case: "한 기능의 장애가 전체를 멈추는 것을 받아들일 수 없는 경우",
-        why: "같은 프로세스에 있는 한 장애 격리는 구조적으로 불가능합니다.",
+        why: "실행 자원을 분리해 일부 장애의 영향을 줄일 수 있지만 같은 프로세스가 종료되면 그 안의 기능이 모두 중단됩니다.",
       },
     ],
     teamNeeds:
@@ -802,10 +802,10 @@ module.exports = { createOrderModule };`,
 
   takeaways: [
     "모놀리스는 배포 단위가 하나라는 뜻입니다. Fowler와 Lewis의 표현으로 \"a single logical executable\"이고, 코드가 뒤섞였다는 뜻이 아닙니다.",
-    "가장 큰 가치는 '없는 것'입니다. 네트워크 실패도, 분산 트랜잭션도, 여러 개의 파이프라인도 없습니다.",
-    "Fowler의 권고는 분명합니다. 새 프로젝트는 모놀리스로 시작하고, 모놀리스로 관리할 수 없을 만큼 복잡해지기 전에는 마이크로서비스를 고려하지 않습니다.",
-    "단점은 장애 격리 불가, 전체 재배포, 부분 확장 불가, 기술 선택 고정입니다. 앞의 두 가지는 워커 분리로, 세 번째는 캐시와 복제본으로 상당히 밀어낼 수 있습니다.",
-    "모놀리스를 고르더라도 모듈 경계를 CI로 지키세요. 그렇지 않으면 2년 뒤에 나눌 수 있는 선택지 자체가 사라집니다.",
+    "같은 프로세스 안의 모듈은 네트워크 없이 호출할 수 있습니다. 외부 API나 원격 데이터베이스와의 통신은 여전히 실패할 수 있습니다.",
+    "경계가 불분명한 초기에는 모놀리스로 시작해 변경 이력을 살펴보는 전략이 있습니다. 독립 배포와 확장의 이점이 분리 비용보다 커질 때 다시 판단합니다.",
+    "전체를 함께 배포하면 기능별로 버전을 바꾸거나 특정 기능만 확장하기 어렵습니다. 과부하가 다른 기능에 미치는 영향도 점검해야 합니다.",
+    "모듈 간 참조 규칙을 자동 검사하고 공유 테이블을 파악해 두면 이후 서비스를 분리할 때 도움이 됩니다.",
   ],
 
   quiz: [
@@ -861,63 +861,56 @@ module.exports = { createOrderModule };`,
       title: "Monolith First",
       author: "Martin Fowler · 2015-06-03",
       url: "https://martinfowler.com/bliki/MonolithFirst.html",
-      helpsWith:
-        "새 프로젝트를 모놀리스로 시작하라는 주장의 출처입니다. \"Almost all the successful microservice stories have started with a monolith that got too big and was broken up\", \"you shouldn't start a new project with microservices\", \"you should build a new application as a monolith initially\", \"they only work well if you come up with good, stable boundaries between the services\", \"Any refactoring of functionality between services is much harder than it is in a monolith\", \"By building a monolith first, you can figure out what the right boundaries are\", \"A more common approach is to start with a monolith and gradually peel off microservices at the edges\"가 모두 이 글에 있습니다. Fowler 본인이 \"anybody's advice on these topics must be seen as tentative\"라고 단서를 단 점도 함께 전했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "도메인 경계를 탐색할 때 모놀리스로 시작하는 전략과 한계를 다룬 저자의 견해입니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Microservice Premium",
       author: "Martin Fowler · 2015-05-13",
       url: "https://martinfowler.com/bliki/MicroservicePremium.html",
-      helpsWith:
-        "모놀리스를 기본값으로 보는 근거입니다. \"The majority of software systems should be built as a single monolithic application\", \"don't even consider microservices unless you have a system that's too complex to manage as a monolith\", \"Do pay attention to good modularity within that monolith\", \"Yet there's no reason why you can't make a single monolith with well defined module boundaries\", \"So if you can keep your system simple enough to avoid the need for microservices: do\"가 이 글에 있습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스 분리에 따른 추가 비용과 이를 감당할 이유가 있는지 판단하는 기준입니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Microservice Trade-Offs",
       author: "Martin Fowler · 2015-07-01",
       url: "https://martinfowler.com/articles/microservice-trade-offs.html",
-      helpsWith:
-        "모놀리스를 떠날 때 치르는 비용의 출처입니다. 비용 세 가지(Distribution, Eventual Consistency, Operational Complexity), \"Distributed systems are harder to program, since remote calls are slow\", \"Maintaining strong consistency is extremely difficult for a distributed system\", \"monoliths don't entirely avoid inconsistency problems, but they do suffer from them much less\", \"You need a mature operations team to manage lots of services\", \"it's perfectly possible to have firm module boundaries with a monolith, but it requires discipline\", \"Monoliths and microservices are not a simple binary choice\", 그리고 각주의 모놀리스 정의 \"an application built as a single unit\"을 인용했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스 경계의 이점과 원격 호출, 일관성, 운영 복잡성의 비용을 비교합니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Microservices",
       author: "James Lewis, Martin Fowler · 2014-03-25",
       url: "https://martinfowler.com/articles/microservices.html",
-      helpsWith:
-        "모놀리스의 정의 \"This server-side application is a monolith - a single logical executable\"과 \"a monolithic application built as a single unit\"의 출처입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "독립 배포, 업무 역량에 따른 서비스 분리, 데이터 소유권과 자동화의 관계를 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Microservice Prerequisites",
       author: "Martin Fowler · 2014-08-28",
       url: "https://martinfowler.com/bliki/MicroservicePrerequisites.html",
-      helpsWith:
-        "서비스를 나누기 전에 갖춰야 할 역량의 출처입니다. \"if you don't have certain baseline competencies, you shouldn't consider using the microservice style\"과 세 가지 — \"Rapid provisioning\", \"Basic Monitoring\", \"Rapid application deployment\" — 를 인용했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스 분리 전 갖춰야 할 배포 자동화와 모니터링 등 운영 역량을 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Microservices Architecture Style",
       author: "Microsoft Learn · Azure Architecture Center",
       url: "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices",
-      helpsWith:
-        "모놀리스에 없는 이점(Fault isolation, Scalability)과 마이크로서비스의 과제(Complexity, Development and testing, Versioning)를 대비하는 데 썼습니다. 이 문서에는 본문에 표시된 발행일이 없으며, 메타데이터상 갱신일은 2026-08-06입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스별 배포와 데이터 소유권, 장애 대응 및 운영상 고려 사항을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Web-Queue-Worker Architecture Style",
       author: "Microsoft Learn · Azure Architecture Center",
       url: "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/web-queue-worker",
-      helpsWith:
-        "모놀리스에서 긴 작업만 워커로 분리하는 절충안의 근거입니다. \"The web front end communicates with the worker through a message queue\"와 \"The worker is optional if the application has no long-running operations\"를 인용했습니다. 본문에 발행일 표시가 없고 메타데이터 갱신일은 2026-11-02입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "웹 요청 처리와 백그라운드 작업을 큐로 연결하고 각각 확장하는 구성을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

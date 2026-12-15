@@ -8,14 +8,15 @@ export function SiteFooter() {
           <div className="max-w-xl">
             <p className="mb-2 font-semibold">아키텍처 가이드</p>
             <p className="text-sm leading-relaxed text-[var(--fg-muted)]">
-              모든 설명은 같은 예제 — 주문 관리 시스템(OMS)의 주문 생성 — 을
-              기준으로 작성했습니다. 각 아키텍처 페이지 하단에는 실제로 확인한
-              자료와 확인일을 표시했습니다. 확인하지 못한 내용은 단정하지 않습니다.
+              주문 관리 시스템(OMS)을 예로 들어 화면과 서버가 어떻게 연결되는지 살펴봅니다. 각 문서 하단에서 개념의 근거가 되는 자료를 확인할 수 있습니다.
             </p>
           </div>
           <nav aria-label="사이트" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
             <Link href="/frontend" className="text-[var(--fg-muted)] hover:text-[var(--accent)]">
-              아키텍처 목록
+              프론트엔드
+            </Link>
+            <Link href="/backend" className="text-[var(--fg-muted)] hover:text-[var(--accent)]">
+              백엔드
             </Link>
             <Link href="/compare" className="text-[var(--fg-muted)] hover:text-[var(--accent)]">
               비교
@@ -32,8 +33,7 @@ export function SiteFooter() {
           </nav>
         </div>
         <p className="mt-8 border-t border-[var(--border)] pt-6 text-xs text-[var(--fg-subtle)]">
-          학습 진도는 브라우저의 로컬 저장소에만 보관됩니다. 회원가입이나 서버
-          저장은 없습니다.
+          학습 진도와 시험 기록은 이 브라우저에 저장됩니다. 사이트 데이터를 지우면 기록도 사라집니다.
         </p>
       </div>
     </footer>

@@ -11,11 +11,11 @@ export const componentBased: Architecture = {
   readingMinutes: 18,
 
   oneLiner:
-    "화면을 스스로 그릴 줄 아는 조각으로 쪼개고, 각 조각이 받은 값만으로 자기 모습을 결정하게 하는 방식입니다.",
+    "화면을 역할별 컴포넌트로 나누고 입력값, 상태, 이벤트를 통해 연결하는 방식입니다.",
   solves:
     "한 화면의 HTML·상태·이벤트 처리가 한 덩어리로 얽혀 있어서, 목록 한 줄의 표시를 바꾸려 해도 화면 전체를 읽어야 하고 같은 모양을 다른 화면에 다시 쓸 수 없는 상황을 해결합니다.",
   coreIdea:
-    "화면을 '무엇이 그려지는가'가 아니라 '무엇이 하나의 책임인가'로 자릅니다. 각 조각은 받은 값(props)으로 자기 모습을 정하고, 바깥 세상을 모릅니다. 그래서 같은 조각을 다른 자리에 가져다 놓아도 똑같이 동작합니다.",
+    "주문 목록을 필터, 표, 행으로 나누고 각 부분의 책임을 정합니다. 주문 행은 전달받은 주문을 표시하고 선택을 부모에게 알립니다. 행을 펼쳤는지처럼 해당 부분에서만 쓰는 값은 자체 상태로 둘 수 있습니다.",
   classificationNote:
     "컴포넌트 기반은 화면을 '나누는 단위'에 대한 것이지, 상태를 '어디에 둘지'에 대한 것이 아닙니다. 상태 위치는 상태 끌어올리기나 중앙 집중 스토어가 다루는 별도의 질문이고, 컴포넌트로 쪼갰다고 그 질문이 풀리지는 않습니다.",
   combinesWith: [
@@ -1155,36 +1155,32 @@ defineProps({ status: { type: String, required: true } });
       title: "Thinking in React",
       author: "React 공식 문서 (react.dev)",
       url: "https://react.dev/learn/thinking-in-react",
-      helpsWith:
-        "화면을 컴포넌트 계층으로 쪼개는 절차를 다섯 단계로 제시합니다. 이 페이지의 '화면을 책임 단위로 자른다'는 설명과 흐름 절의 순서가 이 문서의 단계 구성을 따릅니다. 다섯 단계는 UI 를 컴포넌트 계층으로 나누기, 정적 버전 만들기, 최소한의 상태 표현 찾기, 상태가 살 곳 정하기, 역방향 데이터 흐름 추가하기입니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "화면을 컴포넌트로 분해하고 최소 상태와 소유 위치를 정하는 과정입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Sharing State Between Components",
       author: "React 공식 문서 (react.dev)",
       url: "https://react.dev/learn/sharing-state-between-components",
-      helpsWith:
-        "'값은 아래로, 신호는 위로'의 근거입니다. 두 컴포넌트가 함께 바뀌어야 할 때 상태를 양쪽에서 빼서 가장 가까운 공통 부모로 옮기고 props 로 내려보내는 것을 'lifting state up'이라 부른다고 적습니다. 또 중요한 정보가 자기 지역 상태가 아니라 props 로 정해질 때 그 컴포넌트를 'controlled'라고 부른다는 설명도 이 문서에 있습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "두 컴포넌트가 공유해야 하는 상태를 공통 부모로 옮기는 예입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Single-File Components",
       author: "Vue 공식 문서 (vuejs.org)",
       url: "https://vuejs.org/guide/scaling-up/sfc.html",
-      helpsWith:
-        "관심사 분리에 대한 오해를 다루는 근거입니다. \"What About Separation of Concerns?\" 절에서 관심사 분리가 파일 종류의 분리와 같지 않다고 적고, 컴포넌트의 템플릿·로직·스타일이 본래 결합되어 있다고 설명합니다. 동시에 단일 파일 컴포넌트가 빌드 단계를 요구하고 과하게 느껴지는 경우도 있다고 밝힙니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Vue에서 템플릿, 로직, 스타일을 하나의 컴포넌트 파일에 담는 방법입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Components",
       author: "Angular 공식 문서 (angular.dev)",
       url: "https://angular.dev/guide/components",
-      helpsWith:
-        "컴포넌트 기반이 특정 라이브러리의 것이 아님을 보이는 근거입니다. 모든 컴포넌트가 동작을 담은 클래스, DOM 에 무엇을 그릴지 정하는 HTML 템플릿, 그리고 HTML 에서 어떻게 쓰이는지 정하는 CSS 선택자를 반드시 가져야 한다고 적습니다. 컴포넌트의 템플릿이 그린 DOM 을 그 컴포넌트의 'view' 라고 부른다는 설명도 있습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Angular 컴포넌트의 템플릿과 동작을 정의하고 다른 컴포넌트와 조합하는 방법입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

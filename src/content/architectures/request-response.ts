@@ -11,11 +11,11 @@ export const requestResponse: Architecture = {
   readingMinutes: 12,
 
   oneLiner:
-    "호출하는 쪽이 요청을 보내고 응답이 올 때까지 기다리며, 그 응답으로 다음 판단을 이어 가는 가장 기본적인 상호작용 방식입니다.",
+    "호출자가 요청을 보내고 그에 대응하는 응답을 받아 다음 동작을 정합니다. 응답을 기다리는 동안 다른 일을 할 수도 있습니다.",
   solves:
     "'지금 이 처리가 성공했는지 알아야 다음을 할 수 있다'는 상황을 가장 단순하게 해결합니다.",
   coreIdea:
-    "요청 하나에 응답 하나가 짝을 이루고, 호출한 쪽이 결과를 받아 흐름을 이어 갑니다. HTTP가 대표적입니다 — RFC 9110은 HTTP를 \"a stateless application-level request/response protocol that uses extensible semantics and self-descriptive messages\"라고 정의합니다. 여기서 두 단어가 중요합니다. 무상태(stateless)라는 것은 서버가 이전 요청을 기억한다고 가정하지 않는다는 뜻이고, 자기 서술적(self-descriptive) 메시지라는 것은 요청 하나에 그것을 처리하는 데 필요한 정보가 다 들어 있다는 뜻입니다.",
+    "주문 서버는 결제 요청에 대한 응답을 보고 주문 확정 여부를 정합니다. 호출 스레드가 계속 대기할 필요는 없습니다. 비동기 I/O로 다른 요청을 처리하더라도 결제 결과가 필요한 단계는 응답을 받아야 진행할 수 있습니다.",
   classificationNote:
     "상호작용 방식에 관한 선택입니다. 애플리케이션 내부 구조(레이어드·헥사고날)나 시스템 구성(모놀리스·MSA)과는 다른 축이며, 어느 구조에서도 쓰입니다. 그리고 이벤트 기반과 대립하는 것이 아닙니다 — 한 시스템 안에서 '주문 조회는 요청·응답, 알림 발송은 이벤트'처럼 섞어 쓰는 것이 정상입니다.",
   combinesWith: [
@@ -248,9 +248,9 @@ export const requestResponse: Architecture = {
       actor: "주문 서비스 → 결제 서비스",
       what: "결제를 요청하고 승인 결과를 받습니다.",
       data: "결제 요청 → 승인 번호 또는 거절 사유.",
-      codeLocation: "service/PaymentClient.java",
+      codeLocation: "client/PaymentClient.java",
       failure:
-        "가장 위험한 지점입니다. 타임아웃이 나면 결제가 됐는지 안 됐는지 모릅니다. RFC 9110의 멱등성 개념이 필요한 자리인데, POST는 멱등하지 않으므로 멱등성 키를 직접 실어 보내고 결제사가 걸러 주도록 해야 합니다. 그리고 조회로 확인할 수 있는 경로도 필요합니다.",
+        "결제가 승인된 뒤 응답만 유실될 수 있습니다. 승인 여부를 조회하고, 미확정 주문은 확인 중으로 관리합니다. 결제사의 중복 방지 계약을 모르는 상태에서는 같은 요청을 바로 반복하지 않습니다.",
       highlight: "payment",
     },
     {
@@ -329,7 +329,7 @@ export const requestResponse: Architecture = {
     tracks: [
       {
         id: "java",
-        label: "Java / Spring",
+        label: "Java",
         stack: "Java 21 · Spring Boot 3.x 이상 (jakarta.* 네임스페이스)",
         files: [
       {
@@ -340,12 +340,12 @@ export const requestResponse: Architecture = {
         connects:
           "OrderService를 호출하고, 결과를 HTTP 상태 코드와 응답 본문으로 변환합니다.",
         principle:
-          "두 가지가 요청·응답의 성격을 보여 줍니다. ① 멱등성 키 — RFC 9110은 \"A request method is considered 'idempotent' if the intended effect on the server of multiple identical requests with that method is the same as the effect for a single such request\"라고 정의하고, 멱등한 메서드로 \"PUT, DELETE, and the safe request methods\"를 듭니다. POST는 여기 없습니다. 그래서 POST로 주문을 만들면서 중복을 막으려면 멱등성을 직접 만들어야 하고, 그 수단이 키입니다. ② 상태 코드로 결과를 구분 — 재고 부족은 서버 오류가 아니라 요청과 현재 상태의 충돌이므로 409가 맞습니다. 500으로 뭉뚱그리면 클라이언트가 '재시도하면 될 일'과 '재시도해도 안 될 일'을 구분하지 못합니다.",
+          "POST에는 메서드 자체의 멱등성 보장이 없습니다. 이 예제에서는 작업마다 키를 정하고 중복 요청에는 기존 주문을 돌려줍니다. HTTP 상태 코드가 201에서 200으로 달라져도 주문이 추가로 생성되지 않으면 의도한 효과는 같습니다.",
         production:
           "멱등성 키 저장소에 만료 정책이 필요합니다. 그리고 요청 본문이 같은지도 확인해야 합니다 — 같은 키로 다른 주문을 보내면 거절해야 하고, 그러지 않으면 키 충돌이 조용히 잘못된 결과를 만듭니다.",
-        highlightLines: [18, 19, 20, 21, 22, 23],
+        highlightLines: [26, 27, 28],
         highlightNote:
-          "POST가 멱등하지 않다는 사실과, 그래서 멱등성을 직접 만들어야 한다는 근거입니다.",
+          "같은 작업을 식별할 키를 받아 주문 서비스로 전달합니다.",
         code: `package com.example.oms.api;
 
 import com.example.oms.service.*;
@@ -363,7 +363,7 @@ public class OrderController {
     }
 
     /**
-     * POST는 멱등하지 않다.
+     * POST 자체는 멱등성을 보장하지 않는다.
      * RFC 9110이 멱등하다고 정의한 것은
      * "PUT, DELETE, and the safe request methods" 뿐이다.
      * 그래서 중복을 막으려면 멱등성을 직접 만들어야 하고,
@@ -391,8 +391,11 @@ public class OrderController {
                     ResponseEntity.status(HttpStatus.CONFLICT)
                             .body(OrderResponse.outOfStock(o.shortages()));
 
+            case OrderResult.PaymentPending p ->
+                    ResponseEntity.accepted().body(OrderResponse.pending(p.key()));
+
             case OrderResult.PaymentDeclined p ->
-                    ResponseEntity.status(HttpStatus.PAYMENT_REQUIRED)
+                    ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
                             .body(OrderResponse.declined(p.reason()));
         };
     }
@@ -406,10 +409,10 @@ public class OrderController {
         connects:
           "OrderService가 호출합니다. 외부 결제사의 계약에 의존합니다.",
         principle:
-          "핵심은 '타임아웃 = 실패'가 아니라는 점입니다. 응답을 못 받았을 뿐 서버는 처리했을 수 있습니다. RFC 9110은 멱등한 메서드를 \"distinguished because the request can be repeated automatically if a communication failure occurs before the client is able to read the server's response\"라고 설명하는데, 결제 요청(POST)은 멱등하지 않으므로 이 자동 재시도가 허용되지 않습니다. 그래서 코드가 두 갈래로 나뉩니다 — 멱등한 조회는 그냥 재시도하고, 결제는 먼저 조회해서 실제 상태를 확인한 뒤에만 재시도합니다. 이 구분을 코드로 드러내는 것이 이 클래스의 목적입니다.",
+          "상태 조회와 결제 요청은 재시도 조건이 다릅니다. 조회 결과가 비어 있어도 승인 처리 중이거나 조회 데이터에 아직 반영되지 않았을 수 있습니다. 이 예제는 기한 안에 상태를 확정할 수 없으면 unknown을 반환하고 자동 결제를 멈춥니다.",
         production:
           "서킷 브레이커가 필요합니다. 결제사가 완전히 죽었을 때 모든 요청이 타임아웃까지 기다리면, 우리 서버의 스레드가 전부 묶여 다른 기능까지 멈춥니다. 그리고 재시도 간격에 지수 백오프와 지터를 넣어야 복구 중인 상대를 다시 쓰러뜨리지 않습니다.",
-        highlightLines: [23, 24, 25, 26, 27, 28],
+        highlightLines: [36, 37, 38, 39, 40, 41],
         highlightNote:
           "응답을 못 받았을 때 조회로 실제 상태를 확인하는 부분입니다. 결제 요청을 그냥 다시 보내면 안 되는 이유가 여기 있습니다.",
         code: `package com.example.oms.client;
@@ -420,6 +423,10 @@ public class PaymentClient {
     private static final Duration TIMEOUT = Duration.ofSeconds(5);
 
     private final HttpTransport http;
+
+    public PaymentClient(HttpTransport http) {
+        this.http = http;
+    }
 
     public PaymentResult charge(String idempotencyKey, ChargeCommand cmd) {
         try {
@@ -438,7 +445,7 @@ public class PaymentClient {
      * 조회(GET)는 멱등하므로 안전하게 재시도할 수 있다.
      * RFC 9110: 멱등한 메서드는 응답을 읽기 전 통신 실패가 나면
      * 자동 반복이 가능하다는 점에서 구별된다.
-     * 반면 결제 요청(POST)은 그냥 다시 보내면 이중 결제가 된다.
+     * 결제 요청(POST)을 무작정 다시 보내면 이중 결제가 될 수 있다.
      */
     private PaymentResult resolveUnknownState(String idempotencyKey) {
         for (int attempt = 0; attempt < 3; attempt++) {
@@ -447,8 +454,8 @@ public class PaymentClient {
                 if (status.exists()) {
                     return PaymentResult.from(status);
                 }
-                // 존재하지 않으면 실제로 접수되지 않은 것 — 재요청해도 안전하다.
-                return PaymentResult.notAttempted();
+                // 미조회는 아직 처리 중이라는 뜻일 수도 있다.
+                sleepWithBackoff(attempt);
 
             } catch (TimeoutException e) {
                 sleepWithBackoff(attempt);
@@ -463,8 +470,8 @@ public class PaymentClient {
       },
       {
         id: "javascript",
-        label: "JavaScript / Express",
-        stack: "Node.js 20+ · Express 5 (expressjs.com 기준 5.3.0, 2026-12-08 확인)",
+        label: "JavaScript",
+        stack: "Node.js 20+ · Express 5",
         files: [
       {
         path: "api/orderRoutes.js",
@@ -477,7 +484,7 @@ public class PaymentClient {
           "라우트가 하는 일이 '변환'뿐이라는 점을 보세요 — 요청을 명령으로, 결과를 상태 코드로. 업무 판단은 서비스에 있습니다. 이 분리가 있으면 같은 서비스를 다른 입구(배치, 큐 소비자)에서도 쓸 수 있고, 없으면 HTTP를 거치지 않고는 주문을 만들 수 없게 됩니다.",
         production:
           "Express 5는 비동기 핸들러에서 던져진 예외를 에러 미들웨어로 전달하지만, 모든 경우에 의존하기보다 명시적으로 처리하는 편이 안전합니다. 그리고 요청 본문 크기 제한과 입력 검증이 필요합니다.",
-        highlightLines: [7, 8, 9],
+        highlightLines: [11, 12, 13],
         highlightNote:
           "멱등성 키를 요구하는 입구입니다.",
         code: `'use strict';
@@ -488,8 +495,8 @@ function createOrderRoutes({ orderService }) {
   const router = express.Router();
 
   router.post('/orders', async (req, res, next) => {
-    // 멱등성 키가 없으면 중복을 막을 방법이 없다.
-    // 선택 사항으로 두면 결국 아무도 안 보낸다.
+    // 이 API는 같은 주문 시도를 구분할 때 키를 사용한다.
+    // 재시도할 때는 처음 보낸 키를 유지한다.
     const key = req.get('Idempotency-Key');
     if (!key) {
       return res.status(400).json({ error: 'IDEMPOTENCY_KEY_REQUIRED' });
@@ -509,8 +516,12 @@ function createOrderRoutes({ orderService }) {
             error: 'OUT_OF_STOCK',
             shortages: result.shortages,
           });
+        case 'invalidAddress':
+          return res.status(422).json({ error: 'INVALID_ADDRESS' });
+        case 'paymentPending':
+          return res.status(202).json({ status: 'PENDING', key });
         case 'paymentDeclined':
-          return res.status(402).json({
+          return res.status(422).json({
             error: 'PAYMENT_DECLINED',
             reason: result.reason,
           });
@@ -535,12 +546,12 @@ module.exports = { createOrderRoutes };`,
         connects:
           "재고·결제 클라이언트와 저장소를 인자로 받습니다. HTTP를 모릅니다.",
         principle:
-          "이 파일의 핵심은 마지막 두 줄입니다. 재고와 결제는 결과가 주문의 성패를 가르므로 await로 기다리지만, 알림은 기다리지 않고 큐에 넘깁니다. '응답이 필요한가'와 '지금 기다려야 하는가'는 다른 질문이고, 이 구분이 응답 시간을 결정합니다. 그리고 재고 확인과 배송지 검증처럼 서로 무관한 호출은 Promise.all로 동시에 보낼 수 있습니다 — 순서대로 부르면 두 호출의 시간이 더해지고, 동시에 부르면 느린 쪽의 시간만 듭니다.",
+          "결제 결과가 불분명하면 확인 중으로 남기고 주문 확정을 보류합니다. 재고와 결제는 결과가 주문의 성패를 가르므로 await로 기다리지만, 알림은 기다리지 않고 큐에 넘깁니다. '응답이 필요한가'와 '지금 기다려야 하는가'는 다른 질문이고, 이 구분이 응답 시간을 결정합니다. 그리고 재고 확인과 배송지 검증처럼 서로 무관한 호출은 Promise.all로 동시에 보낼 수 있습니다 — 순서대로 부르면 두 호출의 시간이 더해지고, 동시에 부르면 대기 시간을 줄일 수 있습니다.",
         production:
-          "결제는 성공했는데 저장이 실패하는 경우의 보상 처리가 빠져 있습니다. 그리고 멱등성 검사와 주문 생성 사이에 다른 요청이 끼어들 수 있으므로, 실제로는 저장소의 조건부 쓰기로 막아야 합니다.",
-        highlightLines: [12, 13, 14, 38, 39, 40],
+          "예제는 결제 상태를 재조회하는 작업을 생략합니다. 운영에서는 결제 전에 키와 요청을 원자적으로 등록하고, 같은 키가 처리 중이면 재결제하지 않고 현재 상태를 돌려주세요. 승인 후 저장 실패에도 재조회와 복구 절차가 필요합니다. 알림 발행이 유실되지 않도록 주문 저장과 발행 기록도 한 트랜잭션으로 관리할 수 있습니다.",
+        highlightLines: [13, 14, 15, 31, 32, 33, 45],
         highlightNote:
-          "서로 의존하지 않는 호출을 동시에 보내는 부분과, 응답 시간에 포함시키지 않을 일을 넘기는 부분입니다.",
+          "병렬 조회, 결제 확인 보류, 주문 확정 후 알림 발행을 각각 구분합니다.",
         code: `'use strict';
 
 function createOrderService({ orders, inventory, payment, eventBus, idempotency }) {
@@ -552,7 +563,7 @@ function createOrderService({ orders, inventory, payment, eventBus, idempotency 
 
     // 재고 확인과 배송지 검증은 서로 무관하다.
     // 순서대로 부르면 두 호출의 시간이 더해지고,
-    // 동시에 부르면 느린 쪽의 시간만 든다.
+    // 동시에 부르면 대기 시간의 상당 부분이 겹친다.
     const [stock, address] = await Promise.all([
       inventory.check(input.lines),
       validateAddress(input.shippingAddress),
@@ -570,6 +581,11 @@ function createOrderService({ orders, inventory, payment, eventBus, idempotency 
       amount: totalOf(input.lines),
       method: input.paymentMethod,
     });
+    // 결제 어댑터는 타임아웃을 unknown으로 변환한다.
+    if (charge.status === 'unknown' || charge.status === 'pending') {
+      await orders.recordPending(idempotencyKey, input);
+      return { kind: 'paymentPending' };
+    }
     if (!charge.approved) {
       return { kind: 'paymentDeclined', reason: charge.reason };
     }
@@ -829,16 +845,16 @@ module.exports = { createOrderService };`,
   quiz: [
     {
       question:
-        "결제 API 호출이 타임아웃되었습니다. RFC 9110의 멱등성 정의에 비추어 가장 올바른 대응은?",
+        "결제 POST 요청이 타임아웃됐습니다. 결제사는 상태 조회를 지원하지만 중복 요청 처리 방식은 아직 확인하지 못했습니다. 어떻게 대응할까요?",
       options: [
         "POST도 재시도하면 되므로 같은 요청을 다시 보낸다.",
-        "타임아웃은 '모름'이므로, 조회 API로 실제 결제 상태를 확인한 뒤 접수되지 않았을 때만 재요청한다.",
+        "결제 상태를 조회하고, 미처리가 확정되거나 중복 방지 조건이 확인되기 전에는 재결제하지 않는다.",
         "실패로 처리하고 사용자에게 오류를 보여 준다.",
         "타임아웃 값을 늘려서 다시 호출한다.",
       ],
       answerIndex: 1,
       explanation:
-        "RFC 9110은 멱등한 메서드로 \"PUT, DELETE, and the safe request methods\"를 들고, POST는 여기 포함되지 않습니다. 멱등한 메서드가 특별한 이유는 응답을 읽기 전에 통신 실패가 나면 자동으로 반복할 수 있다는 점인데, POST에는 그 보장이 없습니다. 그래서 그냥 재시도하면(첫 번째) 이중 결제가 됩니다. 바로 실패 처리하는 것(세 번째)도 위험합니다 — 결제는 승인됐는데 주문이 없는 상태가 남습니다. 조회는 멱등하므로 안전하게 확인할 수 있고, 그래서 외부 결제 계약에 상태 조회 경로가 있는지 확인하는 것이 설계 단계의 중요한 일입니다.",
+        "타임아웃은 결제가 거절됐다는 뜻이 아닙니다. 승인 후 응답만 유실됐거나 조회에 아직 반영되지 않았을 수 있습니다. RFC 9110은 POST 자체에 멱등성을 보장하지 않습니다. 결과가 불분명하면 확인 중으로 남기고, 결제사의 키 적용 범위와 유효 기간, 재조회 절차를 확인합니다.",
       sectionAnchor: "code",
       sectionLabel: "코드로 보기",
     },
@@ -879,36 +895,40 @@ module.exports = { createOrderService };`,
       title: "RFC 9110: HTTP Semantics",
       author: "R. Fielding, M. Nottingham, J. Reschke (편집) · IETF · 2022-06",
       url: "https://www.rfc-editor.org/rfc/rfc9110.html",
-      helpsWith:
-        "HTTP의 요청·응답 모델과 멱등성 설명의 근거입니다. HTTP의 정의 \"a stateless application-level request/response protocol that uses extensible semantics and self-descriptive messages\", 멱등성의 정의 \"A request method is considered 'idempotent' if the intended effect on the server of multiple identical requests with that method is the same as the effect for a single such request\", 멱등한 메서드 목록 \"Of the request methods defined by this specification, PUT, DELETE, and the safe request methods are idempotent\", 그리고 멱등한 메서드가 구별되는 이유 — 응답을 읽기 전 통신 실패가 발생하면 요청을 자동으로 반복할 수 있다는 점 — 을 인용했습니다. POST가 멱등 목록에 없다는 사실이 이 페이지의 멱등성 키 설명 전체의 근거입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "HTTP 요청과 응답의 의미를 정의합니다. 특히 9.2.2절에서 멱등성과 재시도 조건을 확인할 수 있습니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "gRPC Core concepts, architecture and lifecycle",
       author: "gRPC 공식 문서 · CNCF",
       url: "https://grpc.io/docs/what-is-grpc/core-concepts/",
-      helpsWith:
-        "요청·응답이 HTTP만의 것이 아니라는 설명의 근거입니다. 단항 RPC의 정의 \"Unary RPCs where the client sends a single request to the server and gets a single response back, just like a normal function call\"을 인용했고, 같은 문서가 서버 스트리밍·클라이언트 스트리밍·양방향 스트리밍도 함께 정의한다는 점도 확인했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "단일 요청과 스트리밍 호출, 동기 및 비동기 처리, 호출 기한을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Asynchronous Request-Reply pattern",
       author: "Microsoft Learn · Azure Architecture Center",
       url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/async-request-reply",
-      helpsWith:
-        "오래 걸리는 처리를 요청·응답 안에서 다루는 방법을 확인하는 데 참고했습니다. 요청을 즉시 접수로 응답하고 진행 상태를 따로 조회하게 하는 구성이, 이 페이지의 '처리가 오래 걸릴 때는 요청·응답이 과하다'는 서술의 배경입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "작업 접수와 완료를 구별하고, 오래 걸리는 작업의 상태를 별도 요청으로 조회하는 방법입니다.",
+      checkedOn: "2026-12-15",
       kind: "기업 엔지니어링 문서",
     },
     {
       title: "Express 공식 홈페이지",
       author: "Express · OpenJS Foundation",
       url: "https://expressjs.com/",
-      helpsWith:
-        "JavaScript 예제가 기준으로 삼은 Express 버전(홈페이지 표기 5.3.0)을 확인했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "Express에서 HTTP 요청을 라우트 핸들러로 처리하는 기본 예입니다.",
+      checkedOn: "2026-12-15",
+      kind: "공식 문서",
+    },
+    {
+      title: "Make mutating operations idempotent",
+      author: "AWS Well-Architected",
+      url: "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_idempotent.html",
+      helpsWith: "같은 작업을 식별하는 토큰을 사용해 중복 처리를 막는 설계 방법입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

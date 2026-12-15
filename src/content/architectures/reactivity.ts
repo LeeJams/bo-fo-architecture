@@ -622,7 +622,7 @@ const { visible, totalAmount, showWarning } = useOrderSummary(
           {
             path: "effects/persistFilters.js",
             lang: "javascript",
-            highlightLines: [6, 7, 8, 9, 10, 11],
+            highlightLines: [12, 13],
             highlightNote:
               "바깥 세상을 건드리는 반응과 계산을 구분하는 자리입니다. 이 구분이 흐려지면 다시 계산될 때마다 바깥일이 일어납니다.",
             code: `import { watchEffect } from 'vue';
@@ -965,27 +965,24 @@ export function persistFilters(statusFilter) {
       title: "Reactivity in Depth",
       author: "Vue 공식 문서 (vuejs.org)",
       url: "https://vuejs.org/guide/extras/reactivity-in-depth.html",
-      helpsWith:
-        "이 페이지의 정의와 동작 설명 전부의 근거입니다. 반응성을 변화에 선언적으로 대응할 수 있게 해 주는 프로그래밍 패러다임이라고 설명하고, 드러나지 않는 반응성 시스템을 Vue 의 가장 두드러진 특징 중 하나로 꼽습니다. 구현에 대해서는 Vue 3 에서 반응형 객체에 Proxy 를, ref 에 getter/setter 를 쓴다고 적으며, 이 시스템이 주로 런타임 기반이라고 밝힙니다. 또 각 컴포넌트 인스턴스가 화면을 그리고 갱신하기 위한 반응형 이펙트를 만든다고 설명하고, Knockout 의 observables 와 Meteor Tracker 를 앞선 사례로 언급하며 시그널과의 관계를 다루는 절도 따로 두고 있습니다. 확인 범위에 대한 단서 — 이 문서에는 'two-way binding' 이나 'MVVM' 이라는 표현이 등장하지 않습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Vue가 반응형 값을 읽고 쓰는 시점에 의존성을 추적하고 갱신하는 방식입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Single-File Components",
       author: "Vue 공식 문서 (vuejs.org)",
       url: "https://vuejs.org/guide/scaling-up/sfc.html",
-      helpsWith:
-        "Vue 예제에서 템플릿·로직·스타일을 한 파일에 두는 근거입니다. 관심사 분리가 파일 종류의 분리와 같지 않으며 컴포넌트의 세 요소가 본래 결합되어 있다고 적고, 이 형식이 빌드 단계를 요구하는 대신 여러 이점을 준다고 설명합니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Vue에서 템플릿, 로직, 스타일을 하나의 컴포넌트 파일에 담는 방법입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Choosing the State Structure",
       author: "React 공식 문서 (react.dev)",
       url: "https://react.dev/learn/choosing-the-state-structure",
-      helpsWith:
-        "'계산할 수 있는 것을 직접 쓰는 값으로 두지 않는다'는 원칙의 근거입니다. 상태 구조의 원칙으로 중복된 상태를 피하라는 항목을 제시하며, 같은 데이터가 여러 곳에 있으면 서로 어긋나기 쉽다고 설명합니다. 확인 범위에 대한 단서 — 이 문서는 Vue 의 반응성 시스템을 다루지 않으며, 여기서는 두 접근에 공통으로 적용되는 원칙으로만 참고했습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "중복되거나 서로 모순되는 상태를 줄이는 기준을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

@@ -30,8 +30,7 @@ export default function Page() {
         lead={domain.description}
       >
         <Callout tone="info" className="mt-4 max-w-[44rem]">
-          분류가 다르면 서로 대체 관계가 아닙니다. 각 분류 설명에 함께 적어 둔
-          &ldquo;비교 가능성&rdquo;을 먼저 읽어 보세요.
+          같은 화면에도 여러 방식을 함께 쓸 수 있습니다. 예를 들어 주문 목록은 서버에서 미리 그리고 필터 선택은 브라우저에서 관리할 수 있습니다.
         </Callout>
         <Link
           href={other.href}

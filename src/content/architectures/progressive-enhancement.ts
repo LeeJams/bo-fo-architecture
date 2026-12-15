@@ -391,7 +391,7 @@ export const progressiveEnhancement: Architecture = {
           {
             path: "app/orders/page.tsx",
             lang: "tsx",
-            highlightLines: [12, 13, 14, 15, 16, 17, 18],
+            highlightLines: [8, 9, 10, 26],
             highlightNote:
               "상태가 주소에 담긴다는 점입니다. 이 하나로 공유·뒤로 가기·새로고침이 저절로 동작하고, 향상 계층도 같은 곳을 보게 됩니다.",
             code: `import { findOrders } from "@/lib/orders";
@@ -877,27 +877,24 @@ export function swap(el, html) {
       title: "Progressive Enhancement (Glossary)",
       author: "MDN Web Docs (developer.mozilla.org)",
       url: "https://developer.mozilla.org/en-US/docs/Glossary/Progressive_Enhancement",
-      helpsWith:
-        "이 페이지의 정의와 원칙 서술의 근거입니다. 점진적 향상을 가능한 한 많은 사용자에게 필수적인 내용과 기능의 기준선을 제공하면서, 필요한 코드를 모두 실행할 수 있는 가장 현대적인 브라우저의 사용자에게만 가능한 최상의 경험을 전달하는 설계 철학으로 정의합니다. 제한된 능력을 가진 오래된 브라우저와 기기의 사용자에게는 더 단순하지만 여전히 쓸 만한 경험을, 더 풍부한 능력을 가진 새 브라우저와 기기의 사용자에게는 더 매력적이고 완전한 기능의 경험을 제공하는 쪽으로 사용자 경험을 끌어올린다고 설명합니다. 더 현대적인 기능을 다룰 수 있는지 판단하는 데 기능 탐지가 일반적으로 쓰이고 빠진 기능을 JavaScript 로 채우는 데 폴리필이 자주 쓰인다는 점, 접근성에 특별한 주의를 기울여야 하며 가능한 경우 받아들일 만한 대안이 제공되어야 한다는 점도 적혀 있습니다. 우아한 성능 저하에 대해서는 관련이 있지만 같은 것은 아니며 흔히 반대 방향으로 가는 것으로 여겨진다고 하면서, 실제로는 두 접근 모두 유효하고 종종 서로를 보완할 수 있다고 덧붙입니다. 페이지에 표기된 최종 수정일은 2025년 7월 18일입니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "기본 기능을 먼저 제공하고 브라우저가 지원하는 기능을 점진적으로 더하는 접근입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Graceful degradation (Glossary)",
       author: "MDN Web Docs (developer.mozilla.org)",
       url: "https://developer.mozilla.org/en-US/docs/Glossary/Graceful_degradation",
-      helpsWith:
-        "반대 방향의 접근과의 대비에 대한 근거입니다. 우아한 성능 저하를 최신 브라우저에서 동작하는 현대적인 웹사이트나 애플리케이션을 만들되, 오래된 브라우저에서는 그만큼 좋지는 않아도 여전히 필수적인 내용과 기능을 전달하는 경험으로 물러나는 설계 철학으로 정의합니다. 점진적 향상이 관련은 있지만 다르며 흔히 반대 방향으로 가는 것으로 여겨진다고 적고, 실제로는 두 접근 모두 유효하며 종종 서로를 보완할 수 있다고 밝힙니다. 폴리필로 빠진 기능을 채울 수 있지만 스타일과 레이아웃 같은 기능에 대해서는 CSS 종속이나 HTML 의 대체 동작을 이용해 가능한 경우 받아들일 만한 대안을 제공해야 한다고도 적습니다. 페이지에 표기된 최종 수정일은 2025년 7월 11일입니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "기능을 사용할 수 없는 환경에서도 기본 동작을 유지하는 접근을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Rendering on the web",
       author: "Addy Osmani · Jason Miller (web.dev)",
       url: "https://web.dev/articles/rendering-on-the-web",
-      helpsWith:
-        "기준선이 늦게 동작하는 문제에 대한 근거입니다. 하이드레이션을 서버에서 그려진 HTML 에 애플리케이션 상태와 상호작용을 더하기 위해 클라이언트 측 스크립트를 실행하는 것으로 정의하고, 재하이드레이션이 FCP 를 개선하더라도 TBT 와 INP 에는 상당한 악영향을 줄 수 있다고 지적합니다. 화면이 보이는 시점과 실제로 동작하는 시점이 어긋난다는 이 페이지의 서술을 이 문서가 뒷받침합니다. 문서에 표기된 최초 게시일은 2019년 2월 6일, 마지막 갱신은 2026년 1월 5일입니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "브라우저 렌더링, 서버 렌더링, 정적 렌더링과 하이드레이션의 성능상 차이를 비교합니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 문서",
     },
   ],

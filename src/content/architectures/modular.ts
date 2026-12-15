@@ -15,7 +15,7 @@ export const modular: Architecture = {
   solves:
     "'여기는 건드리면 안 된다'는 약속이 문서에만 있고, 급할 때마다 누군가 내부 클래스를 직접 가져다 써서 몇 달 뒤 아무것도 떼어낼 수 없게 되는 상황을 해결합니다.",
   coreIdea:
-    "모듈마다 '밖에서 쓸 수 있는 것'과 '안에서만 쓰는 것'을 분명히 나누고, 그 구분을 사람의 규율이 아니라 도구가 강제하게 합니다. Fowler는 모놀리스에 대해 \"it's perfectly possible to have firm module boundaries with a monolith, but it requires discipline\"이라고 했습니다. 모듈형 아키텍처는 그 규율을 빌드 설정과 린트 규칙으로 옮기는 일입니다.",
+    "모듈마다 외부에 제공할 기능과 내부에 감출 구현을 구분합니다. 예를 들어 주문 모듈은 재고 모듈의 공개 함수로만 수량을 확인합니다. 접근 제한자나 의존성 검사 도구로 내부 구현을 직접 참조하는 코드를 찾아낼 수 있습니다.",
   classificationNote:
     "모듈형 아키텍처는 하나의 애플리케이션 안에서 코드를 어떻게 나눌지에 관한 것입니다. 배포 단위를 나누는 모듈형 모놀리스·마이크로서비스와는 다른 축이고, 레이어드·헥사고날과도 다른 축입니다. 모듈 안을 레이어드로 구성할 수도 있고 헥사고날로 구성할 수도 있습니다. 실무에서 '모듈형 아키텍처'와 '모듈형 모놀리스'는 자주 섞여 쓰이는데, 이 사이트에서는 전자를 코드 모듈화, 후자를 배포 단위와 데이터 소유까지 포함하는 시스템 구성으로 구분합니다.",
   combinesWith: [
@@ -390,7 +390,7 @@ public class SettlementService {
     tracks: [
       {
         id: "java",
-        label: "Java / Spring",
+        label: "Java",
         stack: "Java 21 · Spring Boot 3.x 이상 · Gradle 멀티 프로젝트 · ArchUnit(경계 테스트)",
         files: [
       {
@@ -404,7 +404,7 @@ public class SettlementService {
           "공개 API에 엔티티가 없다는 점이 핵심입니다. StockCheckResult는 이 호출을 위해 만든 단순 레코드이고, 재고가 어떤 컬럼으로 저장되는지 드러내지 않습니다. 그래서 재고 테이블 구조를 바꿔도 StockCheckResult의 모양이 그대로면 주문 모듈은 다시 컴파일할 필요조차 없습니다. 반대로 StockEntity를 반환했다면 ORM 매핑이 곧 모듈 간 계약이 됩니다.",
         production:
           "공개 API 타입이 늘어날수록 바꾸기 어려워집니다. 쓰이지 않는 메서드를 공개해 두지 않는 규율이 필요하고, 변경 시에는 기존 메서드를 남기고 새 메서드를 추가한 뒤 사용처를 옮기는 식으로 단계를 나눕니다.",
-        highlightLines: [8, 9, 10],
+        highlightLines: [11, 17, 18],
         highlightNote:
           "모듈이 내보내는 반환 타입이 엔티티가 아니라는 점입니다. 엔티티를 내보내면 테이블 구조가 모듈 간 계약이 됩니다.",
         code: `// ── modules/inventory/api/StockService.java ───────────
@@ -541,8 +541,8 @@ include(
       },
       {
         id: "javascript",
-        label: "JavaScript / Express",
-        stack: "Node.js 20+ · Express 5 (expressjs.com 기준 5.3.0, 2026-12-08 확인) · dependency-cruiser",
+        label: "JavaScript",
+        stack: "Node.js 20+ · Express 5 · dependency-cruiser",
         files: [
       {
         path: "modules/inventory/index.js + internal/stockRepository.js",
@@ -555,7 +555,7 @@ include(
           "index.js가 공개 API 역할을 합니다. 반환하는 객체에 들어 있는 함수만 바깥에서 쓸 수 있고, 내부 모듈은 require 경로가 길어서 리뷰에서 눈에 띕니다. 다만 JavaScript에서는 이것이 관습일 뿐이라서, 아래의 dependency-cruiser 규칙이 반드시 함께 있어야 합니다.",
         production:
           "package.json의 exports 필드를 쓰면 Node가 내부 경로 접근을 런타임에 막아 줍니다. 모노레포에서 모듈을 워크스페이스 패키지로 두면 이 방식이 특히 잘 맞습니다.",
-        highlightLines: [6, 7],
+        highlightLines: [11, 12, 28, 37],
         highlightNote:
           "바깥에 나가는 것은 이 객체뿐이고 내부 구조는 나가지 않습니다.",
         code: `// ── modules/inventory/index.js (공개 API) ─────────────
@@ -980,45 +980,40 @@ app.listen(3000, () => console.log('listening on :3000'));`,
       title: "Microservice Trade-Offs",
       author: "Martin Fowler · 2015-07-01",
       url: "https://martinfowler.com/articles/microservice-trade-offs.html",
-      helpsWith:
-        "이 페이지의 핵심 논지인 '규율 대신 도구'의 근거입니다. \"it's perfectly possible to have firm module boundaries with a monolith, but it requires discipline\", \"Microservices reinforce modular structure, which is particularly important for larger teams\", \"there is no reason, in theory, why a microservices should have stronger module boundaries than a monolith\"가 이 글에 있습니다. 모듈을 서비스로 분리할 때의 비용(Distribution, Eventual Consistency, Operational Complexity)과 \"Distributed systems are harder to program, since remote calls are slow\"도 여기서 인용했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스 경계의 이점과 원격 호출, 일관성, 운영 복잡성의 비용을 비교합니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Microservice Premium",
       author: "Martin Fowler · 2015-05-13",
       url: "https://martinfowler.com/bliki/MicroservicePremium.html",
-      helpsWith:
-        "모놀리스 안의 모듈화를 권하는 근거입니다. \"Do pay attention to good modularity within that monolith\"와 \"Yet there's no reason why you can't make a single monolith with well defined module boundaries\"를 인용했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스 분리에 따른 추가 비용과 이를 감당할 이유가 있는지 판단하는 기준입니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Monolith First",
       author: "Martin Fowler · 2015-06-03",
       url: "https://martinfowler.com/bliki/MonolithFirst.html",
-      helpsWith:
-        "경계를 미리 추측하지 말고 쌓인 뒤에 긋자는 주장의 근거입니다. \"By building a monolith first, you can figure out what the right boundaries are\"와 \"they only work well if you come up with good, stable boundaries between the services\"를 인용했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "도메인 경계를 탐색할 때 모놀리스로 시작하는 전략과 한계를 다룬 저자의 견해입니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Microservices",
       author: "James Lewis, Martin Fowler · 2014-03-25",
       url: "https://martinfowler.com/articles/microservices.html",
-      helpsWith:
-        "컴포넌트의 정의 \"a component is a unit of software that is independently replaceable and upgradeable\"의 출처입니다. 모듈이 무엇을 만족해야 하는지의 기준으로 썼습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "독립 배포, 업무 역량에 따른 서비스 분리, 데이터 소유권과 자동화의 관계를 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "What do you mean by \"Event-Driven\"?",
       author: "Martin Fowler · 2017-02-07",
       url: "https://martinfowler.com/articles/201701-event-driven.html",
-      helpsWith:
-        "모듈 간 연결을 이벤트로 할 때의 비용을 설명하는 근거입니다. 이벤트 알림에 대해 \"it can be hard to see such a flow as it's not explicit\"와 \"Often the only way to figure out this flow is from monitoring a live system\"을 인용했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "이벤트 알림, 상태 전달, 이벤트 소싱, CQRS의 차이를 정리합니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
   ],

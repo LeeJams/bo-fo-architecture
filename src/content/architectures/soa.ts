@@ -11,11 +11,11 @@ export const soa: Architecture = {
   readingMinutes: 13,
 
   oneLiner:
-    "서로 다른 소유 주체가 관리하는 분산된 능력(capability)을 서비스라는 단위로 드러내고, 설명·가시성·상호작용 규칙을 통해 조직 경계를 넘어 재사용하게 하는 설계 패러다임입니다.",
+    "조직이나 시스템이 제공하는 기능을 서비스로 공개하고, 다른 주체가 약속된 조건에 따라 이용하도록 구성하는 설계 방식입니다.",
   solves:
     "회사 안팎에 흩어진 시스템들이 서로를 모르고, 같은 기능을 부서마다 다시 만들고, 연동할 때마다 상대 시스템의 내부를 알아야 하는 상황을 해결하려 합니다.",
   coreIdea:
-    "OASIS 표준의 정의가 기준입니다. \"Service Oriented Architecture (SOA) is a paradigm for organizing and utilizing distributed capabilities\" \"that may be under the control of different ownership domains.\" 마지막 구절이 핵심입니다 — 소유 주체가 다르다는 전제가 SOA를 다른 분산 구조와 구분합니다. 그리고 그 참조 모델은 세 개념을 중심에 둡니다. \"Visibility, interaction, and effect are key concepts for describing the SOA paradigm.\"",
+    "예를 들어 판매 시스템이 물류 회사의 재고 조회 기능을 이용하려면 그 기능의 존재와 접근 방법, 이용 조건을 알아야 합니다. 서비스 설명은 무엇을 요청할 수 있고 어떤 결과를 기대할 수 있는지 알려 줍니다. OASIS의 참조 모델은 특정 통신 기술을 전제하지 않습니다.",
   classificationNote:
     "SOA는 시스템 구성에 관한 패러다임이며, 특정 기술이나 제품이 아닙니다. OASIS 참조 모델은 \"It is not itself a solution to domain problems\"이고 \"A reference model is not directly tied to any standards, technologies or other concrete implementation details\"라고 명시했습니다. 웹 서비스나 ESB가 곧 SOA인 것도 아닙니다 — 같은 문서는 \"Web services are too solution specific to be part of a general reference model\"이라고 썼습니다. 마이크로서비스와의 관계에는 합의가 없습니다. Lewis와 Fowler는 \"others consider microservices to be one form of SOA\"라고만 적었습니다.",
   combinesWith: [
@@ -356,7 +356,7 @@ export const soa: Architecture = {
     tracks: [
       {
         id: "java",
-        label: "Java / Spring",
+        label: "Java",
         stack: "Java 21 · Spring Boot 3.x 이상. 외부 서비스는 HTTP + OpenAPI 명세를 가정합니다.",
         files: [
       {
@@ -493,8 +493,8 @@ public class InventoryTranslator {
       },
       {
         id: "javascript",
-        label: "JavaScript / Express",
-        stack: "Node.js 20+ · Express 5 (expressjs.com 기준 5.3.0, 2026-12-08 확인)",
+        label: "JavaScript",
+        stack: "Node.js 20+ · Express 5",
         files: [
       {
         path: "integration/inventoryService.js",
@@ -507,7 +507,7 @@ public class InventoryTranslator {
           "모듈 하나가 '하나의 외부 서비스와의 관계 전부'를 담습니다. 호출, 번역, 타임아웃, 멱등성 키, 확인 경로가 모두 여기 있어서, 상대가 계약을 바꿨을 때 고칠 파일이 하나입니다. 그리고 반환 값이 상대 응답의 변형이 아니라 우리 개념으로 만들어진다는 점을 보세요 — sufficient, shortages 같은 이름은 우리 도메인의 말입니다.",
         production:
           "인증 토큰 관리가 빠져 있습니다. 조직 간 연동에서는 토큰 만료와 갱신, 그리고 갱신 실패 시의 동작이 실제로 가장 자주 문제를 일으킵니다. 그리고 상대의 점검 시간을 알고 있다면 그 시간대의 실패를 다르게 처리하는 것이 운영에 도움이 됩니다.",
-        highlightLines: [10, 11, 12],
+        highlightLines: [13, 14, 15],
         highlightNote:
           "조직 경계를 넘으면 상대 DB를 열어 확인할 수 없으므로, 계약에 반드시 있어야 하는 요소입니다.",
         code: `'use strict';
@@ -926,39 +926,34 @@ x-operational:
   sources: [
     {
       title: "Reference Model for Service Oriented Architecture 1.0",
-      author:
-        "OASIS Standard · 편집: C. Matthew MacKenzie, Ken Laskey, Francis McCabe, Peter F Brown, Rebekah Metz · 2006-10-12",
+      author: "OASIS Standard · 편집: C. Matthew MacKenzie, Ken Laskey, Francis McCabe, Peter F Brown, Rebekah Metz · 2006-10-12",
       url: "https://docs.oasis-open.org/soa-rm/v1.0/soa-rm.html",
-      helpsWith:
-        "이 페이지의 정의와 핵심 개념 전부의 출처입니다. SOA의 정의 \"a paradigm for organizing and utilizing distributed capabilities\" \"that may be under the control of different ownership domains\", 서비스의 정의 \"A service is a mechanism to enable access to one or more capabilities\", 불투명성 \"A service is opaque in that its implementation is typically hidden from the service consumer\", 핵심 개념 \"Visibility, interaction, and effect are key concepts for describing the SOA paradigm\", 가시성 \"Visibility refers to the capacity for those with needs and those with capabilities\" \"to be able to see each other\", 상호작용 \"Typically mediated by the exchange of messages, an interaction proceeds through a series of information exchanges and invoked actions\", 실제 효과 \"The purpose of using a capability is to realize one or more real world effects\", 서비스 설명 \"the service description which contains the information necessary to interact with the service\", 실행 맥락 \"the set of technical and business elements that form a path between those with needs\", 그리고 \"It is not itself a solution to domain problems\", \"A reference model is not directly tied to any standards, technologies or other concrete implementation details\", \"Web services are too solution specific to be part of a general reference model\", \"The reference model does not endorse any particular service-oriented architecture\"를 인용했습니다. 확인 범위에 대한 단서: 이번 조사에서 이 문서는 전체 약 78,000자 중 앞부분 약 40,000자(머리말, 1장~3.2.1절)만 원문 그대로 확인했습니다. 계약(contract)과 정책(policy)의 정식 정의, 3.3절 이후의 서술, 4장 적합성 조항은 원문으로 확인하지 못했으므로 이 페이지에서 인용하지 않았습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스를 통해 서로 다른 소유 주체의 기능을 이용할 때 필요한 가시성과 상호작용을 정의합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Microservices",
       author: "James Lewis, Martin Fowler · 2014-03-25",
       url: "https://martinfowler.com/articles/microservices.html",
-      helpsWith:
-        "마이크로서비스와 SOA의 관계에 대한 서술의 출처입니다. 이 글은 SOA와의 관계를 다루면서 \"others consider microservices to be one form of SOA\"라고 적었습니다. 이 사이트는 그 이상의 평가(어느 쪽이 다른 쪽을 대체했다는 식)를 하지 않습니다. 중앙 중개 계층에 로직을 두지 않는다는 방향에 대해서는 이 글의 원칙 \"Smart endpoints and dumb pipes\"를 참조했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "독립 배포, 업무 역량에 따른 서비스 분리, 데이터 소유권과 자동화의 관계를 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Microservice Trade-Offs",
       author: "Martin Fowler · 2015-07-01",
       url: "https://martinfowler.com/articles/microservice-trade-offs.html",
-      helpsWith:
-        "조직 경계를 넘는 호출의 비용을 설명하는 데 썼습니다. \"Distributed systems are harder to program, since remote calls are slow\"와 \"But distribution is always a cost\"를 인용했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스 경계의 이점과 원격 호출, 일관성, 운영 복잡성의 비용을 비교합니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Express 공식 홈페이지",
       author: "Express · OpenJS Foundation",
       url: "https://expressjs.com/",
-      helpsWith:
-        "JavaScript 예제가 기준으로 삼은 Express 버전(홈페이지 표기 5.3.0)을 확인했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "Express에서 HTTP 요청을 라우트 핸들러로 처리하는 기본 예입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

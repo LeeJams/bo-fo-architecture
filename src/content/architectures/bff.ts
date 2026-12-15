@@ -15,7 +15,7 @@ export const bff: Architecture = {
   solves:
     "웹과 모바일이 같은 주문 정보를 서로 다르게 필요로 하는데, 하나의 API가 양쪽을 모두 만족시키려다 점점 비대해지고 한쪽의 변경이 다른 쪽을 막는 상황을 다룹니다.",
   coreIdea:
-    "Sam Newman의 설명이 그대로 핵심입니다 — 범용 API 백엔드를 두는 대신 사용자 경험마다 백엔드를 하나씩 둡니다(\"rather than have a general-purpose API backend, instead you have one backend per user experience\"). 그는 이것을 Phil Calçado가 붙인 이름을 따라 Backend For Frontend(BFF)라고 부릅니다. 그리고 Stewart Gleadow에게서 가져온 지침을 좋아한다고 적는데, 그 문구가 \"one experience, one BFF\"입니다. 중요한 것은 기준이 '기기'가 아니라 '경험'이라는 점입니다.",
+    "모바일 앱은 주문 상태와 금액만 필요하고 판매자 웹은 품목, 정산, 배송 정보까지 요구할 수 있습니다. 각 사용자 경험에 맞춘 백엔드에서 응답을 조립하고, 주문 취소 가능 여부 같은 공통 업무 규칙은 주문 서비스가 맡습니다.",
   classificationNote:
     "시스템 경계에서의 배치 결정입니다. 애플리케이션 내부 구조를 정하지 않으므로, 각 BFF 안을 레이어드로 짜든 헥사고날로 짜든 상관없습니다. 그리고 BFF는 그 자체로 하나의 배포 단위이지, 기존 서버에 붙이는 모듈이 아닙니다.",
   combinesWith: [
@@ -404,7 +404,7 @@ public OrderResponse get(@PathVariable String id,
     tracks: [
       {
         id: "java",
-        label: "Java / Spring",
+        label: "Java",
         stack: "Java 21 · Spring Boot 3.x 이상 (WebClient 사용)",
         files: [
       {
@@ -557,7 +557,7 @@ public class OrderApiController {
       },
       {
         id: "javascript",
-        label: "JavaScript / Express",
+        label: "JavaScript",
         stack: "Node.js 20+ · Express 5.x",
         files: [
       {
@@ -994,27 +994,16 @@ module.exports = { assembleMobileOrderDetail, assemblePartnerOrderSummary };`,
       title: "Pattern: Backends For Frontends",
       author: "Sam Newman · samnewman.io (글 작성일 2015-11-18)",
       url: "https://samnewman.io/patterns/architectural/bff/",
-      helpsWith:
-        "이 페이지의 정의와 판단 기준 대부분의 근거입니다. 범용 API 백엔드 대신 사용자 경험마다 백엔드를 하나씩 둔다는 핵심 문장(\"rather than have a general-purpose API backend, instead you have one backend per user experience\"), 이름을 Phil Calçado가 붙였다는 설명, Stewart Gleadow에게서 가져온 지침 \"one experience, one BFF\"(Gleadow가 다시 Phil Calçado와 Mustafa Sezgin을 인용했다고 적혀 있습니다)를 참조했습니다. 문제 상황으로는 같은 서버 기능을 데스크톱 웹 UI와 하나 이상의 모바일 UI로 노출하려던 상황, 모바일은 화면 공간이 적어 보여 줄 수 있는 데이터가 적다는 설명, 모바일 기기가 다른 호출과 더 적은 호출을 원한다는 설명, 단일 API가 새 기능을 내보낼 때 병목이 될 수 있다는 설명을 썼습니다. 개수에 대해서는 클라이언트 종류마다 엄격히 하나씩 두는 모델을 선호한다는 서술과, 같은 팀이 안드로이드·iOS·BFF를 모두 소유한다면 공유에 더 느슨하다는 예외, Pete Hodgson에게서 가져온 팀 경계 정렬 관점과 그에 대한 경계를 참조했습니다. 중복에 대해서는 서비스 간 코드 중복에 관대하다는 서술과 세 번째 구현 시점의 추상화 격언을, 단점으로는 하나의 BFF가 여러 클라이언트를 떠안을 때 비대해질 유혹이 커진다는 경고와 BFF를 하나의 범용 엣지 API로 합치는 모델이 여러 관심사가 뒤섞인 비대한 코드로 이어진다는 서술, 추가 계층이 지연을 더할 수밖에 없다는 서술을 썼습니다. 소유권은 보통 그 UI를 맡은 팀이 유지한다는 서술을, 외부 당사자용 BFF는 최소 한 조직에서 그렇게 쓰는 것을 봤다는 서술을 근거로 했습니다. 확인 범위에 대한 단서: 이 글에는 'one size fits all'이나 'chattiness'라는 표현이 없고, BFF를 API 게이트웨이와 연결해 설명하는 대목도 없습니다(그는 'General-Purpose API Backend'라는 표현을 씁니다). 'BFF에 업무 로직이 새어 든다'는 경고도 이 글에 없어서, 이 페이지에서는 그것을 중복을 허용하는 구조에서 따라오는 결과로 따로 표시했습니다. 인증·로깅에 대해서는 더 앞에 또 하나의 계층을 두는 방법을 언급하며 Nginx나 Apache 서버 계층을 예로 들 뿐 API 게이트웨이를 지칭하지 않습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "사용자 경험마다 필요한 데이터와 팀의 책임을 기준으로 백엔드를 나누는 방법을 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Pattern: API Gateway / Backends for Frontends",
       author: "Chris Richardson · microservices.io",
       url: "https://microservices.io/patterns/apigateway.html",
-      helpsWith:
-        "BFF와 API 게이트웨이의 관계를 설명하는 다른 관점의 근거입니다. 이 문서는 'Variation: Backends for frontends' 절에서 BFF를 이 패턴의 변형으로 소개하며, 클라이언트 종류마다 별도의 API 게이트웨이를 정의하는 것이라고 설명합니다. 웹 애플리케이션·모바일 애플리케이션·외부 서드파티 애플리케이션 세 종류에 각각 게이트웨이를 두는 예시도 같은 절에 있습니다. 이 페이지가 '두 자료가 서로 다른 각도에서 설명한다'고 적은 근거가 이 대비입니다.",
-      checkedOn: "2026-12-08",
-      kind: "기술 블로그",
-    },
-    {
-      title: "확인하지 못한 내용에 대한 메모",
-      author: "이 페이지 작성자 주",
-      url: "https://samnewman.io/patterns/architectural/bff/",
-      helpsWith:
-        "두 가지를 밝혀 둡니다. ① 이 페이지가 쓰는 OMS 예시(관리자 웹·판매자 모바일·파트너 연동)와 코드는 위 자료들을 바탕으로 교육용으로 구성한 것이며, 원문에 나오는 예제가 아닙니다. ② 코드 예제는 설명을 위해 단순화했습니다. 타임아웃, 서킷 브레이커, 인증, 캐싱, 서비스 디스커버리가 빠져 있고, 이 상태로 운영 환경에 두면 한 서비스가 느려질 때 BFF 전체가 멈출 수 있습니다. 운영에서 필요한 것은 각 코드 블록의 '실제 서비스라면' 항목에 따로 적었습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "게이트웨이를 진입점으로 두는 이유와 클라이언트별 백엔드 구성, 요청을 모을 때의 비용을 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
     },
   ],

@@ -11,11 +11,11 @@ export const csrSpa: Architecture = {
   readingMinutes: 18,
 
   oneLiner:
-    "문서 하나만 받아 두고, 그 뒤의 모든 화면 전환을 브라우저에서 JavaScript 로 처리하는 방식입니다.",
+    "CSR은 브라우저에서 화면을 만드는 방식이고, SPA는 문서를 새로 받지 않고 화면을 전환하는 앱 구조입니다. 여기서는 두 방식을 함께 사용합니다.",
   solves:
     "화면을 옮길 때마다 서버에서 문서를 새로 받아 전체를 다시 그리느라, 공통 영역까지 깜빡이고 입력 중이던 상태가 사라지는 상황을 해결합니다.",
   coreIdea:
-    "문서를 바꾸는 대신 문서 안의 내용을 바꿉니다. 주소도, 뒤로 가기도, 화면 전환도 브라우저 안에서 직접 다루게 되고, 그만큼 원래 브라우저가 해 주던 일을 직접 만들게 됩니다.",
+    "서버에서 첫 화면을 그린 앱도 이후 전환을 브라우저가 맡으면 SPA로 동작할 수 있습니다. 이 예제는 첫 화면부터 자바스크립트로 그리고 주소와 방문 기록에 맞춰 주문 목록과 상세를 전환합니다.",
   classificationNote:
     "이것은 '어디서 HTML 을 만드는가'에 대한 선택이지 프레임워크의 종류가 아닙니다. 같은 React 앱도 서버에서 그려 보낼 수 있고, 같은 단일 페이지 앱도 첫 화면만 서버에서 그릴 수 있습니다.",
   combinesWith: [
@@ -534,7 +534,7 @@ export function announceRoute({ title, headingEl }) {
           {
             path: "app/routes.jsx",
             lang: "javascript",
-            highlightLines: [6, 7, 8, 9, 10, 11],
+            highlightLines: [4, 5, 26, 27],
             highlightNote:
               "화면별로 코드를 나눠 필요할 때 받아오는 부분입니다. 이것 없이는 모든 화면의 코드를 첫 방문자가 전부 받습니다.",
             code: `import { lazy, Suspense } from 'react';
@@ -922,27 +922,24 @@ export function useRouteAnnounce(title) {
       title: "SPA (Single-page application)",
       author: "MDN Web Docs (developer.mozilla.org)",
       url: "https://developer.mozilla.org/en-US/docs/Glossary/SPA",
-      helpsWith:
-        "이 페이지의 정의와 단점 서술의 근거입니다. 단일 페이지 앱을 웹 문서 하나만 불러온 뒤 Fetch 같은 JavaScript API 로 그 문서의 본문 내용을 갱신하는 웹 앱 구현 방식이라고 설명합니다. 단점으로는 검색 엔진 최적화와 함께, 상태를 유지하고 내비게이션을 구현하고 의미 있는 성능 모니터링을 하는 데 더 많은 노력이 든다는 점을 듭니다. 확인 범위에 대한 단서 — 이 항목은 하이드레이션이나 라우팅 구현 방법을 다루지 않습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "단일 페이지 앱이 문서를 다시 불러오지 않고 현재 화면을 갱신하는 방식을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Rendering on the web",
       author: "Addy Osmani · Jason Miller (web.dev)",
       url: "https://web.dev/articles/rendering-on-the-web",
-      helpsWith:
-        "클라이언트 렌더링의 정의와 성능 서술의 근거입니다. 클라이언트 렌더링을 JavaScript 로 DOM 을 수정해 브라우저에서 앱을 그리는 것이라고 정의하고, 클라이언트 측 JavaScript 가 늘어나면 페이지의 INP 에 영향을 줄 수 있다고 지적합니다. 서버 렌더링과 정적 렌더링을 포함한 여러 방식의 맞바꿈을 함께 다룹니다. 문서에 표기된 최초 게시일은 2019년 2월 6일, 마지막 갱신은 2026년 1월 5일입니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "브라우저 렌더링, 서버 렌더링, 정적 렌더링과 하이드레이션의 성능상 차이를 비교합니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 문서",
     },
     {
       title: "Progressive Enhancement",
       author: "MDN Web Docs (developer.mozilla.org)",
       url: "https://developer.mozilla.org/en-US/docs/Glossary/Progressive_Enhancement",
-      helpsWith:
-        "'JavaScript 가 실패하면 아무것도 남지 않는다'는 지적의 대비 근거입니다. 점진적 향상을 가능한 한 많은 사용자에게 핵심 내용과 기능의 기준선을 제공하면서 최신 브라우저 사용자에게는 최선의 경험을 전달하는 설계 철학이라고 설명합니다. 접근성에 특히 주의해야 한다는 언급도 함께 있습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "기본 기능을 먼저 제공하고 브라우저가 지원하는 기능을 점진적으로 더하는 접근입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

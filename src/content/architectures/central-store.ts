@@ -11,11 +11,11 @@ export const centralStore: Architecture = {
   readingMinutes: 19,
 
   oneLiner:
-    "앱의 전역 상태를 하나의 객체 트리에 모아 두고, 그 트리를 바꾸는 방법을 '액션을 받아 다음 상태를 돌려주는 순수 함수' 하나로 제한하는 방식입니다.",
+    "여러 화면이 공유하는 상태와 변경 규칙을 한곳에 모아 관리합니다. 여기서는 Redux의 액션과 리듀서로 구현합니다.",
   solves:
     "상태가 여러 저장소에 흩어져 있어 전체를 한 번에 들여다볼 수 없고, 어떤 순서로 무엇이 바뀌어 지금 모습이 되었는지 되짚을 수 없는 상황을 해결합니다.",
   coreIdea:
-    "상태를 하나로 모으고, 바꾸는 유일한 방법을 '이전 상태와 액션을 받아 다음 상태를 돌려주는 함수'로 못 박습니다. 같은 입력에 같은 결과가 나오므로, 액션 목록만 있으면 어떤 화면이든 그대로 재현할 수 있습니다.",
+    "Redux에서는 이전 상태와 액션을 받아 다음 상태를 만드는 순수 함수를 리듀서라고 합니다. 초기 상태와 액션 순서가 같다면 같은 저장소 상태를 재현할 수 있습니다. 외부 API 응답이나 별도의 지역 상태까지 자동으로 복원되지는 않습니다.",
   classificationNote:
     "Flux 의 생각을 더 좁게 정리한 형태입니다. Flux 는 저장소 개수를 제한하지 않지만, 여기서는 하나로 모으고 변경을 순수 함수로 제한합니다. 그 제한이 비용이자 동시에 이 방식이 주는 것의 전부입니다.",
   combinesWith: [
@@ -538,7 +538,7 @@ module.exports = { ordersReducer, initialState };`,
           {
             path: "features/orders/ordersThunks.js + selectors.js",
             lang: "javascript",
-            highlightLines: [9, 10, 11, 12, 30, 31, 32, 33],
+            highlightLines: [14, 15, 16, 34, 35, 36],
             highlightNote:
               "순수하지 않은 일이 전부 리듀서 바깥에서 끝나는 부분과, 화면이 트리 구조를 직접 알지 않게 막는 부분입니다.",
             code: `// ── features/orders/ordersThunks.js ──────────────────
@@ -607,25 +607,18 @@ module.exports = { confirmOrder, selectVisibleOrders, selectIsConfirming };`,
           {
             path: "features/orders/OrderListPage.jsx",
             lang: "javascript",
-            highlightLines: [11, 12, 13, 14, 15],
+            highlightLines: [8, 9],
             highlightNote:
               "화면이 상태를 읽는 유일한 통로가 선택자라는 점입니다. 트리 구조는 이 파일에 드러나지 않습니다.",
-            code: `import { useSyncExternalStore, useCallback } from 'react';
+            code: `import { useSyncExternalStore } from 'react';
 import { store } from '../../app/store';
 import { selectVisibleOrders } from './selectors';
 import { confirmOrder } from './ordersThunks';
 import { OrderTable } from '../../components/order/OrderTable';
 
 export function OrderListPage() {
-  const orders = useSyncExternalStore(
-    store.subscribe,
-    useCallback(() => selectVisibleOrders(store.getState()), []),
-    // 화면은 state.orders.items 가 어디 있는지 모릅니다.
-    // 선택자만 알고 있으므로, 나중에 트리 모양을 바꿔도
-    // 선택자 한 파일만 고치면 됩니다.
-    // 상태를 바꿀 수단은 없습니다 —
-    // 아래에서처럼 액션을 보내는 길만 열려 있습니다.
-  );
+  const state = useSyncExternalStore(store.subscribe, store.getState);
+  const orders = selectVisibleOrders(state);
 
   return (
     <main>
@@ -642,9 +635,9 @@ export function OrderListPage() {
             connects:
               "스토어를 구독하고 선택자를 통해 읽습니다. 리듀서는 모릅니다.",
             principle:
-              "읽는 경로와 쓰는 경로가 완전히 갈립니다. 화면에는 상태를 고칠 수단 자체가 없습니다.",
+              "화면은 상태를 읽고 선택자로 표시할 값을 계산합니다. 변경은 confirmOrder가 보내는 액션을 통해 요청합니다.",
             production:
-              "selectVisibleOrders 가 매번 새 배열을 돌려주므로 useSyncExternalStore 가 무한 루프에 빠집니다. 실제로는 결과를 기억하는 선택자가 반드시 필요하고, 보통은 react-redux 같은 연결 계층이 그 처리를 대신합니다.",
+              "저장소의 상태가 그대로라면 getState는 같은 참조를 돌려줘야 합니다. 선택자가 만든 새 배열을 스냅샷으로 반환하면 반복 렌더링이 생길 수 있습니다. 여기서는 전체 상태를 구독한 뒤 필터링합니다. 큰 화면에서는 필요한 값만 구독하도록 최적화하세요.",
           },
           {
             path: "features/orders/ordersReducer.test.js",
@@ -1009,39 +1002,43 @@ test('확인된 주문만 상태가 바뀐다', () => {
 
   sources: [
     {
+      title: "useSyncExternalStore",
+      author: "React",
+      url: "https://react.dev/reference/react/useSyncExternalStore",
+      helpsWith: "외부 저장소의 상태가 바뀌기 전까지 스냅샷이 같은 값을 반환해야 하는 이유를 설명합니다.",
+      checkedOn: "2026-12-15",
+      kind: "공식 문서",
+    },
+    {
       title: "Redux: Three Principles",
       author: "Redux 공식 문서 (redux.js.org)",
       url: "https://redux.js.org/understanding/thinking-in-redux/three-principles",
-      helpsWith:
-        "이 페이지 전체의 근거입니다. 세 가지 원칙으로 단일 진실 공급원, 읽기 전용 상태, 순수 함수에 의한 변경을 제시하며, 애플리케이션의 전역 상태가 하나의 스토어 안 객체 트리에 저장된다고 적습니다. 상태를 바꾸는 유일한 방법은 무슨 일이 일어났는지 기술하는 객체인 액션을 보내는 것이며, 리듀서는 이전 상태와 액션을 받아 다음 상태를 돌려주는 순수 함수라고 설명합니다. 이전 상태를 고치는 대신 새 상태 객체를 돌려주라는 당부도 함께 적혀 있습니다. 또 이 페이지가 설명하는 것은 Redux Toolkit 이 그 위에 올라서는 저수준 구조이며, 실제 앱에서는 보통 Toolkit 의 도구를 쓰고 이 코드를 직접 작성하지 않는다고 밝힙니다. 확인 범위에 대한 단서 — 이 문서에는 'unidirectional data flow', 'immutable', 'boilerplate' 같은 표현이 등장하지 않습니다. 문서의 마지막 갱신 표기는 2026년 9월입니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Redux에서 상태를 한곳에 두고 액션과 순수 함수로 변경하는 세 가지 원칙입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Flux: In-Depth Overview",
       author: "Facebook (Meta) · 보관된 공식 문서",
       url: "https://facebookarchive.github.io/flux/docs/in-depth-overview/",
-      helpsWith:
-        "'Flux 와 같은 것이 아니다'라는 구분의 근거입니다. Flux 애플리케이션의 주요 부분을 디스패처·저장소들·뷰 셋으로 들며 저장소를 복수로 적고 개수를 제한하지 않습니다. 저장소가 상태와 로직을 담는다고 설명하고, Flux 가 공식 프레임워크라기보다 패턴에 가깝다고 밝힙니다. 확인 범위에 대한 단서 — 이 문서에는 'single source of truth' 나 'immutable' 이라는 표현이 없고, 페이지 상단에 프로젝트가 보관 처리되었다고 적혀 있습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "초기 Flux의 디스패처와 스토어, 뷰 사이의 단방향 흐름을 설명하는 보관 문서입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Redux FAQ: Code Structure",
       author: "Redux 공식 문서 (redux.js.org)",
       url: "https://redux.js.org/faq/code-structure",
-      helpsWith:
-        "기능별 폴더로 묶는 디렉터리 구성의 근거입니다. 액션·리듀서 등을 종류별 폴더로 나누는 대신 한 기능과 관련된 로직을 한 파일에 모으는 기능 폴더 방식을 권하며, Redux 가 코드 구조를 강제하지 않는다는 점도 함께 적습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Redux가 특정 폴더 구성을 강제하지 않는 이유와 기능별 파일 구성을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "TanStack Query — Overview",
       author: "TanStack 공식 문서 (tanstack.com)",
       url: "https://tanstack.com/query/latest/docs/framework/react/overview",
-      helpsWith:
-        "'서버 데이터는 여기 넣지 않는 편이 낫다'는 구분의 근거입니다. 대부분의 전통적인 상태 관리 라이브러리가 클라이언트 상태를 다루는 데는 좋지만 비동기 또는 서버 상태를 다루는 데는 그렇지 못하다고 적고, 서버 상태를 가져오고 캐시하고 동기화하고 갱신하는 일을 이 도구가 맡는다고 설명합니다. 확인 범위에 대한 단서 — 이 문서는 Redux 를 이름으로 지목하지 않습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "서버가 관리하는 데이터의 캐싱, 중복 요청 처리, 동기화 문제를 정리합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

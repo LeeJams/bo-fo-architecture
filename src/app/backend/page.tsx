@@ -30,8 +30,7 @@ export default function Page() {
         lead={domain.description}
       >
         <Callout tone="info" className="mt-4 max-w-[44rem]">
-          분류가 다르면 서로 대체 관계가 아닙니다. 각 분류 설명에 함께 적어 둔
-          &ldquo;비교 가능성&rdquo;을 먼저 읽어 보세요.
+          한 서비스에 여러 구조를 함께 적용할 수 있습니다. 예를 들어 모듈형 모놀리스 안에서 각 모듈을 계층으로 나눌 수 있습니다.
         </Callout>
         <Link
           href={other.href}

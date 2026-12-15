@@ -15,7 +15,7 @@ export const incrementalRegeneration: Architecture = {
   solves:
     "미리 만들어 두는 방식의 속도는 유지하면서, 내용 한 줄을 고치려고 전체를 다시 빌드하고 다시 배포해야 하는 상황을 해결합니다.",
   coreIdea:
-    "'낡았다'와 '없다'를 구분합니다. 낡은 페이지는 버리지 않고 그대로 내주면서 뒤에서 새로 만들고, 다 만들어지면 그때 교체합니다. 사용자는 기다리지 않고, 다음 사람이 새 것을 받습니다.",
+    "이 예제는 유효 시간이 지난 뒤 첫 요청에 기존 페이지를 보내면서 백그라운드에서 재생성을 시작합니다. 새 버전이 준비되기 전까지는 다른 요청에도 이전 페이지가 보일 수 있습니다. 재생성이 성공하면 새 버전으로 교체합니다.",
   classificationNote:
     "정적 렌더링의 확장이지 별개의 방식이 아닙니다. 다만 '요청 시점에 아무 코드도 돌지 않는다'는 정적 렌더링의 전제가 깨지므로, 운영 조건이 달라집니다 — 서버나 그에 준하는 런타임이 필요해집니다.",
   combinesWith: [
@@ -24,8 +24,8 @@ export const incrementalRegeneration: Architecture = {
       note: "바탕. 미리 만들어 두는 구조 위에 '다시 만들기'를 얹은 형태입니다.",
     },
     {
-      slug: "caching",
-      note: "같은 생각. 유효 기간과 무효화라는 개념이 그대로 대응됩니다.",
+      slug: "server-state",
+      note: "서버가 만든 페이지와 브라우저가 가진 사본의 갱신 시점을 각각 정합니다.",
     },
     {
       slug: "ssr",
@@ -869,9 +869,9 @@ export async function POST(request: Request) {
         "대비. 요청마다 그리는 대신 결과를 재사용하고, 그 대가로 낡은 구간을 받아들입니다.",
     },
     {
-      slug: "caching",
+      slug: "offline-first",
       relation:
-        "같은 생각의 서버 쪽 판본. 유효 기간과 무효화라는 개념이 그대로 대응됩니다.",
+        "서버에서 페이지를 재생성한 후에도 기기에 저장된 사본은 별도로 갱신해야 합니다.",
     },
     {
       slug: "server-state",
@@ -946,27 +946,24 @@ export async function POST(request: Request) {
       title: "How to implement Incremental Static Regeneration (ISR)",
       author: "Next.js 공식 문서 (프로젝트에 설치된 next 패키지의 문서)",
       url: "https://nextjs.org/docs/app/guides/incremental-static-regeneration",
-      helpsWith:
-        "이 페이지의 동작 설명 전부의 근거입니다. 이 방식이 사이트 전체를 다시 빌드하지 않고 정적 콘텐츠를 갱신하게 해 주고, 대부분의 요청에 미리 그려진 정적 페이지를 제공해 서버 부하를 줄이며, 많은 콘텐츠 페이지를 긴 빌드 시간 없이 다룰 수 있게 해 준다고 설명합니다. 동작을 단계로 풀어 적은 부분에서는 빌드 때 각 항목마다 페이지가 미리 그려지고, 유효 기간이 지난 뒤의 다음 요청은 여전히 캐시된(이제는 낡은) 페이지를 받으며, 캐시가 무효화되고 새 버전이 백그라운드에서 생성되기 시작해 성공하면 그다음 요청부터 갱신된 페이지가 나간다고 밝힙니다. 목록에 없는 주소가 요청되면 온디맨드로 생성되며 이 동작은 dynamicParams 설정으로 바꿀 수 있다고도 적습니다. 확인 범위에 대한 단서 — 이 문서는 Cache Components 를 쓰지 않는 경우를 다루며, 그 기능을 쓰는 경우에는 별도 문서를 보라고 안내합니다. 프로젝트에 설치된 Next.js 패키지 안의 사본에서 확인했습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Next.js에서 정적 페이지의 재검증 주기를 정하고 필요할 때 무효화하는 방법입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "How revalidation works in Next.js",
       author: "Next.js 공식 문서 (프로젝트에 설치된 next 패키지의 문서)",
       url: "https://nextjs.org/docs/app/guides/how-revalidation-works",
-      helpsWith:
-        "시간 기반과 온디맨드 재검증의 구분, 그리고 여러 인스턴스 운영 시의 문제에 대한 근거입니다. 시간 기반 재검증이 stale-while-revalidate 패턴을 쓰며 캐시된 내용이 즉시 제공되고 나이가 유효 기간을 넘으면 백그라운드 재생성이 촉발되며 새 내용이 준비될 때까지 낡은 내용이 계속 제공된다고 적습니다. 온디맨드 재검증은 revalidateTag 나 revalidatePath 호출로 캐시된 내용을 명시적으로 무효화하며 그 내용에 대한 다음 요청이 새로운 렌더를 촉발한다고 설명합니다. 또 로드 밸런서 뒤에 여러 인스턴스를 둘 때 재검증 이벤트가 기본적으로 로컬이며 다른 인스턴스는 무효화를 알기 전까지 낡은 내용을 계속 제공한다고 밝히고, 분산 조율을 위한 훅으로 updateTags 와 refreshTags 를 설명합니다. 프로젝트에 설치된 Next.js 패키지 안의 사본에서 확인했습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Next.js가 캐시를 다시 검증하고 새 결과를 반영하는 시점을 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Next.js Rendering Philosophy",
       author: "Next.js 공식 문서 (프로젝트에 설치된 next 패키지의 문서)",
       url: "https://nextjs.org/docs/app/guides/rendering-philosophy",
-      helpsWith:
-        "이 방식이 해결하려는 출발점의 근거입니다. 빌드 시점 프리렌더링에서는 모든 페이지가 빌드 때 생성되며 가장 단순한 배포 모델이지만 모든 내용 변경이 다시 빌드하고 다시 배포할 것을 요구한다고 적고, 어떤 페이지든 온디맨드로 재검증될 수 있다는 점을 Next.js 의 렌더링 모델의 핵심으로 설명합니다. 프로젝트에 설치된 Next.js 패키지 안의 사본에서 확인했습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Next.js에서 미리 만들 수 있는 부분과 요청 시점에 처리하는 부분을 나누는 기준입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

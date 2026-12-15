@@ -477,7 +477,7 @@ createServer(async (req, res) => {
           {
             path: "server.js 의 오류 처리",
             lang: "javascript",
-            highlightLines: [3, 4, 5, 6, 7, 8],
+            highlightLines: [10, 11, 12, 13, 14, 15],
             highlightNote:
               "응답이 시작된 뒤의 실패를 다루는 방식입니다. 상태 코드로 알릴 수 없다는 제약이 여기서 드러납니다.",
             code: `const streamOrFail = (slot, promise, render) =>
@@ -577,7 +577,7 @@ export default async function OrderPage({
           {
             path: "components/orders/TrackingPanel.tsx",
             lang: "tsx",
-            highlightLines: [5, 6, 7, 8, 9, 10],
+            highlightLines: [12, 13, 14, 15],
             highlightNote:
               "늦게 실패했을 때 그 영역만 처리하는 부분입니다. 상태 코드로는 알릴 수 없다는 제약에 대한 대응입니다.",
             code: `import { fetchTracking } from "@/lib/tracking";
@@ -925,27 +925,24 @@ export async function TrackingPanel({ orderId }: { orderId: string }) {
       title: "Streaming",
       author: "Next.js 공식 문서 (프로젝트에 설치된 next 패키지의 문서)",
       url: "https://nextjs.org/docs/app/guides/streaming",
-      helpsWith:
-        "이 페이지의 문제 정의와 동작 설명의 근거입니다. 전통적인 서버 렌더링에서는 서버가 아무것도 보내기 전에 전체 HTML 문서를 만들어야 하며 느린 데이터베이스 질의나 API 호출 하나가 페이지 전체를 막을 수 있다고 적고, 스트리밍이 서버로 하여금 응답을 조각으로 나누어 준비되는 대로 클라이언트에 보낼 수 있게 한다고 설명합니다. 전송이 조각 단위 전송 인코딩 위에서 이루어지며, 리액트의 서버 렌더러가 Suspense 경계에 맞춰 HTML 을 조각으로 만든다는 점도 밝힙니다. 프로젝트에 설치된 Next.js 패키지 안의 사본(node_modules/next/dist/docs/app/guides/streaming.md)에서 확인했습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Next.js가 Suspense 경계를 기준으로 준비된 콘텐츠를 먼저 보내는 방식을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Next.js Rendering Philosophy",
       author: "Next.js 공식 문서 (프로젝트에 설치된 next 패키지의 문서)",
       url: "https://nextjs.org/docs/app/guides/rendering-philosophy",
-      helpsWith:
-        "경계를 어디에 두느냐가 판단의 단위가 된다는 서술의 근거입니다. 정적인 것과 동적인 것의 경계가 경로 단위가 아니라 컴포넌트 단위에 있다고 적으며, 빌드 시점 프리렌더링·경로 단위 경계·컴포넌트 단위 경계라는 세 가지 맞바꿈 모델을 비교합니다. 프로젝트에 설치된 Next.js 패키지 안의 사본에서 확인했습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Next.js에서 미리 만들 수 있는 부분과 요청 시점에 처리하는 부분을 나누는 기준입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Rendering on the web",
       author: "Addy Osmani · Jason Miller (web.dev)",
       url: "https://web.dev/articles/rendering-on-the-web",
-      helpsWith:
-        "서버 렌더링의 비용 서술에 참고했습니다. 서버 렌더링이 페이지의 TTFB 를 늘릴 수 있다고 지적하는데, 이 페이지가 다루는 전송 방식의 변경이 바로 그 비용을 겨냥합니다. 하이드레이션이 서버에서 그려진 HTML 에 상태와 상호작용을 더하기 위해 클라이언트 스크립트를 실행하는 것이라는 정의도 함께 참고했습니다. 문서에 표기된 최초 게시일은 2019년 2월 6일, 마지막 갱신은 2026년 1월 5일입니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "브라우저 렌더링, 서버 렌더링, 정적 렌더링과 하이드레이션의 성능상 차이를 비교합니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 문서",
     },
   ],

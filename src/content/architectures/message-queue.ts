@@ -383,7 +383,7 @@ export const messageQueue: Architecture = {
     tracks: [
       {
         id: "java",
-        label: "Java / Spring",
+        label: "Java",
         stack: "Java 21 · Spring Boot 3.x 이상. 큐는 인터페이스로 추상화했습니다.",
         files: [
       {
@@ -525,8 +525,8 @@ public class ReportWorker {
       },
       {
         id: "javascript",
-        label: "JavaScript / Express",
-        stack: "Node.js 20+ · Express 5 (expressjs.com 기준 5.3.0, 2026-12-08 확인)",
+        label: "JavaScript",
+        stack: "Node.js 20+ · Express 5",
         files: [
       {
         path: "api/reportRoutes.js",
@@ -984,45 +984,40 @@ module.exports = { createReportWorker };`,
       title: "Competing Consumers pattern",
       author: "Microsoft Learn · Azure Architecture Center",
       url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers",
-      helpsWith:
-        "이 페이지의 핵심 구성(여러 워커가 같은 큐를 나눠 소비하는 형태)과 그 고려사항의 근거입니다. 같은 메시징 채널에서 여러 소비자가 동시에 메시지를 처리하게 한다는 패턴의 목적, 그리고 고려사항 중 메시지 순서(소비자 인스턴스들이 메시지를 받는 순서는 보장되지 않으며 생성 순서를 반영하지도 않는다는 점), 반복 실패하는 메시지의 처리, 처리의 멱등성, 중복 메시지, 처리 결과의 확인, 메시징 시스템 자체의 확장과 신뢰성 문제를 참조했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "여러 소비자가 한 큐의 작업을 나누는 방식과 중복 처리 및 순서 문제를 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "기업 엔지니어링 문서",
     },
     {
       title: "Asynchronous Request-Reply pattern",
       author: "Microsoft Learn · Azure Architecture Center",
       url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/async-request-reply",
-      helpsWith:
-        "접수 응답과 상태 조회 구성의 근거입니다. 즉시 처리할 수 없는 요청에 대해 접수를 알리고 상태를 확인할 위치를 함께 돌려주는 형태, 그리고 클라이언트가 그 위치를 조회해 진행 상황과 결과를 얻는 흐름을 참조했습니다. 이 페이지의 202 Accepted + Location 헤더 예제와 JobStatusController의 근거입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "작업 접수와 완료를 구별하고, 오래 걸리는 작업의 상태를 별도 요청으로 조회하는 방법입니다.",
+      checkedOn: "2026-12-15",
       kind: "기업 엔지니어링 문서",
     },
     {
       title: "Web-Queue-Worker architecture style",
       author: "Microsoft Learn · Azure Architecture Center",
       url: "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/web-queue-worker",
-      helpsWith:
-        "웹 프론트엔드와 워커를 큐로 잇는 구성, 그리고 둘을 독립적으로 확장하는 구조를 참조했습니다. 이 페이지의 '처리 능력을 따로 조절할 수 있다'와 api/·worker/ 분리의 배경입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "웹 요청 처리와 백그라운드 작업을 큐로 연결하고 각각 확장하는 구성을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "기업 엔지니어링 문서",
     },
     {
       title: "Pattern: Transactional outbox",
       author: "Chris Richardson · microservices.io",
       url: "https://microservices.io/patterns/data/transactional-outbox.html",
-      helpsWith:
-        "작업 기록 저장과 큐 적재가 한 트랜잭션이 아니라는 문제, 그리고 같은 트랜잭션 안에 기록한 뒤 별도 프로세스가 전송하는 해법을 참조했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "업무 데이터와 발행할 메시지를 함께 기록하는 방법과 중복 발행 가능성을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
     },
     {
       title: "Express 공식 홈페이지",
       author: "Express · OpenJS Foundation",
       url: "https://expressjs.com/",
-      helpsWith:
-        "JavaScript 예제가 기준으로 삼은 Express 버전(홈페이지 표기 5.3.0)을 확인했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "Express에서 HTTP 요청을 라우트 핸들러로 처리하는 기본 예입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

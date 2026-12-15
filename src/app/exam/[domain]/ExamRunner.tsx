@@ -208,41 +208,28 @@ export function ExamRunner({
     const spread = tierRates.length
       ? tierRates[tierRates.length - 1].rate - tierRates[0].rate
       : 0;
-    /* 점수가 낮을 때 티어별 진단은 의미가 없습니다 — 세 종류를 고루 틀린
-       것이지 어느 한쪽이 약한 것이 아니고, 그 사람에게 '아는 건 많은데'로
-       시작하는 말은 맞지도 않습니다. 그래서 점수대를 먼저 가릅니다. */
     const diagnosis =
       correctCount === total
         ? null
-        : correctCount / total < 0.55
+        : spread < 0.2
           ? {
-              head: "아직 읽은 양이 부족합니다.",
-              body:
-                "어느 한 종류가 약한 것이 아니라 전반적으로 덜 읽혔습니다. 지금은 틀린 문항을 하나씩 보는 것보다 학습 경로를 순서대로 따라가는 편이 훨씬 빠릅니다. 아래에서 가장 낮은 주제가 출발점입니다.",
+              head: "세 유형의 정답률이 비슷합니다.",
+              body: "틀린 문제를 하나 골라 어떤 조건이 바뀌면 다른 선택지도 가능할지 생각해 보세요.",
             }
-          : spread < 0.2
+          : tierRates[0].tier === "basics"
             ? {
-                head: "특정 영역이 아니라 고르게 틀렸습니다.",
-                body:
-                  "한 종류에 몰려서 틀린 것이 아닙니다. 아래 주제 중 가장 낮은 것부터 페이지를 다시 보는 편이 빠릅니다.",
+                head: "이번에는 기본기 문항의 정답률이 가장 낮았습니다.",
+                body: "각 문서의 ‘한눈에 이해하기’를 읽고 비슷한 두 개념의 차이를 한 문장으로 설명해 보세요.",
               }
-            : tierRates[0].tier === "basics"
+            : tierRates[0].tier === "judgement"
               ? {
-                  head: "정의가 흔들립니다.",
-                  body:
-                    "비슷해 보이는 둘을 가르는 문제에서 주로 틀렸습니다. 다행히 읽으면 바로 올라가는 종류입니다 — 각 페이지의 '한 줄 요약'과 '핵심 아이디어'만 봐도 됩니다.",
+                  head: "이번에는 판단 문항의 정답률이 가장 낮았습니다.",
+                  body: "‘적합한 상황과 과한 상황’에서 비용과 제약을 찾아 문제의 조건과 비교해 보세요.",
                 }
-              : tierRates[0].tier === "judgement"
-                ? {
-                    head: "정의는 압니다. 상황에 붙이질 못합니다.",
-                    body:
-                      "판단 문항에서 주로 틀렸습니다. 여기서 정답은 '더 나은 구조'가 아니라 '이 상황에 맞는 구조'입니다. 각 페이지의 '언제 맞는가'를 읽으세요.",
-                  }
-                : {
-                    head: "아는 건 많은데, 자주 들리는 말에 끌려갑니다.",
-                    body:
-                      "함정 문항에서 주로 틀렸습니다. 선택지에 올린 문장들은 실무 회의에서 그대로 나오는 말입니다. 각 페이지의 '자주 하는 오해'가 바로 그것을 모아 둔 곳입니다.",
-                  };
+              : {
+                  head: "이번에는 함정 문항의 정답률이 가장 낮았습니다.",
+                  body: "‘자주 하는 오해와 실수’를 읽고 어떤 조건에서 주장이 성립하는지 확인해 보세요.",
+                };
 
     return (
       <div ref={resultRef} className="scroll-mt-20 space-y-6">
@@ -479,7 +466,7 @@ export function ExamRunner({
                         <CircleAlert className="size-3.5 shrink-0" aria-hidden />
                         {fellForTrap
                           ? "많이들 고르는 답입니다 — 왜 아닌가"
-                          : "가장 많이 고르는 오답 — 왜 아닌가"}
+                          : "다른 선택지가 적합하지 않은 이유"}
                       </p>
                       <p className="text-[0.875rem] leading-relaxed text-[var(--fg-muted)]">
                         {q.trap.why}

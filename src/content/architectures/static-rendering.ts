@@ -510,9 +510,9 @@ console.log(\`\${files.length}개 페이지를 만들었습니다.\`);`,
           {
             path: "app/guides/[slug]/page.tsx",
             lang: "tsx",
-            highlightLines: [6, 7, 8, 9, 10, 11],
+            highlightLines: [12, 13, 14, 15, 16],
             highlightNote:
-              "무엇을 미리 만들지 정하는 함수입니다. 여기 빠진 경로는 빌드 결과물에 없고, 데이터가 늘었을 때 조용히 404 가 되는 지점이기도 합니다.",
+              "generateStaticParams는 빌드할 경로를 정합니다. 목록에 없는 경로도 서버가 요청 시점에 생성할 수 있습니다. 정적 파일만 배포하거나 동적 경로 생성을 끈 경우에는 404가 날 수 있습니다.",
             code: `import { readdir, readFile } from "node:fs/promises";
 import { notFound } from "next/navigation";
 import { parseFrontmatter, markdownToHtml } from "@/lib/markdown";
@@ -523,7 +523,7 @@ import { AccountChip } from "@/components/client/AccountChip";
 // 가이드가 늘었는데 콘텐츠 폴더만 보고 만드는 이 함수를
 // 그대로 두면 새 문서는 자동으로 포함되지만,
 // 데이터베이스에서 목록을 가져오는 경우에는
-// 새 항목이 조용히 404 가 되는 일이 생깁니다.
+// 정적 파일만 배포한다면 누락된 주소는 404가 될 수 있습니다.
 export async function generateStaticParams() {
   const files = await readdir("content/guides");
   return files
@@ -817,7 +817,7 @@ export function AccountChip() {
       claim: "경로 목록은 한 번 만들어 두면 알아서 늘어난다.",
       verdict: "아니요",
       explanation:
-        "목록을 만드는 코드가 무엇을 읽느냐에 달려 있습니다. 콘텐츠 폴더를 훑는다면 파일이 늘 때 자동으로 포함되지만, 데이터베이스에서 특정 조건으로 가져온다면 조건에 맞지 않는 새 항목은 빠집니다. 빠진 항목은 빌드 결과물에 아예 없으므로 404 가 되고, 빌드는 성공했기 때문에 아무도 모릅니다.",
+        "목록을 만드는 코드가 무엇을 읽느냐에 달려 있습니다. 콘텐츠 폴더를 훑는다면 파일이 늘 때 자동으로 포함되지만, 데이터베이스에서 특정 조건으로 가져온다면 조건에 맞지 않는 새 항목은 빠집니다. 정적 파일만 배포하면 빠진 주소는 404가 될 수 있습니다. 서버가 요청 시점에 새 경로를 생성하는 구성이라면 동작이 다릅니다.",
     },
     {
       claim: "빌드 시점에 현재 시각을 써도 문제없다.",
@@ -848,9 +848,9 @@ export function AccountChip() {
         "대비. 미리 만들 수 없는 부분을 어떻게 채울지에서 두 방식이 만납니다.",
     },
     {
-      slug: "caching",
+      slug: "offline-first",
       relation:
-        "같은 생각의 서버 쪽 판본. 같은 결과를 반복해 만들지 않는다는 발상이 같습니다.",
+        "미리 만든 화면을 기기에 저장하면 네트워크 연결이 끊겨도 볼 수 있습니다.",
     },
   ],
 
@@ -865,7 +865,7 @@ export function AccountChip() {
   quiz: [
     {
       question:
-        "가이드 목록을 데이터베이스에서 가져와 미리 만들고 있습니다. 새 가이드를 추가했는데 그 페이지만 404 가 납니다. 빌드는 성공했습니다. 가장 가능성이 높은 원인은 무엇일까요?",
+        "가이드 목록을 데이터베이스에서 가져와 미리 만든 뒤 정적 파일만 배포합니다. 새 가이드를 추가했는데 그 페이지만 404 가 납니다. 빌드는 성공했습니다. 가장 가능성이 높은 원인은 무엇일까요?",
       options: [
         "CDN 캐시가 오래되었습니다",
         "'무엇을 만들지' 목록을 만드는 코드가 새 항목을 포함하지 않아, 그 경로의 파일이 애초에 만들어지지 않았습니다",
@@ -912,30 +912,35 @@ export function AccountChip() {
 
   sources: [
     {
+      title: "generateStaticParams",
+      author: "Next.js",
+      url: "https://nextjs.org/docs/app/api-reference/functions/generate-static-params",
+      helpsWith: "빌드 시점에 생성할 경로와 요청 시점에 처리할 수 있는 경로의 차이를 설명합니다.",
+      checkedOn: "2026-12-15",
+      kind: "공식 문서",
+    },
+    {
       title: "Rendering on the web",
       author: "Addy Osmani · Jason Miller (web.dev)",
       url: "https://web.dev/articles/rendering-on-the-web",
-      helpsWith:
-        "정의와 제약 서술의 근거입니다. 정적 렌더링이 빌드 시점에 일어난다고 설명하고, 프리렌더링을 클라이언트 측 애플리케이션을 빌드 시점에 실행해 초기 상태를 정적 HTML 로 붙잡는 것이라고 정의합니다. 제약으로는 가능한 모든 URL 에 대해 개별 HTML 파일을 생성해야 한다는 점을 듭니다. 또 전면적인 재하이드레이션보다 서버 렌더링이나 정적 렌더링을 고려할 것을 권합니다. 문서에 표기된 최초 게시일은 2019년 2월 6일, 마지막 갱신은 2026년 1월 5일입니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "브라우저 렌더링, 서버 렌더링, 정적 렌더링과 하이드레이션의 성능상 차이를 비교합니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 문서",
     },
     {
       title: "Next.js Rendering Philosophy",
       author: "Next.js 공식 문서 (프로젝트에 설치된 next 패키지의 문서)",
       url: "https://nextjs.org/docs/app/guides/rendering-philosophy",
-      helpsWith:
-        "빌드 시점 프리렌더링의 장단 서술의 근거입니다. 모든 페이지가 빌드 시점에 생성되며 그 출력이 런타임 인프라 없이 어떤 CDN 이나 파일 서버에서도 제공될 수 있는 정적 파일이라고 설명하고, 이것이 가장 단순한 배포 모델이지만 모든 내용 변경이 다시 빌드하고 다시 배포할 것을 요구한다고 적습니다. 이 문서는 프로젝트에 설치된 Next.js 패키지 안의 사본(node_modules/next/dist/docs/app/guides/rendering-philosophy.md)에서 확인했습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Next.js에서 미리 만들 수 있는 부분과 요청 시점에 처리하는 부분을 나누는 기준입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "How to implement Incremental Static Regeneration (ISR)",
       author: "Next.js 공식 문서 (프로젝트에 설치된 next 패키지의 문서)",
       url: "https://nextjs.org/docs/app/guides/incremental-static-regeneration",
-      helpsWith:
-        "generateStaticParams 로 무엇을 미리 만들지 정하는 부분의 근거입니다. generateStaticParams 가 미리 그릴 목록을 돌려줌으로써 동적 경로에 대한 프리렌더링을 가능하게 하고, 빌드 과정에서 각 항목마다 페이지가 미리 그려진다고 설명합니다. 목록에 없는 주소에 대한 동작은 dynamicParams 설정으로 달라진다는 점도 함께 적혀 있습니다. 이 문서는 프로젝트에 설치된 Next.js 패키지 안의 사본에서 확인했습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Next.js에서 정적 페이지의 재검증 주기를 정하고 필요할 때 무효화하는 방법입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

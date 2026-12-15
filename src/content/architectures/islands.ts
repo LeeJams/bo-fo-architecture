@@ -11,7 +11,7 @@ export const islands: Architecture = {
   readingMinutes: 17,
 
   oneLiner:
-    "페이지 전체를 정적 HTML 로 내보내고, 실제로 움직여야 하는 영역만 섬처럼 떼어 내 각각 독립적으로 동작을 붙이는 방식입니다.",
+    "페이지에서 상호작용이 필요한 부분을 독립된 영역으로 나누고, 각 영역에 필요한 자바스크립트만 선택적으로 실행합니다.",
   solves:
     "화면의 대부분이 읽기용인데도 페이지 전체를 하나의 앱으로 다루느라, 움직이지 않는 부분까지 JavaScript 를 받고 하이드레이션하게 되는 상황을 해결합니다.",
   coreIdea:
@@ -587,7 +587,7 @@ const guide = await loadGuide(slug);
           {
             path: "src/components/islands/SearchBox.jsx",
             lang: "javascript",
-            highlightLines: [4, 5, 6, 7, 8, 9],
+            highlightLines: [14, 20, 23, 24],
             highlightNote:
               "섬이 기본 HTML 을 대체하지 않고 개선한다는 점입니다. 이 자세가 아일랜드와 '그냥 작은 앱'을 가릅니다.",
             code: `import { useState } from 'react';
@@ -941,27 +941,24 @@ export default function SearchBox({ action = '/guides/search' }) {
       title: "Islands Architecture",
       author: "Jason Miller (jasonformat.com)",
       url: "https://jasonformat.com/islands-architecture/",
-      helpsWith:
-        "이 페이지의 모델 설명과 장단 서술의 근거입니다. 이 구조의 기본 발상을 서버에서 HTML 페이지를 그리고 매우 동적인 영역 주위에 자리 표시나 슬롯을 끼워 넣는 것으로 설명하며, 그 영역들이 서버에서 그려진 초기 HTML 을 재사용하면서 작고 자기 완결적인 위젯으로 하이드레이션된다고 적습니다. 결과로는 페이지의 개별 영역이 다른 아무것도 먼저 로드되지 않아도 상호작용 가능해진다는 점과, 페이지의 각 부분이 고립된 단위여서 한 단위의 성능 문제가 다른 단위에 영향을 주지 않는다는 점을 듭니다. HTML 의 일부 영역이 클라이언트 측 상호작용을 갖추지 못한 상태일 수 있어도 문서는 최소한 가장 핵심적인 내용을 담고 있어야 한다고도 적습니다. 한계로는 앱을 독립적으로 배포 가능한 위젯으로 쪼개기 위한 바로 쓸 수 있는 선택지가 매우 적다는 점과, 이런 모델을 택하려면 더 많은 사전 설계 사고가 필요하다는 점을 지적합니다. 용어의 출처에 대해서는 글쓴이가 아는 한 'Component Islands' 패턴이 Etsy 의 프론트엔드 아키텍트 Katie Sylor-Miller 가 2019년의 한 회의에서 만든 것이라고 적습니다. 글의 날짜는 2020년 8월 11일입니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "HTML을 기본으로 두고 상호작용이 필요한 부분을 독립적으로 초기화하는 아이디어를 소개합니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
     },
     {
       title: "Islands architecture",
       author: "Astro 공식 문서 (docs.astro.build)",
       url: "https://docs.astro.build/en/concepts/islands/",
-      helpsWith:
-        "실제 구현에서의 동작과 로딩 전략의 근거입니다. 섬을 그 밖에는 정적인 HTML 페이지 위의 강화된 UI 컴포넌트로 정의하고, 기본적으로 모든 UI 컴포넌트를 HTML 과 CSS 로만 그리면서 클라이언트 측 JavaScript 를 자동으로 걷어 낸다고 설명합니다. 정적 UI 컴포넌트를 상호작용하는 섬으로 바꾸는 데 client:* 지시어 하나면 되고, client:idle 은 브라우저가 유휴 상태가 될 때, client:visible 은 뷰포트에 들어올 때 불러오도록 지시한다고 적습니다. 섬이 페이지 위의 다른 섬들과 고립되어 실행되며 한 페이지에 여러 섬이 존재할 수 있다고 밝히고, 예로 든 두 섬이 병렬로 로드되어 고립된 채 하이드레이션된다고 설명합니다. 다만 클라이언트 섬들이 서로 다른 컴포넌트 컨텍스트에서 돌더라도 상태를 공유하고 소통할 수 있다는 단서도 함께 적혀 있습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Astro의 클라이언트 아일랜드와 서버 아일랜드가 각각 어떤 작업을 분리하는지 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Rendering on the web",
       author: "Addy Osmani · Jason Miller (web.dev)",
       url: "https://web.dev/articles/rendering-on-the-web",
-      helpsWith:
-        "이 방식이 겨냥하는 비용의 근거입니다. 하이드레이션을 서버에서 그려진 HTML 에 애플리케이션 상태와 상호작용을 더하기 위해 클라이언트 측 스크립트를 실행하는 것으로 정의하고, 재하이드레이션이 FCP 를 개선하더라도 TBT 와 INP 에는 상당한 악영향을 줄 수 있다고 지적하며 전면적인 재하이드레이션보다 서버 렌더링이나 정적 렌더링을 고려할 것을 권합니다. 문서에 표기된 최초 게시일은 2019년 2월 6일, 마지막 갱신은 2026년 1월 5일입니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "브라우저 렌더링, 서버 렌더링, 정적 렌더링과 하이드레이션의 성능상 차이를 비교합니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 문서",
     },
   ],

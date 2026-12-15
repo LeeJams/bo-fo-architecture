@@ -11,7 +11,7 @@ export const saga: Architecture = {
   readingMinutes: 16,
 
   oneLiner:
-    "여러 서비스에 걸친 업무를 하나의 큰 트랜잭션으로 묶을 수 없을 때, 각자의 로컬 트랜잭션을 순서대로 실행하고 실패하면 앞의 것들을 되돌리는 보상 작업으로 처리하는 방식입니다.",
+    "여러 서비스의 로컬 트랜잭션을 연결하고, 실패 유형에 따라 재시도하거나 앞선 작업의 효과를 보상하는 패턴입니다.",
   solves:
     "주문·재고·결제·배송이 서로 다른 서비스와 데이터베이스에 있어서 하나의 트랜잭션으로 묶을 수 없는데, 업무적으로는 전부 되거나 전부 안 돼야 하는 상황을 다룹니다.",
   coreIdea:
@@ -391,7 +391,7 @@ export const saga: Architecture = {
     tracks: [
       {
         id: "java",
-        label: "Java / Spring",
+        label: "Java",
         stack: "Java 21 · Spring Boot 3.x 이상",
         files: [
       {
@@ -589,7 +589,7 @@ public class ReleaseStockHandler {
       },
       {
         id: "javascript",
-        label: "JavaScript / Express",
+        label: "JavaScript",
         stack: "Node.js 20+ (Express는 이 예제에 직접 쓰이지 않습니다)",
         files: [
       {
@@ -1026,7 +1026,7 @@ module.exports = { createInventoryService };`,
   takeaways: [
     "큰 트랜잭션을 작은 로컬 트랜잭션의 연속으로 바꾸고, 실패하면 앞의 것들을 보상 작업으로 되돌립니다.",
     "보상은 롤백이 아닙니다. 이미 커밋되어 세상에 영향을 준 변경을 반대 작업으로 상쇄하는 것이고, 그래서 보상도 실패할 수 있습니다.",
-    "가장 큰 비용은 격리성 결여입니다. 진행 중인 단계의 결과가 이미 모두에게 보이고, 이 문제는 구조로 없앨 수 없습니다.",
+    "사가 전체의 격리성이 자동으로 보장되지는 않습니다. 다른 작업이 중간 상태를 읽을 수 있으므로 보류 상태나 버전 검사 같은 대책이 필요합니다.",
     "조율 방식은 둘입니다 — 흐름이 한곳에 모이는 오케스트레이션과 결합이 느슨한 코레오그래피. 단계 수와 분기가 선택을 정합니다.",
     "보상 함수만으로는 부족합니다. 상태 영속화, 멱등성, 멈춘 사가 탐지, 보상 실패 시의 경로가 함께 있어야 합니다.",
   ],
@@ -1084,36 +1084,32 @@ module.exports = { createInventoryService };`,
       title: "Pattern: Saga",
       author: "Chris Richardson · microservices.io",
       url: "https://microservices.io/patterns/data/saga.html",
-      helpsWith:
-        "이 페이지의 정의와 구조의 주된 근거입니다. 사가가 로컬 트랜잭션의 연속이라는 정의, 각 로컬 트랜잭션이 자기 데이터베이스를 갱신하고 사가의 다음 로컬 트랜잭션을 촉발할 메시지나 이벤트를 발행한다는 설명, 어떤 로컬 트랜잭션이 업무 규칙을 위반해 실패하면 앞선 로컬 트랜잭션들이 만든 변경을 되돌리는 보상 트랜잭션들을 실행한다는 설명을 참조했습니다. 조율 방식으로 코레오그래피(각 로컬 트랜잭션이 도메인 이벤트를 발행해 다른 서비스의 로컬 트랜잭션을 촉발)와 오케스트레이션(오케스트레이터가 참여자들에게 어떤 로컬 트랜잭션을 실행할지 알려 줌) 두 가지가 있다는 설명도 이 문서를 따랐습니다. 그리고 이 패턴의 어려움으로 개발자가 보상 트랜잭션을 명시적으로 설계해야 한다는 점과, 사가에 격리성이 없어 대응 수단을 써야 한다는 점을 인용했습니다. 확인 범위에 대한 단서: 이 문서에는 '최종 일관성(eventual consistency)'이라는 표현이 등장하지 않았습니다. 그래서 이 페이지도 사가를 설명하면서 그 용어를 이 문서의 서술로 제시하지 않았습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스별 로컬 트랜잭션과 보상 작업, 두 가지 조율 방식, 격리의 한계를 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
     },
     {
       title: "Pattern: Database per service",
       author: "Chris Richardson · microservices.io",
       url: "https://microservices.io/patterns/data/database-per-service.html",
-      helpsWith:
-        "사가가 필요해지는 전제를 확인하는 데 썼습니다. 서비스마다 데이터베이스를 따로 두면 여러 서비스에 걸친 업무를 하나의 트랜잭션으로 처리할 수 없게 되고, 그 결과로 사가 같은 패턴이 필요해진다는 맥락입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스가 데이터를 소유하고 다른 서비스는 공개된 API로 접근하는 패턴을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
     },
     {
       title: "Pattern: Transactional outbox",
       author: "Chris Richardson · microservices.io",
       url: "https://microservices.io/patterns/data/transactional-outbox.html",
-      helpsWith:
-        "각 단계가 데이터베이스를 갱신하면서 다음 단계를 촉발하는 메시지를 발행해야 한다는 점, 그리고 그 둘을 원자적으로 처리하려면 별도 장치가 필요하다는 점을 참조했습니다. 사가의 각 단계가 실제로는 이 문제를 함께 안고 있다는 설명의 근거입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "업무 데이터와 발행할 메시지를 함께 기록하는 방법과 중복 발행 가능성을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
     },
     {
       title: "Microservice Trade-Offs",
       author: "Martin Fowler · 2015-07-01",
       url: "https://martinfowler.com/articles/microservice-trade-offs.html",
-      helpsWith:
-        "분산이 가져오는 비용에 대한 서술을 참조했습니다. \"But distribution is always a cost\"와 일관성 유지의 어려움에 대한 설명이, 이 페이지의 '한 데이터베이스로 묶을 수 있다면 묶는 것이 낫다'는 판단 기준의 배경입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스 경계의 이점과 원격 호출, 일관성, 운영 복잡성의 비용을 비교합니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
   ],

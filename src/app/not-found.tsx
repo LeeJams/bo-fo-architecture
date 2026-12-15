@@ -14,9 +14,7 @@ export default function NotFound() {
         찾는 페이지가 없습니다
       </h1>
       <p className="mt-3 leading-relaxed text-[var(--fg-muted)]">
-        주소가 바뀌었거나 잘못 입력되었을 수 있습니다. 이 사이트의 모든 아키텍처
-        페이지는 아래 목록에 있습니다 — &lsquo;준비 중&rsquo;인 항목은 없으므로,
-        찾는 주제가 목록에 있다면 내용도 반드시 있습니다.
+        주소를 확인하거나 아래 목록에서 원하는 주제를 선택해 주세요.
       </p>
 
       <div className="mt-8 space-y-5">
@@ -46,7 +44,7 @@ export default function NotFound() {
           <Link href="/">홈으로</Link>
         </Button>
         <Button variant="secondary" asChild>
-          <Link href="/backend">검색과 필터로 찾기</Link>
+          <Link href="/backend">백엔드 검색</Link>
         </Button>
         <Button variant="ghost" asChild>
           <Link href="/glossary">용어 사전</Link>

@@ -363,7 +363,7 @@ public class OrderRepository {
     tracks: [
       {
         id: "java",
-        label: "Java / Spring",
+        label: "Java",
         stack: "Java 21 · Spring Boot 3.x 이상. core 패키지에는 스프링 의존이 없습니다.",
         files: [
       {
@@ -447,7 +447,7 @@ public record Product(String id, long price, int stock) {
           "두 번째와 세 번째 원칙이 이 두 파일에 있습니다. 인터페이스가 core 안에 선언되어 있고(두 번째), 구현하는 쪽이 core를 향해 의존합니다(세 번째). 서비스에는 스프링 어노테이션도 없습니다. 그래서 core 모듈만 따로 빌드하면 DB 드라이버 없이 컴파일되고, 그게 네 번째 원칙의 검증입니다.",
         production:
           "@Transactional을 어디에 붙일지가 어니언에서도 미해결입니다. core에 붙이면 코어가 스프링을 알게 되어 네 번째 원칙이 깨지고, 바깥에 붙이면 트랜잭션 경계를 바깥이 정합니다. 많은 팀이 core 바깥에 얇은 트랜잭션 래퍼를 두는 방식으로 타협합니다.",
-        highlightLines: [6, 7, 8, 9],
+        highlightLines: [10, 11, 12, 21, 22, 23],
         highlightNote:
           "저장 인터페이스가 core 안에 있다는 사실이 결합 방향을 정합니다.",
         code: `// ── core/repository/OrderRepository.java ──────────────
@@ -574,8 +574,8 @@ public class JdbcOrderRepository implements OrderRepository {
       },
       {
         id: "javascript",
-        label: "JavaScript / Express",
-        stack: "Node.js 20+ · Express 5 (expressjs.com 기준 5.3.0, 2026-12-08 확인)",
+        label: "JavaScript",
+        stack: "Node.js 20+ · Express 5",
         files: [
       {
         path: "core/domain/order.js",
@@ -1073,45 +1073,40 @@ app.listen(3000, () => console.log('listening on :3000'));`,
       title: "The Onion Architecture : part 1",
       author: "Jeffrey Palermo · 2008-07-29",
       url: "https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/",
-      helpsWith:
-        "레이어드 비판의 출처입니다. '이 하향식 계층 구조의 큰 단점은 그것이 만드는 결합', '가장 큰 위반자는 UI와 업무 로직이 데이터 접근에 결합되는 것', '데이터 접근은 자주 바뀐다'가 여기 있습니다. 또 '데이터베이스는 중심이 아니다. 외부다'라는 소제목, 중심이 도메인 모델이라는 설명, 첫 바깥 계층에 리포지토리 인터페이스가 있다는 설명, 가장자리에 UI·인프라·테스트가 있다는 설명, 그리고 헥사고날과 전제를 공유한다는 언급이 모두 part 1에 있습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "어니언 아키텍처에서 도메인을 중심에 두고 인프라를 외부로 분리하는 이유를 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "The Onion Architecture : part 3",
       author: "Jeffrey Palermo · 2008-08-04",
       url: "https://jeffreypalermo.com/2008/08/the-onion-architecture-part-3/",
-      helpsWith:
-        "네 가지 핵심 원칙의 출처입니다. '애플리케이션은 독립적인 객체 모델을 중심으로 만들어진다', '안쪽 계층이 인터페이스를 정의하고 바깥 계층이 구현한다', '결합의 방향은 중심을 향한다', '모든 애플리케이션 코어 코드는 인프라와 분리해 컴파일·실행할 수 있다'가 여기 있습니다. 또 '바깥 계층이 어떤 안쪽 계층이든 직접 호출할 수 있다'는 전통적 계층과의 차이, 테스트가 가장자리에 있는 이유, 인프라를 '경쟁 우위를 주지 않는 흔한 코드'로 보는 정의도 part 3입니다. 참고로 'Domain Services'나 'Application Services'라는 용어는 세 편 어디에도 나오지 않습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "도메인 모델을 중심에 두는 어니언 아키텍처의 원칙을 정리합니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "The Clean Architecture",
       author: "Robert C. Martin (Uncle Bob)",
       url: "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html",
-      helpsWith:
-        "어니언을 통합 대상 중 하나로 명시하고 '세부사항은 조금씩 다르지만 매우 비슷하다'고 평가한 부분의 출처입니다. 두 구조의 관계를 설명하는 근거로 썼습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "소스 코드의 의존 방향과 실행 흐름을 구분하고, 경계를 넘는 데이터와 인터페이스를 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "N-tier architecture style",
       author: "Microsoft Learn · Azure Architecture Center",
       url: "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/n-tier",
-      helpsWith:
-        "'CRUD만 하는 중간 계층은 가치 없이 지연과 복잡도만 더한다'는 지적의 출처입니다. 어니언의 건너뛰기 허용이 이 문제를 어떻게 피하는지 설명하는 데 썼습니다. 닫힌 계층과 열린 계층의 구분도 이 문서에 있습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "논리적 레이어와 물리적 티어의 차이, 티어 간 통신과 독립 확장의 비용을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Express 공식 홈페이지",
       author: "Express · OpenJS Foundation",
       url: "https://expressjs.com/",
-      helpsWith:
-        "JavaScript 예제가 기준으로 삼은 Express 버전(홈페이지 표기 5.3.0)을 확인했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "Express에서 HTTP 요청을 라우트 핸들러로 처리하는 기본 예입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

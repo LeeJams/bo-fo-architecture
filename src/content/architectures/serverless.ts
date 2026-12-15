@@ -11,11 +11,11 @@ export const serverless: Architecture = {
   readingMinutes: 14,
 
   oneLiner:
-    "서버 시스템이나 오래 떠 있는 서버 애플리케이션을 직접 운영하지 않고, 이벤트로 깨어났다가 사라지는 무상태 함수와 외부 관리형 서비스에 처리를 맡기는 구성 방식입니다.",
+    "서버 인프라 관리를 제공자에게 맡기고 관리형 서비스나 함수 실행 환경을 이용해 애플리케이션을 구성하는 방식입니다.",
   solves:
     "요청이 없을 때도 서버를 켜 두고, 트래픽이 몰리면 급히 늘리고, OS와 런타임을 계속 패치해야 하는 운영 부담을 줄이려 합니다.",
   coreIdea:
-    "Mike Roberts는 두 갈래를 함께 서버리스라고 부릅니다. 하나는 BaaS입니다 — \"Serverless was first used to describe applications that significantly or fully incorporate third-party, cloud-hosted applications and services, to manage server-side logic and state\"이고, 이런 서비스들은 \"previously described as '(Mobile) Backend as a Service'\"였습니다. 다른 하나가 FaaS입니다 — 서버 로직은 여전히 우리가 쓰지만 \"it's run in stateless compute containers that are event-triggered, ephemeral (may only last for one invocation), and fully managed by a third party.\" 이 한 문장에 성격이 다 들어 있습니다. 이벤트로 깨어나고, 한 번 호출로 끝날 수 있고, 상태가 없고, 운영은 제공자가 합니다.",
+    "관리형 서비스로 인증과 저장 등을 맡기는 BaaS와, 이벤트에 반응하는 코드를 실행하는 FaaS가 있습니다. 여기서는 주문 이벤트로 알림 함수를 실행하는 FaaS를 살펴봅니다. 다음 호출이 같은 실행 환경을 쓴다는 보장이 없으므로 발송 기록은 외부 저장소에 둡니다.",
   classificationNote:
     "서버리스는 시스템 구성과 배포에 관한 선택입니다. 애플리케이션 내부를 어떻게 짜는지는 따로 결정합니다 — 함수 안에 레이어드를 둘 수도, 헥사고날의 포트와 어댑터를 둘 수도 있습니다. 그리고 이름과 달리 서버가 없는 것이 아닙니다. Roberts의 정의는 \"without managing your own server systems or your own long-lived server applications\"입니다 — 없어진 것은 서버가 아니라 우리가 서버를 관리하는 일입니다.",
   combinesWith: [
@@ -63,7 +63,7 @@ export const serverless: Architecture = {
       },
     ],
     resolution:
-      "Roberts의 표현으로 \"Fundamentally, FaaS is about running back end code without managing your own server systems or your own long-lived server applications.\" 알림 함수를 올려 두면 주문 이벤트가 올 때만 깨어나 실행되고 끝납니다. 배포도 달라집니다 — \"In a FaaS environment we upload the code for our function to the FaaS provider, and the provider does everything else necessary for provisioning resources, instantiating VMs, managing processes, etc.\" 그리고 확장은 우리 일이 아닙니다 — \"Horizontal scaling is completely automatic, elastic, and managed by the provider.\" 다만 그 대가로 제약이 생깁니다. 함수는 무상태여야 하고, 실행 시간에 한도가 있고, 제공자가 정한 이벤트로만 깨어납니다.",
+      "주문 알림을 함수로 배포하면 제공자가 이벤트에 맞춰 실행 환경을 준비하고 확장합니다. 개발자는 언제 함수를 호출할지, 실패하면 어떻게 재시도할지, 발송 상태를 어디에 기록할지 정합니다. 최대 동시 실행 수와 처리 기한도 확인해야 합니다.",
   },
 
   components: [
@@ -241,7 +241,7 @@ export const serverless: Architecture = {
       { from: "gateway", to: "fn-query", kind: "dependency", label: "설정으로 연결" },
     ],
     runtimeNote:
-      "실행 흐름의 시작점이 여럿입니다. HTTP 요청이 게이트웨이를 통해 들어오기도 하고, 큐의 메시지나 파일 업로드가 함수를 깨우기도 합니다. 공통점은 모두 '사건이 생겨야 코드가 돈다'는 것입니다. 사건이 없으면 실행 중인 것이 아무것도 없고, 그래서 비용도 들지 않습니다. 각 함수는 자기 호출 안에서 할 일을 마치고 사라집니다.",
+      "HTTP 요청, 큐 메시지, 파일 업로드 등이 함수 실행을 촉발합니다. 실행 환경은 다음 호출에서 재사용될 수 있습니다. 호출이 없어도 미리 확보한 실행 용량과 저장소 등에 비용이 발생할 수 있습니다.",
     dependencyNote:
       "주목할 점은 함수들 사이에 의존선이 없다는 것입니다. 각 함수는 독립적으로 배포되고, 서로를 직접 import하지 않습니다. 연결은 코드가 아니라 설정(게이트웨이 라우트, 큐 구독, 저장소 이벤트)에 있습니다. 이것이 서버리스의 큰 특징이자 큰 어려움입니다 — 코드를 아무리 읽어도 전체 그림이 보이지 않고, 인프라 설정 파일을 함께 봐야 합니다. 그래서 설정을 코드로 관리하고(IaC) 저장소에 함께 두는 것이 선택이 아니라 필수에 가깝습니다. 그리고 함수에서 제공자 SDK로 향하는 의존선은 끊기 어렵습니다 — 끊으려면 헥사고날처럼 포트를 두어야 하고, 그만큼 코드가 늘어납니다.",
     altText:
@@ -366,7 +366,7 @@ export const serverless: Architecture = {
     tracks: [
       {
         id: "java",
-        label: "Java / Spring",
+        label: "Java",
         stack: "Java 21. 핸들러 인터페이스는 제공자가 제공하는 런타임 라이브러리를 따르므로, 여기서는 그 모양만 보여 주는 단순한 인터페이스를 직접 정의했습니다.",
         files: [
       {
@@ -477,7 +477,7 @@ public class NotificationService {
       },
       {
         id: "javascript",
-        label: "JavaScript / Express",
+        label: "JavaScript",
         stack: "Node.js 20+. 핸들러 시그니처는 제공자 관례를 따른 모양입니다.",
         files: [
       {
@@ -488,7 +488,7 @@ public class NotificationService {
         connects:
           "shared/domain/notificationService.js를 호출합니다. 제공자 형식은 이 파일에서 끝납니다.",
         principle:
-          "모듈 최상단에서 의존성을 한 번 만들고, handler는 요청마다 호출됩니다. 인스턴스가 재사용되면 상단 코드는 다시 실행되지 않습니다. 이것이 성능에는 도움이 되지만 함정이기도 합니다 — 최상단에 `let lastOrderId` 같은 변수를 두면, 재사용될 때 이전 호출의 값이 남아 다음 주문 처리에 섞입니다. 로컬에서는 매번 새로 뜨니 재현되지 않고, 운영에서만 간헐적으로 틀립니다.",
+          "모듈 최상단에서 의존성을 한 번 만들고, handler는 요청마다 호출됩니다. 인스턴스가 재사용되면 상단 코드는 다시 실행되지 않습니다. 이것이 성능에는 도움이 되지만 함정이기도 합니다 — 최상단에 `let lastOrderId` 같은 변수를 두면, 재사용될 때 이전 호출의 값이 남아 다음 주문 처리에 섞입니다. 매번 새로 시작하는 로컬 테스트에서는 놓치기 쉽습니다.",
         production:
           "제공자의 실제 이벤트 형식에 맞춰야 하고, 부분 실패 처리(한 배치에서 일부만 실패했을 때 어느 메시지를 재시도할지)를 제공자 규약대로 반환해야 합니다.",
         highlightLines: [6, 7, 8, 9],
@@ -686,7 +686,7 @@ functions:
         },
       ],
       caveat:
-        "여기가 서버리스에서 가장 자주 오해되는 지점입니다. 함수는 자동으로 늘지만, 그 뒤에 있는 것들은 아닙니다. 함수가 300개 동시에 뜨면 DB 연결도 300개가 되고, 전통적인 관계형 DB는 그 지점에서 먼저 무너집니다. 외부 결제 API의 초당 호출 한도도 똑같이 걸립니다. 즉 자동 확장은 병목을 없애는 것이 아니라 병목을 더 아래로 밀어냅니다. 그래서 오히려 동시 실행 수에 상한을 두어 하류를 보호해야 하는 경우가 많습니다 — '무제한 확장'이 목표가 아니라 '하류가 버틸 만큼만 확장'이 목표입니다. 그리고 비용도 자동으로 따라 늘어납니다. 서버라면 터지고 끝이지만 함수는 조용히 다 처리하고 청구서로 나타납니다.",
+        "여기가 서버리스에서 가장 자주 오해되는 지점입니다. 함수는 자동으로 늘지만, 그 뒤에 있는 것들은 아닙니다. 함수가 300개 동시에 뜨면 DB 연결도 300개가 되고, 전통적인 관계형 DB는 그 지점에서 먼저 무너집니다. 외부 결제 API의 초당 호출 한도도 똑같이 걸립니다. 즉 자동 확장은 병목을 없애는 것이 아니라 병목을 더 아래로 밀어냅니다. 그래서 오히려 동시 실행 수에 상한을 두어 하류를 보호해야 하는 경우가 많습니다 — '무제한 확장'이 목표가 아니라 '하류가 버틸 만큼만 확장'이 목표입니다. 그리고 비용도 자동으로 따라 늘어납니다. 예상 트래픽과 동시 실행 한도를 기준으로 부하와 비용을 함께 시험하세요.",
       condition:
         "하류 시스템(DB, 외부 API)의 한도를 알고 있을 것. 모르면 자동 확장이 장애를 전파하는 경로가 됩니다.",
       versus:
@@ -710,9 +710,9 @@ functions:
         "하류 시스템은 함께 확장되지 않습니다. DB 연결 수나 외부 API 한도가 먼저 걸리면, 자동 확장이 장애를 키우는 쪽으로 작동합니다.",
     },
     {
-      claim: "일한 만큼만 비용이 듭니다",
+      claim: "호출이 드물면 유휴 비용을 줄일 수 있습니다",
       because:
-        "함수는 사건이 있을 때만 깨어납니다. 하루에 몇 분 일하는 기능에 24시간치 서버 비용을 내지 않아도 됩니다.",
+        "온디맨드 함수는 주로 요청 수와 실행 시간, 할당한 자원에 따라 과금됩니다. 미리 확보한 동시 실행 용량이나 주변 서비스 요금은 별도로 계산해야 합니다.",
       unless:
         "꾸준히 높은 부하가 있으면 계산이 뒤집힐 수 있습니다. 그리고 비용이 트래픽에 비례하므로, 예상치 못한 폭증이 그대로 청구서가 됩니다.",
     },
@@ -767,7 +767,7 @@ functions:
     goodWhen: [
       {
         case: "호출이 간헐적이고 몰리는 작업",
-        why: "쉬는 시간에 비용이 들지 않고, 몰릴 때 자동으로 늘어납니다. 서버를 띄워 두는 방식의 약점이 정확히 여기입니다.",
+        why: "간헐적인 작업은 온디맨드 실행으로 유휴 비용을 줄일 수 있습니다. 다만 동시 실행 한도와 하류 시스템의 처리 용량을 함께 확인해야 합니다.",
       },
       {
         case: "이벤트에 반응하는 짧은 처리",
@@ -817,7 +817,7 @@ functions:
       claim: "서버리스는 마이크로서비스의 한 종류다.",
       verdict: "부분적으로 맞습니다",
       explanation:
-        "둘 다 작게 나누어 독립 배포한다는 점은 겹치지만 기준이 다릅니다. 마이크로서비스는 '비즈니스 능력 단위로 나눈 서비스'가 기준이고 서비스는 계속 떠 있습니다. FaaS 함수는 '이벤트에 반응해 깨어났다 사라지는 실행 단위'이고 수명과 상태 제약이 훨씬 강합니다. 그래서 하나의 마이크로서비스가 여러 함수로 구현될 수도 있고, 반대로 함수 하나가 기존 웹 애플리케이션 전체를 담기도 합니다. 서버리스는 '어디서 어떻게 실행되는가'의 선택이고, 마이크로서비스는 '무엇을 단위로 나누는가'의 선택입니다.",
+        "둘 다 작게 나누어 독립 배포한다는 점은 겹치지만 기준이 다릅니다. 마이크로서비스는 '비즈니스 능력 단위로 나눈 서비스'가 기준이고 항상 실행되는 프로세스와 필요할 때 실행되는 함수 모두 사용할 수 있습니다. FaaS 함수는 '이벤트에 반응해 깨어났다 사라지는 실행 단위'이고 수명과 상태 제약이 훨씬 강합니다. 그래서 하나의 마이크로서비스가 여러 함수로 구현될 수도 있고, 반대로 함수 하나가 기존 웹 애플리케이션 전체를 담기도 합니다. 서버리스는 '어디서 어떻게 실행되는가'의 선택이고, 마이크로서비스는 '무엇을 단위로 나누는가'의 선택입니다.",
     },
     {
       claim: "함수를 쓰면 확장 걱정이 없다.",
@@ -829,7 +829,7 @@ functions:
       claim: "함수 안에 캐시를 두면 빨라지니까 두는 게 좋다.",
       verdict: "조건부",
       explanation:
-        "인스턴스가 재사용될 때는 효과가 있습니다. 하지만 재사용은 제공자의 최적화일 뿐 보장이 아니고, 언제 새로 뜰지 우리가 모릅니다. 그래서 캐시가 있을 때와 없을 때 결과가 달라지는 코드는 재현되지 않는 버그가 됩니다. 더 위험한 것은 요청별 데이터를 모듈 최상단에 두는 경우입니다 — 인스턴스가 재사용되면 이전 주문의 값이 다음 호출에 남아 섞입니다. 로컬에서는 매번 새로 뜨니 절대 재현되지 않고 운영에서만 간헐적으로 틀립니다. 변하지 않는 설정값을 담는 정도는 안전하지만, 그 외에는 '매 호출이 첫 호출'이라고 가정하는 편이 낫습니다.",
+        "인스턴스가 재사용될 때는 효과가 있습니다. 하지만 재사용은 제공자의 최적화일 뿐 보장이 아니고, 언제 새로 뜰지 우리가 모릅니다. 그래서 캐시가 있을 때와 없을 때 결과가 달라지는 코드는 재현되지 않는 버그가 됩니다. 더 위험한 것은 요청별 데이터를 모듈 최상단에 두는 경우입니다 — 인스턴스가 재사용되면 이전 주문의 값이 다음 호출에 남아 섞입니다. 매번 새로 시작하는 로컬 테스트에서는 놓치기 쉽습니다. 변하지 않는 설정값을 담는 정도는 안전하지만, 그 외에는 '매 호출이 첫 호출'이라고 가정하는 편이 낫습니다.",
     },
     {
       claim: "서버리스로 만들면 나중에 다른 클라우드로 옮기기 어렵다.",
@@ -872,7 +872,7 @@ functions:
     "두 갈래가 있습니다 — 외부 관리형 서비스에 맡기는 BaaS와, 우리 코드를 이벤트로 깨우는 FaaS.",
     "FaaS 함수의 성격은 한 문장에 있습니다. 무상태이고, 이벤트로 깨어나고, 한 번 호출로 끝날 수 있고, 제3자가 운영합니다.",
     "확장은 자동이지만 하류 시스템은 함께 늘지 않습니다. 자동 확장은 병목을 없애는 것이 아니라 더 아래로 밀어냅니다.",
-    "시스템 구조의 절반이 코드가 아니라 인프라 설정에 있습니다. 설정을 코드와 함께 관리하지 않으면 전체를 아는 사람이 없어집니다.",
+    "이벤트 연결, 권한, 동시 실행 한도도 시스템 동작을 정합니다. 함수 코드와 함께 설정을 검토하세요.",
   ],
 
   quiz: [
@@ -928,37 +928,41 @@ functions:
       title: "Serverless Architectures",
       author: "Mike Roberts · martinfowler.com · 2018-05-22 개정",
       url: "https://martinfowler.com/articles/serverless.html",
-      helpsWith:
-        "이 페이지의 정의와 FaaS 성격 설명의 출처입니다. BaaS 갈래 \"Serverless was first used to describe applications that significantly or fully incorporate third-party, cloud-hosted applications and services, to manage server-side logic and state\"와 \"previously described as '(Mobile) Backend as a Service'\", 리치 클라이언트 \"typically 'rich client' applications—think single page web apps, or mobile apps\", FaaS 갈래 \"it's run in stateless compute containers that are event-triggered, ephemeral (may only last for one invocation), and fully managed by a third party\", 근본 정의 \"Fundamentally, FaaS is about running back end code without managing your own server systems or your own long-lived server applications\", 프레임워크 \"FaaS offerings do not require coding to a specific framework or library\", 배포 \"In a FaaS environment we upload the code for our function to the FaaS provider, and the provider does everything else necessary for provisioning resources, instantiating VMs, managing processes, etc.\", 확장 \"Horizontal scaling is completely automatic, elastic, and managed by the provider\", 트리거 \"Functions in FaaS are typically triggered by event types defined by the provider\"와 \"Most providers also allow functions to be triggered as a response to inbound HTTP requests; typically in some kind of API gateway\", 게이트웨이 \"An API Gateway is an HTTP server where routes and endpoints are defined in configuration, and each route is associated with a resource to handle that route\"를 인용했습니다. 확인 범위에 대한 단서: 이번 조사에서 이 글은 전체 약 103,000자 중 앞부분 약 40,000자만 원문 그대로 확인했습니다. 뒤쪽의 장점(Benefits)과 단점(Drawbacks) 절 — 벤더 종속, 로컬 테스트, 디버깅, 콜드 스타트에 대한 저자의 구체적 서술 — 은 원문으로 확인하지 못했으므로 이 페이지에서 인용하지 않았습니다. 이 페이지의 장단점 서술은 위에 인용한 특성들(무상태, 수명, 제공자 관리, 설정 기반 연결)에서 직접 따라 나오는 결과를 정리한 것이며, 저자의 주장으로 제시하지 않습니다. 작성자가 Martin Fowler가 아니라 Mike Roberts라는 점도 함께 밝힙니다 — martinfowler.com에 실렸지만 저자는 다릅니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "관리형 백엔드와 함수 실행 환경을 구분하고 서버 운영 책임이 달라지는 지점을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Microservice Trade-Offs",
       author: "Martin Fowler · 2015-07-01",
       url: "https://martinfowler.com/articles/microservice-trade-offs.html",
-      helpsWith:
-        "작게 나눈 단위가 늘어날 때의 비용을 설명하는 데 참고했습니다. \"But distribution is always a cost\"와 분산 호출의 어려움에 대한 서술이 함수 수가 늘어날 때의 복잡도 설명과 연결됩니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스 경계의 이점과 원격 호출, 일관성, 운영 복잡성의 비용을 비교합니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Microservices",
       author: "James Lewis, Martin Fowler · 2014-03-25",
       url: "https://martinfowler.com/articles/microservices.html",
-      helpsWith:
-        "마이크로서비스와 서버리스의 구분을 설명할 때, 마이크로서비스가 무엇을 단위로 나누는지(비즈니스 능력 중심의 서비스)를 확인하는 데 썼습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "독립 배포, 업무 역량에 따른 서비스 분리, 데이터 소유권과 자동화의 관계를 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
-      title: "실행 한도와 트리거 종류에 대한 안내",
-      author: "— (확인하지 못한 항목)",
-      url: "https://martinfowler.com/articles/serverless.html",
-      helpsWith:
-        "이 페이지는 함수의 실행 시간 한도, 동시 실행 수, 콜드 스타트 지연의 구체적인 수치를 일부러 적지 않았습니다. 이번 조사에서 특정 클라우드 제공자의 공식 문서를 직접 확인하지 않았고, 그 값들은 제공자와 시점에 따라 달라지기 때문입니다. 실제 수치가 필요하면 사용하는 제공자의 최신 공식 문서를 확인하세요. 본문의 serverless.yml 예시에 나오는 timeout과 reservedConcurrency 값도 설명을 위한 예시일 뿐 실제 허용 범위가 아닙니다.",
-      checkedOn: "2026-12-08",
-      kind: "원문",
+      title: "Lambda execution environment lifecycle",
+      author: "AWS",
+      url: "https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtime-environment.html",
+      helpsWith: "호출이 끝난 뒤 실행 환경이 재사용되는 경우와 초기화 과정을 설명합니다.",
+      checkedOn: "2026-12-15",
+      kind: "공식 문서",
+    },
+    {
+      title: "AWS Lambda Pricing",
+      author: "AWS",
+      url: "https://aws.amazon.com/lambda/pricing/",
+      helpsWith: "요청 및 실행 시간에 따른 요금과 프로비저닝된 동시성 요금을 구분합니다.",
+      checkedOn: "2026-12-15",
+      kind: "공식 문서",
     },
   ],
 };

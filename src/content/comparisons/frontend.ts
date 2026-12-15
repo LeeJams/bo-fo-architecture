@@ -262,7 +262,7 @@ export const FRONTEND_COMPARISONS: Comparison[] = [
         question: "무엇을 기준으로 '여기는 브라우저'를 정합니까?",
         values: {
           "server-components":
-            "컴포넌트 단위입니다. 각 컴포넌트가 서버에서 도는지 브라우저에서 도는지를 표시합니다.",
+            "‘use client’가 붙은 모듈과 그 의존 코드가 경계 안에 들어갑니다. 화면에서 중첩되는 순서와 다를 수 있습니다.",
           islands:
             "페이지의 영역 단위입니다. 정적인 HTML 바다 위에 상호작용하는 섬들이 떠 있는 모양입니다.",
         },
@@ -292,7 +292,7 @@ export const FRONTEND_COMPARISONS: Comparison[] = [
         question: "무엇이 사용자에게 내려갑니까?",
         values: {
           "server-components":
-            "브라우저용으로 표시한 컴포넌트와 그 의존성만 갑니다. 서버 컴포넌트의 코드와 그것이 쓴 라이브러리는 가지 않습니다.",
+            "브라우저용으로 표시한 컴포넌트와 그 의존성만 갑니다. 서버에서만 쓰는 코드는 브라우저 번들에서 빠집니다.",
           islands:
             "각 섬의 코드만 갑니다. Astro 문서는 클라이언트 측 자바스크립트를 전부 자동으로 걷어 낸다고 설명합니다.",
         },
@@ -502,7 +502,7 @@ export const FRONTEND_COMPARISONS: Comparison[] = [
           "micro-frontends":
             "조직 선택입니다. 팀이 하나뿐이면 이 방식이 푸는 문제 자체가 없습니다.",
           monorepo: "저장소 운영 선택입니다. 팀 수와 직접 관계가 없습니다.",
-          "module-federation": "도구 선택입니다. 번들러 설정으로 끝납니다.",
+          "module-federation": "빌드 도구의 기능입니다. 공유할 모듈과 버전 정책도 정해야 합니다.",
         },
       },
       {
@@ -534,7 +534,7 @@ export const FRONTEND_COMPARISONS: Comparison[] = [
             "대체로 늘어납니다. 원문도 일부 구현이 의존성 중복으로 이어져 바이트 수가 늘어날 수 있다고 적습니다.",
           monorepo: "영향 없습니다. 빌드 방식이 바뀌지 않는 한 그대로입니다.",
           "module-federation":
-            "줄일 수 있습니다. 공유 스코프로 같은 라이브러리를 한 번만 내려받게 하는 것이 이 도구의 주요 역할입니다.",
+            "줄일 수 있습니다. 호환 버전과 공유 설정이 맞으면 공통 라이브러리를 재사용할 수 있습니다.",
         },
       },
       {
@@ -557,7 +557,7 @@ export const FRONTEND_COMPARISONS: Comparison[] = [
             "어렵습니다. 조직과 배포 구조가 함께 바뀌어 있습니다.",
           monorepo: "비교적 쉽습니다. 저장소를 다시 나눌 수 있습니다.",
           "module-federation":
-            "비교적 쉽습니다. 빌드 설정을 되돌리면 됩니다.",
+            "원격 모듈을 로컬 의존성으로 전환하고 배포 및 버전 관리를 다시 조정해야 합니다.",
         },
       },
     ],

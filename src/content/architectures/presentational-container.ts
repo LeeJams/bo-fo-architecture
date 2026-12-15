@@ -543,7 +543,7 @@ export function OrderTable({ rows, loading, error }) {
           {
             path: "mappers/toOrderRow.js",
             lang: "javascript",
-            highlightLines: [5, 6, 7, 8],
+            highlightLines: [11, 12, 13, 14],
             highlightNote:
               "서버 필드 이름이 화면으로 새지 않도록 막는 한 줄짜리 경계입니다. 이 파일이 없으면 서버가 이름을 바꿀 때 표까지 고쳐야 합니다.",
             code: `'use strict';
@@ -1012,27 +1012,24 @@ defineProps({
       title: "Sharing State Between Components",
       author: "React 공식 문서 (react.dev)",
       url: "https://react.dev/learn/sharing-state-between-components",
-      helpsWith:
-        "'상태가 있느냐'가 아니라 '무엇이 그 값을 정하느냐'로 구분한다는 설명의 근거입니다. 중요한 정보가 자기 지역 상태가 아니라 props 로 정해질 때 그 컴포넌트를 'controlled' 라고 부른다고 적고, 지역 상태를 가진 경우를 'uncontrolled' 라고 부른다고 적습니다. 확인 범위에 대한 단서 — 이 문서는 'presentational' 이나 'container' 라는 용어 자체는 쓰지 않습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "두 컴포넌트가 공유해야 하는 상태를 공통 부모로 옮기는 예입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Redux FAQ: Code Structure",
       author: "Redux 공식 문서 (redux.js.org)",
       url: "https://redux.js.org/faq/code-structure",
-      helpsWith:
-        "폴더 구성에 대한 공식 입장의 근거입니다. Redux 가 프로젝트 구조에 직접적인 의견이 없다고 밝히고, Rails 식 폴더(actions·constants·reducers·containers·components), 도메인별 기능 폴더, Ducks/슬라이스를 나열한 뒤 기능 폴더와 슬라이스 방식을 권합니다. 확인 범위에 대한 단서 — 'containers' 는 폴더 이름으로만 등장하며, 프레젠테이셔널·컨테이너 분리를 개념으로 설명하거나 권하는 문장은 이 문서에 없습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Redux가 특정 폴더 구성을 강제하지 않는 이유와 기능별 파일 구성을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Single-File Components",
       author: "Vue 공식 문서 (vuejs.org)",
       url: "https://vuejs.org/guide/scaling-up/sfc.html",
-      helpsWith:
-        "관심사를 나누는 기준이 파일 종류가 아니라는 설명의 근거입니다. 관심사 분리가 파일 종류의 분리와 같지 않다고 적습니다. 이 페이지에서는 '폴더를 갈랐다고 분리가 지켜지는 것은 아니다'라는 주의와 같은 맥락으로 참고했습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Vue에서 템플릿, 로직, 스타일을 하나의 컴포넌트 파일에 담는 방법입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

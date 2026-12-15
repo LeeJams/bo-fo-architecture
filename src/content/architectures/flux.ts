@@ -680,7 +680,7 @@ export function OrderListPage() {
           {
             path: "components/order/ConfirmOrderButton.jsx",
             lang: "javascript",
-            highlightLines: [5, 6, 7, 8, 9, 10],
+            highlightLines: [11],
             highlightNote:
               "처음의 나쁜 예에서 네 줄이던 것이 한 줄로 줄어든 자리입니다. 버튼은 누가 갱신되어야 하는지 더 이상 모릅니다.",
             code: `import { confirmOrder } from '../../actions/orderActions';
@@ -1036,27 +1036,24 @@ export function ConfirmOrderButton({ orderId }) {
       title: "Flux: In-Depth Overview",
       author: "Facebook (Meta) · 보관된 공식 문서",
       url: "https://facebookarchive.github.io/flux/docs/in-depth-overview/",
-      helpsWith:
-        "이 페이지의 구성 요소 정의와 흐름 설명 전부의 근거입니다. Flux 를 Facebook 이 클라이언트 측 웹 애플리케이션을 만들 때 쓰는 애플리케이션 아키텍처로 소개하며, React 의 조합 가능한 뷰 컴포넌트를 단방향 데이터 흐름으로 보완한다고 적습니다. 주요 부분을 디스패처·저장소들·뷰 셋으로 들고, 디스패처를 모든 데이터 흐름을 관리하는 중앙 허브로, 저장소를 상태와 로직을 담는 것으로, 액션을 새 데이터와 식별용 type 속성을 담은 단순한 객체로 정의합니다. 액션 생성자는 디스패처 헬퍼 메서드이며 갱신 주기의 네 번째 부분으로 볼 수 있다고 적습니다. 또 공식 프레임워크라기보다 패턴에 가깝다고 밝히고, 깊은 곳의 컨트롤러-뷰가 단일한 데이터 흐름을 해칠 수 있다고 경고합니다. 확인 범위에 대한 단서 — 이 문서에는 'single source of truth', 'immutable', 'side effect' 같은 표현이 등장하지 않으며, 페이지 상단에 Flux 프로젝트가 보관 처리되어 더 이상 변경되지 않는다고 적혀 있습니다. 마지막 갱신 표기는 2023년 3월입니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "초기 Flux의 디스패처와 스토어, 뷰 사이의 단방향 흐름을 설명하는 보관 문서입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Redux: Three Principles",
       author: "Redux 공식 문서 (redux.js.org)",
       url: "https://redux.js.org/understanding/thinking-in-redux/three-principles",
-      helpsWith:
-        "'Flux 는 저장소를 하나로 모으는 것이 아니다'라는 구분의 근거입니다. Redux 가 내세우는 세 가지 원칙으로 단일 진실 공급원, 읽기 전용 상태, 순수 함수에 의한 변경을 제시하며, 애플리케이션의 전역 상태가 하나의 스토어 안 객체 트리에 저장된다고 적습니다. 이 문장들은 Flux 원문에는 없습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Redux에서 상태를 한곳에 두고 액션과 순수 함수로 변경하는 세 가지 원칙입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Writing Resilient Components",
       author: "Dan Abramov (overreacted.io)",
       url: "https://overreacted.io/writing-resilient-components/",
-      helpsWith:
-        "단방향 데이터 흐름을 전제로 컴포넌트를 쓰는 원칙의 참고입니다. 데이터 흐름을 막지 말 것, 언제든 다시 그려질 준비가 되어 있을 것 등 네 가지 원칙을 제시하며 단방향 데이터 흐름을 가진 UI 컴포넌트 모델을 전제로 이야기합니다. 저자가 이 원칙들을 교조적으로 해석하지 말라고 덧붙인 점도 함께 확인했습니다. 확인 범위에 대한 단서 — 이 글은 Flux 의 디스패처나 저장소 구조를 다루지 않습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "컴포넌트가 입력과 상태 변화에 일관되게 반응하도록 설계하는 원칙을 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
     },
   ],

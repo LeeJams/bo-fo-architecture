@@ -361,7 +361,7 @@ export const eventDriven: Architecture = {
     tracks: [
       {
         id: "java",
-        label: "Java / Spring",
+        label: "Java",
         stack: "Java 21 · Spring Boot 3.x 이상. 브로커는 인터페이스로 추상화하고 메모리 구현을 씁니다.",
         files: [
       {
@@ -484,8 +484,8 @@ public class OrderPlacedHandler {
       },
       {
         id: "javascript",
-        label: "JavaScript / Express",
-        stack: "Node.js 20+ · Express 5 (expressjs.com 기준 5.3.0, 2026-12-08 확인)",
+        label: "JavaScript",
+        stack: "Node.js 20+ · Express 5",
         files: [
       {
         path: "events/bus.js + order/placeOrder.js",
@@ -937,45 +937,40 @@ module.exports = { createStatisticsSubscriber };`,
       title: "What do you mean by \"Event-Driven\"?",
       author: "Martin Fowler · 2017-02-07",
       url: "https://martinfowler.com/articles/201701-event-driven.html",
-      helpsWith:
-        "이 페이지의 뼈대가 된 자료입니다. '이벤트 기반'이라는 말이 서로 다른 것들을 가리킨다는 문제 제기와 최소 네 가지 패턴(이벤트 알림, 이벤트 전달 상태 전이, 이벤트 소싱, CQRS)의 구분, 이벤트 알림의 정의 \"This is the pattern where a system sends event messages to notify other systems of a change in their domain\", 결정적 성질 \"A key element of event notification is that the source system doesn't really care much about the response\", 그리고 전체 흐름에 대한 시야를 잃는 위험에 대한 경고를 참조했습니다. 이벤트 전달 상태 전이에 대한 서술 — 구독자가 원본 시스템에 되묻지 않고도 일할 수 있게 데이터를 충분히 담는 방식이며 원본 부하는 줄지만 데이터 복제와 최종 일관성을 다뤄야 한다는 점 — 도 이 글의 설명을 따랐습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "이벤트 알림, 상태 전달, 이벤트 소싱, CQRS의 차이를 정리합니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Event-driven architecture style",
       author: "Microsoft Learn · Azure Architecture Center",
       url: "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/event-driven",
-      helpsWith:
-        "전달 모델의 차이를 설명하는 데 썼습니다. 발행-구독 모델에서는 메시징 인프라가 구독을 관리하고 이벤트가 발행되면 각 구독자에게 보내며, 수신된 이벤트는 재생할 수 없고 새 구독자는 지난 이벤트를 보지 못한다는 점. 이벤트 스트림 모델에서는 이벤트가 로그에 기록되고 (파티션 안에서) 엄격히 순서가 정해지며 내구성이 있고, 클라이언트가 스트림의 어느 부분에서든 읽으면서 자기 위치를 직접 관리한다는 점을 참조했습니다. 확인 범위에 대한 단서: 이 문서에는 '최소 1회 전달', '독성 메시지', '중복 감지' 같은 용어가 등장하지 않았습니다. 이 페이지의 중복 전달과 멱등성에 대한 서술은 이 문서를 근거로 한 것이 아니라, 아웃박스 구조에서 중복 발행이 발생하는 경로를 직접 설명한 것입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "이벤트 생산자와 소비자, 전달 경로, 비동기 처리의 일관성 문제를 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "기업 엔지니어링 문서",
     },
     {
       title: "Pattern: Transactional outbox",
       author: "Chris Richardson · microservices.io",
       url: "https://microservices.io/patterns/data/transactional-outbox.html",
-      helpsWith:
-        "데이터베이스 갱신과 메시지 발행을 원자적으로 처리할 수 없다는 문제와, 메시지를 같은 트랜잭션 안에서 아웃박스 테이블에 기록한 뒤 별도 프로세스가 브로커로 보내는 해법을 참조했습니다. 이 페이지의 PlaceOrderService와 OutboxRelay 예제의 근거입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "업무 데이터와 발행할 메시지를 함께 기록하는 방법과 중복 발행 가능성을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
     },
     {
       title: "Competing Consumers pattern",
       author: "Microsoft Learn · Azure Architecture Center",
       url: "https://learn.microsoft.com/en-us/azure/architecture/patterns/competing-consumers",
-      helpsWith:
-        "여러 소비자가 같은 메시지를 나누어 처리할 때의 고려사항을 확인하는 데 참고했습니다. 이 페이지의 '구독자가 각자의 속도로 처리한다'와 '밀린 작업이 쌓였다가 소화된다'는 서술의 배경입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "여러 소비자가 한 큐의 작업을 나누는 방식과 중복 처리 및 순서 문제를 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "기업 엔지니어링 문서",
     },
     {
       title: "Express 공식 홈페이지",
       author: "Express · OpenJS Foundation",
       url: "https://expressjs.com/",
-      helpsWith:
-        "JavaScript 예제가 기준으로 삼은 Express 버전(홈페이지 표기 5.3.0)을 확인했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "Express에서 HTTP 요청을 라우트 핸들러로 처리하는 기본 예입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

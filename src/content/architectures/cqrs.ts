@@ -15,7 +15,7 @@ export const cqrs: Architecture = {
   solves:
     "하나의 모델로 쓰기와 읽기를 모두 감당하려다 보니, 업무 규칙을 담기에도 어중간하고 화면에 필요한 데이터를 뽑기에도 불편해지는 상황을 해결합니다.",
   coreIdea:
-    "Martin Fowler의 설명이 가장 간결합니다 — \"At its heart is the notion that you can use a different model to update information than the model you use to read information.\" 그리고 그 이유를 이렇게 덧붙입니다 — \"The rationale is that for many problems, particularly in more complicated domains, having the same conceptual model for commands and queries leads to a more complex model that does neither well.\" 그는 이 패턴을 Greg Young에게서 처음 들었다고 밝혔습니다.",
+    "주문 취소는 취소 가능 상태와 환불 규칙을 검사해야 합니다. 반면 목록 조회에는 여러 주문의 표시용 값이 필요합니다. 이처럼 목적이 다르면 변경과 조회에 서로 다른 모델을 둘 수 있습니다. 두 모델이 같은 데이터베이스를 사용해도 됩니다.",
   classificationNote:
     "특정 문제에 대한 설계 패턴이며, 애플리케이션 전체의 구조가 아닙니다. 시스템의 일부 영역에만 적용하는 것이 보통이고, 실제로 그렇게 쓰는 것이 권장됩니다. 그리고 두 가지를 분명히 해야 합니다 — ① 데이터베이스를 두 개 두는 것이 아닙니다. 분리되는 것은 모델이지 저장소가 아닙니다. ② 이벤트 소싱이 필요하지 않습니다. Fowler는 \"While CQRS fits well with event-based programming models... it doesn't require an event-driven approach\"라고 적었습니다.",
   combinesWith: [
@@ -359,7 +359,7 @@ export const cqrs: Architecture = {
     tracks: [
       {
         id: "java",
-        label: "Java / Spring",
+        label: "Java",
         stack: "Java 21 · Spring Boot 3.x 이상 (jakarta.* 네임스페이스)",
         files: [
       {
@@ -525,8 +525,8 @@ class EventDrivenOrderListProjector {
       },
       {
         id: "javascript",
-        label: "JavaScript / Express",
-        stack: "Node.js 20+ · Express 5 (expressjs.com 기준 5.3.0, 2026-12-08 확인)",
+        label: "JavaScript",
+        stack: "Node.js 20+ · Express 5",
         files: [
       {
         path: "order/command/cancelOrder.js",
@@ -978,36 +978,32 @@ module.exports = { createOrderListQuery };`,
       title: "CQRS",
       author: "Martin Fowler · 2011-07-14",
       url: "https://martinfowler.com/bliki/CQRS.html",
-      helpsWith:
-        "이 페이지의 정의와 경고 전부의 출처입니다. 패턴의 이름과 유래 \"CQRS stands for Command Query Responsibility Segregation. It's a pattern that I first heard described by Greg Young\", 핵심 정의 \"At its heart is the notion that you can use a different model to update information than the model you use to read information\", 근거 \"The rationale is that for many problems, particularly in more complicated domains, having the same conceptual model for commands and queries leads to a more complex model that does neither well\", 이벤트와의 관계 \"While CQRS fits well with event-based programming models... it doesn't require an event-driven approach\", 그리고 경고 \"Despite these benefits, you should be very cautious about using CQRS\"와 많은 정보 시스템이 읽는 방식과 같은 방식으로 갱신되는 모델에 잘 맞으므로 그런 시스템에 CQRS를 더하면 상당한 복잡도가 추가된다는 서술, 생산성을 크게 떨어뜨리고 유능한 팀에게도 정당화되지 않는 위험을 더한 사례를 보았다는 서술, 잘 쓰기 어려우며 중요한 부분을 잘라 낼 수 있다는 서술, 관련된 모두에게 상당한 정신적 도약이므로 이득이 그만한 가치가 있지 않으면 시도하지 말라는 서술을 인용했습니다. 확인 범위에 대한 단서: 이 글에는 Bertrand Meyer나 명령-질의 분리(CQS) 원칙에 대한 언급이 등장하지 않았습니다. CQRS의 이름이 그 원칙과 닮았다는 설명이 널리 퍼져 있지만, 이번 조사에서 그 연결을 원문으로 확인하지 못했으므로 이 페이지에서는 다루지 않았습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "읽기와 쓰기에 별도 모델을 쓰는 이유와 분리 비용이 효과보다 클 수 있는 상황을 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Pattern: Command Query Responsibility Segregation (CQRS)",
       author: "Chris Richardson · microservices.io",
       url: "https://microservices.io/patterns/data/cqrs.html",
-      helpsWith:
-        "읽기 모델을 이벤트로 갱신하는 방식의 근거입니다. 질의를 지원하도록 설계된 읽기 전용 복제본(뷰 데이터베이스)을 정의하고, 데이터를 소유한 서비스가 발행하는 도메인 이벤트를 구독해 그 복제본을 최신으로 유지한다는 설명을 참조했습니다. 또한 이 방식의 이점(비정규화된 여러 뷰를 확장성 있게 유지할 수 있다는 점, 명령과 질의 모델이 단순해진다는 점, 이벤트 소싱 구조에서 필요하다는 점)과 단점(복잡도 증가, 코드 중복 가능성, 복제 지연에 따른 최종 일관성)도 이 페이지의 장단점 서술에 반영했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "조회용 뷰를 유지하는 방식과 갱신 지연으로 생기는 일관성 문제를 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
     },
     {
       title: "Pattern: Transactional outbox",
       author: "Chris Richardson · microservices.io",
       url: "https://microservices.io/patterns/data/transactional-outbox.html",
-      helpsWith:
-        "이벤트 기반 투영을 쓸 때 저장과 이벤트 발행을 원자적으로 처리해야 한다는 서술의 근거입니다. JavaScript 예제에서 취소 저장과 이벤트 기록을 같은 트랜잭션에 둔 이유입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "업무 데이터와 발행할 메시지를 함께 기록하는 방법과 중복 발행 가능성을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
     },
     {
       title: "Express 공식 홈페이지",
       author: "Express · OpenJS Foundation",
       url: "https://expressjs.com/",
-      helpsWith:
-        "JavaScript 예제가 기준으로 삼은 Express 버전(홈페이지 표기 5.3.0)을 확인했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "Express에서 HTTP 요청을 라우트 핸들러로 처리하는 기본 예입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

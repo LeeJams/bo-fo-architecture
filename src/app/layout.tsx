@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     siteName: "아키텍처 가이드",
     title: "아키텍처 가이드",
     description:
-      "구조도, 요청·렌더링 흐름, 두 벌의 코드, 변경 시뮬레이션으로 프론트엔드와 백엔드 아키텍처를 비교하며 배웁니다.",
+      "주문 관리 시스템의 화면과 서버를 따라가며 AI가 구현한 코드를 직접 검토하고, 설계와 장애 대응을 스스로 판단하는 연습을 합니다.",
   },
   robots: { index: true, follow: true },
 };

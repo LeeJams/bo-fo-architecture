@@ -11,7 +11,7 @@ export const layered: Architecture = {
   readingMinutes: 18,
 
   oneLiner:
-    "애플리케이션을 책임별 계층으로 나누고, 위 계층이 아래 계층을 사용하도록 의존 방향을 한쪽으로 고정하는 방식입니다.",
+    "표현, 업무 규칙, 데이터 접근처럼 책임에 따라 코드를 나누고 계층 사이의 호출 규칙을 정하는 구조입니다.",
   solves:
     "요청 처리, 업무 규칙, 데이터 접근이 한 덩어리로 섞여 있어서 어디를 고쳐야 할지 알 수 없고, 한 곳을 고치면 다른 곳이 깨지는 상황을 해결합니다.",
   coreIdea:
@@ -404,7 +404,7 @@ export const layered: Architecture = {
     tracks: [
       {
         id: "java",
-        label: "Java / Spring",
+        label: "Java",
         stack: "Java 21 · Spring Boot 3.x 이상 (jakarta.* 네임스페이스 기준)",
         files: [
       {
@@ -666,8 +666,8 @@ public enum OrderStatus { PENDING, CONFIRMED, CANCELLED }`,
       },
       {
         id: "javascript",
-        label: "JavaScript / Express",
-        stack: "Node.js 20+ · Express 5 (expressjs.com 기준 5.3.0, 2026-12-08 확인)",
+        label: "JavaScript",
+        stack: "Node.js 20+ · Express 5",
         files: [
       {
         path: "presentation/orderRoutes.js",
@@ -1257,54 +1257,48 @@ app.listen(3000, () => console.log('listening on :3000'));
       title: "Presentation Domain Data Layering",
       author: "Martin Fowler",
       url: "https://martinfowler.com/bliki/PresentationDomainDataLayering.html",
-      helpsWith:
-        "세 계층 분리의 의미와 의존 방향, 그리고 '계층이 커지면 상위를 도메인 모듈로 나누고 그 안을 계층화하라'는 권고의 근거입니다. 디렉터리 구조 절의 대안 구성이 여기서 나왔습니다. 이 글은 계층화를 비교적 작은 단위에 적용하라고도 말합니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "표현, 도메인, 데이터 접근의 책임을 나누고 도메인 모듈 안에서 계층을 활용하는 방식을 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
     },
     {
       title: "N-tier architecture style",
       author: "Microsoft Learn · Azure Architecture Center",
       url: "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/n-tier",
-      helpsWith:
-        "layer(논리적 계층)와 tier(물리적 분리)의 구분, 닫힌 계층과 열린 계층의 차이, 그리고 'CRUD만 하는 중간 계층은 가치 없이 지연과 복잡도만 더한다'는 지적의 출처입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "논리적 레이어와 물리적 티어의 차이, 티어 간 통신과 독립 확장의 비용을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Hexagonal architecture (the original 2005 article)",
       author: "Alistair Cockburn",
       url: "https://alistair.cockburn.us/hexagonal-architecture/",
-      helpsWith:
-        "'계층을 새로 만들어도 위반을 감지할 장치가 없어 로직이 다시 스며든다'는 지적의 출처입니다. 레이어드의 한계를 다른 구조의 저자가 어떻게 봤는지 확인할 수 있습니다. 포트 수가 보통 둘, 많아야 넷이라는 언급도 이 글에 있습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "포트와 어댑터로 사용자 인터페이스와 저장 기술을 분리하고 독립적으로 테스트하는 구조를 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "The Onion Architecture : part 1",
       author: "Jeffrey Palermo",
       url: "https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/",
-      helpsWith:
-        "'레이어드의 가장 큰 문제는 UI와 업무 로직이 데이터 접근에 결합되는 것'이라는 비판의 출처입니다. 장단점 절의 세 번째 단점이 여기에 근거합니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "어니언 아키텍처에서 도메인을 중심에 두고 인프라를 외부로 분리하는 이유를 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Vertical Slice Architecture",
       author: "Jimmy Bogard",
       url: "https://www.jimmybogard.com/vertical-slice-architecture/",
-      helpsWith:
-        "'기능 하나를 바꾸면 여러 계층을 건드리게 된다'는 문제 제기와, 그 대안으로 요청 단위로 묶는 구성의 근거입니다. 퀴즈 3번의 판단 기준이 여기서 나왔습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "요청별로 변경이 모이도록 코드를 구성하고 슬라이스 사이의 결합을 줄이는 방법입니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
     },
     {
       title: "Express 공식 홈페이지",
       author: "Express · OpenJS Foundation",
       url: "https://expressjs.com/",
-      helpsWith:
-        "JavaScript 예제가 기준으로 삼은 Express 버전(홈페이지 표기 5.3.0)을 확인했습니다. Express 5에서 async 핸들러의 에러가 자동으로 전달된다는 설명의 근거입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "Express에서 HTTP 요청을 라우트 핸들러로 처리하는 기본 예입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

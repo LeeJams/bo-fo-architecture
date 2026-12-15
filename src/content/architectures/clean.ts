@@ -15,7 +15,7 @@ export const clean: Architecture = {
   solves:
     "업무 규칙이 프레임워크·UI·데이터베이스의 사정에 묶여서, 프레임워크를 올리면 업무 코드가 깨지고 DB를 바꾸면 규칙을 다시 써야 하는 상황을 해결합니다.",
   coreIdea:
-    "의존성 규칙 하나입니다. 소스 코드 의존은 오직 안쪽으로만 향한다. 안쪽 원은 바깥 원에 선언된 어떤 이름도 알아서는 안 되고, 바깥에서 만들어진 데이터 형식도 쓰지 않습니다. Robert C. Martin의 표현으로 '바깥 원은 메커니즘이고 안쪽 원은 정책'입니다.",
+    "안쪽의 업무 규칙은 바깥쪽의 웹 프레임워크나 데이터베이스를 몰라도 동작해야 합니다. 주문 저장이 필요하면 안쪽에서 저장 계약을 정의하고 바깥에서 구현합니다. 실행 중에는 안쪽에서 바깥 구현을 호출해도 코드의 의존 방향은 안쪽을 향합니다.",
   classificationNote:
     "클린 아키텍처는 하나의 애플리케이션 안에서 코드를 나누는 방식입니다. 배포 단위에 대한 선택(모놀리스/MSA)과는 다른 층위입니다. Martin 본인도 이 글을 '헥사고날, 어니언, DCI, BCE 같은 여러 구조를 하나의 실행 가능한 아이디어로 통합하려는 시도'라고 설명했습니다. 완전히 새로운 것이 아니라 공통점의 정리입니다.",
   combinesWith: [
@@ -431,7 +431,7 @@ public class Order {
     tracks: [
       {
         id: "java",
-        label: "Java / Spring",
+        label: "Java",
         stack: "Java 21 · Spring Boot 3.x 이상 (jakarta.* 네임스페이스 기준). 안쪽 두 원에는 스프링 의존이 없습니다.",
         files: [
       {
@@ -647,7 +647,7 @@ public class CreateOrderInteractor implements CreateOrderInputBoundary {
           "Presenter가 '보여 주기'의 결정을 전부 가져갑니다. 재고 부족을 409로 할지 422로 할지, 금액에 콤마를 넣을지, 에러 코드를 뭐라 부를지. 유스케이스는 이 중 아무것도 모릅니다. 같은 Interactor에 CSV Presenter를 꽂으면 그대로 CSV가 나옵니다. 그게 이 분리가 사 주는 것입니다.",
         production:
           "요청 하나당 Presenter 인스턴스가 하나 필요합니다(상태를 담으므로). 스프링에서는 요청 스코프 빈이나 Interactor를 요청마다 만드는 방식으로 처리하는데, 둘 다 번거롭습니다. 이 번거로움 때문에 많은 팀이 Presenter를 버리고 Interactor가 값을 반환하게 바꿉니다. 출력이 한 가지뿐이라면 합리적인 선택입니다.",
-        highlightLines: [10, 11],
+        highlightLines: [15, 16, 17, 21, 22, 23],
         highlightNote:
           "HTTP 상태 코드와 필드 이름 같은 표현 결정이 전부 유스케이스 바깥에 모여 있는 부분입니다.",
         code: `// ── adapter/presenter/OrderJsonPresenter.java ─────────
@@ -728,8 +728,8 @@ public class OrderController {
       },
       {
         id: "javascript",
-        label: "JavaScript / Express",
-        stack: "Node.js 20+ · Express 5 (expressjs.com 기준 5.3.0, 2026-12-08 확인)",
+        label: "JavaScript",
+        stack: "Node.js 20+ · Express 5",
         files: [
       {
         path: "entity/order.js",
@@ -876,7 +876,7 @@ module.exports = { createOrderInteractor };`,
           "파일 아래쪽의 createCsvPresenter를 보세요. 유스케이스 코드를 한 줄도 건드리지 않고 출력이 CSV가 됩니다. 이것이 Presenter 분리가 사 주는 것이고, 출력이 한 가지뿐이라면 사지 않아도 되는 것이기도 합니다.",
         production:
           "Express에서는 res 객체를 Presenter에 넘기는 게 가장 간단하지만, 그러면 Presenter가 Express에 묶입니다. 테스트에서 가짜 res를 만들어야 하죠. 대안은 Presenter가 { status, body } 객체를 만들고 Controller가 그것을 res에 적용하는 것입니다. 아래 예제는 후자입니다.",
-        highlightLines: [39, 40, 41],
+        highlightLines: [9, 10, 45, 46, 47],
         highlightNote:
           "같은 Interactor에 다른 Presenter를 끼우면 유스케이스를 한 줄도 고치지 않고 출력이 바뀝니다.",
         code: `// ── adapter/jsonPresenter.js ──────────────────────────
@@ -1292,36 +1292,32 @@ module.exports = { createJsonPresenter, createCsvPresenter, createOrderControlle
       title: "The Clean Architecture",
       author: "Robert C. Martin (Uncle Bob) · 2012-08-13",
       url: "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html",
-      helpsWith:
-        "이 페이지의 거의 모든 핵심 주장의 출처입니다. 의존성 규칙의 정확한 문구, 네 원(Entities / Use Cases / Interface Adapters / Frameworks and Drivers)의 정의, 'Only Four Circles?' 절의 답, 경계를 넘는 데이터가 단순한 자료 구조여야 한다는 규칙, '엔티티나 DB 행을 넘기지 말라'는 경고, 제어 흐름과 의존 방향이 반대인 '겉보기 모순'을 의존성 역전으로 푼다는 설명, 그리고 헥사고날·어니언·DCI·BCE를 통합 대상으로 나열한 도입부가 모두 여기 있습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "소스 코드의 의존 방향과 실행 흐름을 구분하고, 경계를 넘는 데이터와 인터페이스를 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Hexagonal architecture (the original 2005 article)",
       author: "Alistair Cockburn",
       url: "https://alistair.cockburn.us/hexagonal-architecture/",
-      helpsWith:
-        "클린 아키텍처가 통합 대상으로 명시한 구조의 원문입니다. 포트와 어댑터의 정의, 안과 밖의 비대칭이라는 관점이 클린의 의존성 규칙과 어떻게 겹치는지 비교하는 데 썼습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "포트와 어댑터로 사용자 인터페이스와 저장 기술을 분리하고 독립적으로 테스트하는 구조를 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
-      title: "The Onion Architecture : part 1 / part 3",
+      title: "The Onion Architecture : part 3",
       author: "Jeffrey Palermo",
       url: "https://jeffreypalermo.com/2008/08/the-onion-architecture-part-3/",
-      helpsWith:
-        "역시 통합 대상으로 명시된 구조입니다. part 3의 네 가지 핵심 원칙 — 특히 '안쪽 계층이 인터페이스를 정의하고 바깥 계층이 구현한다', '결합의 방향은 중심을 향한다' — 이 클린의 의존성 규칙과 사실상 같다는 비교의 근거입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "도메인 모델을 중심에 두는 어니언 아키텍처의 원칙을 정리합니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Express 공식 홈페이지",
       author: "Express · OpenJS Foundation",
       url: "https://expressjs.com/",
-      helpsWith:
-        "JavaScript 예제가 기준으로 삼은 Express 버전(홈페이지 표기 5.3.0)을 확인했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "Express에서 HTTP 요청을 라우트 핸들러로 처리하는 기본 예입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

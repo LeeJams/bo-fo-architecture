@@ -11,11 +11,11 @@ export const modularMonolith: Architecture = {
   readingMinutes: 15,
 
   oneLiner:
-    "하나의 배포 단위를 유지하면서, 모듈마다 자기 데이터를 소유하고 공개 계약으로만 소통하게 만들어 마이크로서비스의 경계를 분산의 비용 없이 얻는 구성입니다.",
+    "하나의 배포 단위 안에서 모듈별 책임과 공개 인터페이스를 명확히 나누는 구조입니다.",
   solves:
     "모놀리스의 '2년 뒤에는 나눌 수 없게 된다'와 마이크로서비스의 '아직 감당할 수 없는 운영 비용' 사이에서, 둘 다 피할 수 있는 지점을 만듭니다.",
   coreIdea:
-    "세 가지를 동시에 지킵니다. ① 배포는 하나 — 함수 호출, 하나의 트랜잭션, 하나의 파이프라인. ② 코드 경계는 강제 — 다른 모듈의 내부를 import하면 빌드가 깨짐. ③ 데이터도 모듈이 소유 — 다른 모듈의 테이블을 직접 읽지 않음. 세 번째가 평범한 모듈화와의 결정적인 차이이고, 가장 어려운 부분입니다.",
+    "이 예제에서는 주문과 재고를 함께 배포하되 각 모듈이 자기 데이터의 변경을 담당합니다. 다른 모듈은 공개 인터페이스로 접근합니다. 테스트와 빌드 규칙으로 내부 코드 참조를 검사하고, 테이블 접근도 별도로 점검합니다.",
   classificationNote:
     "모듈형 모놀리스는 시스템 구성과 배포에 관한 선택이며, 모놀리스와 마이크로서비스 사이에 있습니다. Fowler의 표현으로 \"Monoliths and microservices are not a simple binary choice\"이고, 이것이 그 사이의 지점입니다. 코드 구성 방식인 모듈형 아키텍처와는 다른 축입니다 — 모듈형 아키텍처는 코드 경계까지, 모듈형 모놀리스는 거기에 데이터 소유와 배포 전략을 더합니다. 모듈 안을 레이어드로 짜든 수직 슬라이스로 짜든 그것은 또 다른 축의 선택입니다.",
   combinesWith: [
@@ -380,7 +380,7 @@ export const modularMonolith: Architecture = {
     tracks: [
       {
         id: "java",
-        label: "Java / Spring",
+        label: "Java",
         stack: "Java 21 · Spring Boot 3.x 이상 · Gradle 멀티 프로젝트 · Flyway(모듈별 마이그레이션) · ArchUnit",
         files: [
       {
@@ -394,7 +394,7 @@ export const modularMonolith: Architecture = {
           "이 파일이 모듈형 모놀리스의 비용과 가치를 동시에 보여 줍니다. 평범한 모놀리스라면 LEFT JOIN shipments 한 줄로 끝났을 일을, 두 번의 조회와 애플리케이션 조합으로 처리합니다. 느리고 코드도 깁니다. 대신 shipping이 테이블 구조를 바꿔도 이 코드는 영향받지 않고, 나중에 shipping을 서비스로 떼어낼 때 바뀌는 곳은 ShipmentQuery 구현 한 곳뿐입니다. 그리고 statusesOf가 목록을 한 번에 받는 형태라는 점이 중요합니다 — 건별로 호출하면 N+1이 되고, 그것은 서비스로 나눈 뒤 N번의 네트워크 호출이 됩니다.",
         production:
           "두 번 조회하므로 두 시점의 데이터가 섞입니다. 주문을 읽은 뒤 배송 상태를 읽는 사이에 배송이 바뀔 수 있고, 조인이었다면 같은 스냅샷이었을 것입니다. 대부분의 화면에서는 문제가 되지 않지만, 정확성이 중요한 화면이라면 기준 시각을 명시하거나 조회 전용 뷰를 따로 만드는 편이 낫습니다.",
-        highlightLines: [22, 23, 24, 25],
+        highlightLines: [26, 27, 28],
         highlightNote:
           "다른 모듈의 데이터를 테이블이 아니라 모듈의 API로 가져오고, 목록을 한 번에 넘기는 부분입니다.",
         code: `package com.example.oms.order.internal;
@@ -533,8 +533,8 @@ CREATE TABLE orders (
       },
       {
         id: "javascript",
-        label: "JavaScript / Express",
-        stack: "Node.js 20+ · Express 5 (expressjs.com 기준 5.3.0, 2026-12-08 확인) · dependency-cruiser",
+        label: "JavaScript",
+        stack: "Node.js 20+ · Express 5 · dependency-cruiser",
         files: [
       {
         path: "modules/order/index.js",
@@ -547,7 +547,7 @@ CREATE TABLE orders (
           "두 가지를 보세요. ① 생성 경로는 하나의 트랜잭션으로 묶입니다 — 마이크로서비스에는 없는 편의입니다. ② 조회 경로는 조인 대신 계약 호출을 씁니다 — 평범한 모놀리스에는 없는 제약입니다. 이 둘의 조합이 모듈형 모놀리스의 성격 전부입니다. 그리고 주석으로 표시한 '서비스로 분리하면' 지점들이 나중의 작업 목록이 됩니다.",
         production:
           "모듈을 넘는 트랜잭션을 쓰고 있다는 사실을 기록해 두어야 합니다. 나중에 분리할 때 그 자리마다 사가나 보상 작업이 필요하기 때문입니다. 많은 팀이 '모듈 간 트랜잭션 사용처' 목록을 따로 유지합니다.",
-        highlightLines: [14, 15, 16],
+        highlightLines: [13, 17, 25, 26],
         highlightNote:
           "모듈을 넘는 하나의 트랜잭션입니다. 서비스로 쪼개면 사라지는 보장입니다.",
         code: `'use strict';
@@ -1002,64 +1002,49 @@ check();`,
       title: "Microservice Trade-Offs",
       author: "Martin Fowler · 2015-07-01",
       url: "https://martinfowler.com/articles/microservice-trade-offs.html",
-      helpsWith:
-        "이 구조의 존재 근거입니다. \"there is no reason, in theory, why a microservices should have stronger module boundaries than a monolith\"가 '프로세스를 나누지 않고도 경계를 얻는다'는 주장의 출처이고, \"it's perfectly possible to have firm module boundaries with a monolith, but it requires discipline\"이 CI 검사가 필요한 이유입니다. \"Monoliths and microservices are not a simple binary choice\"는 이 구조가 중간 지점이라는 설명의 근거이며, 분리 시 지불하는 비용 세 가지(Distribution, Eventual Consistency, Operational Complexity)와 \"You need a mature operations team to manage lots of services\"도 이 글에서 인용했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스 경계의 이점과 원격 호출, 일관성, 운영 복잡성의 비용을 비교합니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Microservice Premium",
       author: "Martin Fowler · 2015-05-13",
       url: "https://martinfowler.com/bliki/MicroservicePremium.html",
-      helpsWith:
-        "모놀리스 안의 모듈화를 권하는 근거입니다. \"Yet there's no reason why you can't make a single monolith with well defined module boundaries\", \"Do pay attention to good modularity within that monolith\", \"The majority of software systems should be built as a single monolithic application\", \"don't even consider microservices unless you have a system that's too complex to manage as a monolith\", 복잡도의 원천으로 든 \"dealing with large teams\", 그리고 \"the microservices approach brings a high premium, one that can slow down your development considerably\"를 인용했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스 분리에 따른 추가 비용과 이를 감당할 이유가 있는지 판단하는 기준입니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Monolith First",
       author: "Martin Fowler · 2015-06-03",
       url: "https://martinfowler.com/bliki/MonolithFirst.html",
-      helpsWith:
-        "점진적 분리와 경계 발견에 관한 근거입니다. \"A more common approach is to start with a monolith and gradually peel off microservices at the edges\", \"Any refactoring of functionality between services is much harder than it is in a monolith\", \"By building a monolith first, you can figure out what the right boundaries are\"를 인용했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "도메인 경계를 탐색할 때 모놀리스로 시작하는 전략과 한계를 다룬 저자의 견해입니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Microservices",
       author: "James Lewis, Martin Fowler · 2014-03-25",
       url: "https://martinfowler.com/articles/microservices.html",
-      helpsWith:
-        "데이터 소유 원칙의 근거입니다. \"Microservices prefer letting each service manage its own database\"를 인용했고, 모듈형 모놀리스가 배포를 나누지 않고 이 원칙만 가져온다는 설명에 썼습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "독립 배포, 업무 역량에 따른 서비스 분리, 데이터 소유권과 자동화의 관계를 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Microservices Architecture Style",
       author: "Microsoft Learn · Azure Architecture Center",
       url: "https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices",
-      helpsWith:
-        "모듈형 모놀리스가 제공하지 않는 것(Fault isolation, Scalability)과, 제공하지 않아도 되는 것(Versioning — \"Updates to a service must not break services that depend on it\")을 설명하는 데 썼습니다. 본문에 발행일이 없고 메타데이터 갱신일은 2026-08-06입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스별 배포와 데이터 소유권, 장애 대응 및 운영상 고려 사항을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Pattern: Transactional outbox",
       author: "Chris Richardson · microservices.io",
       url: "https://microservices.io/patterns/data/transactional-outbox.html",
-      helpsWith:
-        "모듈을 서비스로 분리할 때 인프로세스 이벤트에 추가로 필요해지는 것의 근거입니다. \"How to atomically update the database and send messages to a message broker?\"와 \"The Message relay might publish a message more than once\", \"a message consumer must be idempotent\"를 인용했습니다. 이 페이지에는 발행일이 표시되어 있지 않습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "업무 데이터와 발행할 메시지를 함께 기록하는 방법과 중복 발행 가능성을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
-    },
-    {
-      title: "용어에 관한 참고",
-      author: "이 사이트의 편집 주석",
-      url: "https://martinfowler.com/articles/microservice-trade-offs.html",
-      helpsWith:
-        "'모듈형 모놀리스(Modular Monolith)'라는 용어 자체를 정의한 단일 원문은 이번 조사에서 확인하지 못했습니다. 이 페이지의 설명은 Fowler의 위 글들에서 확인된 문장들 — 모놀리스에서도 단단한 모듈 경계가 가능하다는 것, 그것이 규율을 요구한다는 것, 모놀리스와 마이크로서비스가 이분 선택이 아니라는 것, 서비스가 자기 데이터를 소유한다는 것 — 을 조합해 구성했습니다. 특정 저자의 정의를 인용한 것이 아니라는 점을 밝혀 둡니다.",
-      checkedOn: "2026-12-08",
-      kind: "원문",
     },
   ],
 };

@@ -591,9 +591,9 @@ module.exports = { fetchOrders, confirmOrder };`,
           {
             path: "features/orders/useOrders.js + OrderListPage.jsx",
             lang: "javascript",
-            highlightLines: [8, 9, 10, 11, 12, 13],
+            highlightLines: [7, 14, 15, 16],
             highlightNote:
-              "처음의 나쁜 예에서 25줄이던 것이 여기로 줄어든 자리입니다. 로딩·오류·취소·합치기·재시도가 전부 포함됩니다.",
+              "필터를 캐시 키에 넣고 재조회 기준을 지정합니다. 실제 네트워크 요청을 취소하려면 전달받은 signal을 요청 함수에 연결해야 합니다.",
             code: `// ── features/orders/useOrders.js ─────────────────────
 import { useQuery } from '@tanstack/react-query';
 import { orderKeys } from './queryKeys';
@@ -916,16 +916,16 @@ export function useConfirmOrder() {
         "다른 접근. 데이터를 가져오는 일을 서버 쪽으로 옮기면 클라이언트 캐시가 풀 문제 자체가 줄어듭니다.",
     },
     {
-      slug: "caching",
+      slug: "incremental-regeneration",
       relation:
-        "같은 생각의 서버 쪽 판본. 원본과 사본, 유효 기간, 무효화라는 개념이 그대로 대응됩니다.",
+        "클라이언트에서 데이터를 갱신하는 방식과 서버에서 정적 페이지를 재생성하는 방식을 비교해 보세요.",
     },
   ],
 
   takeaways: [
     "서버에서 온 데이터는 내가 저장한 값이 아니라 주인이 따로 있는 사본입니다. '언제 오래된 것이 되는가'라는 질문이 따라붙습니다.",
     "데이터와 함께 '언제 가져왔는지'를 기록하는 것이 출발점입니다. 그 기록이 없으면 다시 가져올 시점을 판단할 근거가 없습니다.",
-    "같은 키를 쓰면 여러 화면이 하나의 항목을 공유합니다. 중복 요청과 화면 간 불일치가 함께 사라집니다.",
+    "같은 캐시 안에서 같은 키를 쓰면 여러 화면이 한 항목을 공유합니다. 동시에 진행되는 중복 요청을 줄일 수 있지만 갱신 정책에 따라 다시 요청할 수 있습니다.",
     "필터는 키에 넣어야 합니다. 빠뜨리면 조건을 바꿔도 이전 결과가 그대로 보이고, 오류도 나지 않습니다.",
     "훅에서 받은 데이터를 다시 전역 스토어나 useState 에 복사하지 않습니다. 복사본은 캐시 갱신을 따라오지 않습니다.",
   ],
@@ -983,36 +983,32 @@ export function useConfirmOrder() {
       title: "TanStack Query — Overview",
       author: "TanStack 공식 문서 (tanstack.com)",
       url: "https://tanstack.com/query/latest/docs/framework/react/overview",
-      helpsWith:
-        "이 페이지의 출발점인 '서버 상태는 다른 종류의 상태'라는 구분의 근거입니다. 이 도구가 흔히 웹 애플리케이션을 위한 빠져 있던 데이터 가져오기 라이브러리로 설명된다고 적으며, 서버 상태를 가져오고 캐시하고 동기화하고 갱신하는 일을 쉽게 만든다고 소개합니다. 또 대부분의 전통적인 상태 관리 라이브러리가 클라이언트 상태를 다루는 데는 훌륭하지만 비동기 또는 서버 상태를 다루는 데는 그렇지 못하다고 밝힙니다. 확인 범위에 대한 단서 — 이 문서는 Redux 를 포함해 특정 라이브러리를 이름으로 지목하지 않으며, 'optimistic update' 나 'single source of truth' 같은 표현도 이 페이지에는 없습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "서버가 관리하는 데이터의 캐싱, 중복 요청 처리, 동기화 문제를 정리합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "TanStack Query — Important Defaults",
       author: "TanStack 공식 문서 (tanstack.com)",
       url: "https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults",
-      helpsWith:
-        "기본 동작에 대한 서술 전부의 근거입니다. 기본값이 공격적이지만 합리적이라고 밝히며, 질의가 캐시된 데이터를 기본적으로 오래된 것으로 간주한다고 적습니다. 다시 가져오는 계기로 질의의 새 인스턴스가 마운트될 때, 창이 다시 포커스될 때, 네트워크가 다시 연결될 때를 듭니다. 또 실패한 질의는 조용히 3번까지 지수적으로 늘어나는 대기 시간을 두고 재시도되며, 비활성 상태가 된 질의는 기본적으로 5분 뒤에 수거된다고 적습니다(설정 이름은 gcTime 입니다).",
-      checkedOn: "2026-12-09",
+      helpsWith: "TanStack Query가 데이터를 오래된 것으로 판단하는 시점과 자동으로 다시 가져오는 조건을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Redux: Three Principles",
       author: "Redux 공식 문서 (redux.js.org)",
       url: "https://redux.js.org/understanding/thinking-in-redux/three-principles",
-      helpsWith:
-        "'전역 스토어는 다른 질문에 답한다'는 대비의 근거입니다. 전역 상태를 하나의 스토어 안 객체 트리에 담고, 상태 변경을 액션과 순수 함수로 제한한다는 세 원칙을 제시합니다. 확인 범위에 대한 단서 — 이 문서는 캐시 신선도나 재요청 시점처럼 서버 데이터에 따라붙는 질문은 다루지 않습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Redux에서 상태를 한곳에 두고 액션과 순수 함수로 변경하는 세 가지 원칙입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Choosing the State Structure",
       author: "React 공식 문서 (react.dev)",
       url: "https://react.dev/learn/choosing-the-state-structure",
-      helpsWith:
-        "'받은 데이터를 다시 복사해 두지 않는다'는 원칙의 근거입니다. 상태 구조의 원칙으로 중복된 상태를 피하라는 항목을 제시하며, 같은 데이터가 여러 곳에 있으면 서로 어긋나기 쉽다고 설명합니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "중복되거나 서로 모순되는 상태를 줄이는 기준을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

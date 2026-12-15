@@ -7,7 +7,7 @@ import { PageHeader, PageShell } from "@/components/layout/PageShell";
 export const metadata: Metadata = {
   title: "시험",
   description:
-    "프론트엔드와 백엔드 종합 시험입니다. 응시할 때마다 문항 묶음에서 20문항을 새로 뽑아 기본기·판단·함정을 나눠 묻고, 결과를 여섯 등급으로 보여 줍니다. 상세 페이지의 3문짜리 퀴즈보다 어렵습니다.",
+    "프론트엔드와 백엔드 종합 시험입니다. 응시할 때마다 문항 묶음에서 20문항을 새로 뽑아 기본기·판단·함정을 나눠 묻고, 결과를 여섯 등급으로 보여 줍니다.",
   alternates: { canonical: "/exam" },
 };
 
@@ -30,7 +30,7 @@ export default function ExamIndexPage() {
     <PageShell size="reading">
       <PageHeader
         title="시험"
-        lead="상세 페이지마다 있는 3문짜리 퀴즈는 그 페이지를 읽었는지 확인합니다. 이 시험은 다릅니다 — 여러 아키텍처를 가로질러, 상황을 보고 고를 수 있는지와 비슷해 보이는 둘을 구분할 수 있는지를 묻습니다. 그래서 어렵습니다. 한 페이지만 읽고 오면 절반을 넘기기 어렵습니다."
+        lead="여러 주제를 함께 다루는 시험입니다. 주어진 조건에 맞는 설계를 선택하고, 결과 화면에서 각 선택의 근거와 복습할 문서를 확인하세요."
       />
 
       <ExamIndex exams={exams} levels={EXAM_LEVELS} />

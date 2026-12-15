@@ -308,7 +308,7 @@ async function saveTracking(orderId, code) {
       data: "Request 와 Response.",
       codeLocation: "fetch 이벤트 핸들러",
       failure:
-        "MDN 은 캐시 우선의 단점이 일단 응답이 캐시에 들어가면 새 버전의 서비스 워커가 설치될 때까지 결코 갱신되지 않는다는 점이라고 적습니다. 자주 바뀌는 데이터에 이 전략을 쓰면 사용자가 옛 내용을 계속 보게 됩니다.",
+        "캐시를 먼저 조회하고 갱신하지 않으면 같은 주소에 저장한 응답을 계속 사용합니다. 자주 바뀌는 데이터에 이 전략을 쓰면 사용자가 옛 내용을 계속 보게 됩니다.",
       highlight: "sw",
     },
     {
@@ -534,7 +534,7 @@ async function networkFirst(request) {
             principle:
               "전략은 요청마다 다릅니다. 하나의 규칙을 전체에 적용하면 어느 쪽이든 문제가 생깁니다.",
             production:
-              "MDN 은 캐시 우선의 단점이 일단 응답이 캐시에 들어가면 새 버전의 서비스 워커가 설치될 때까지 결코 갱신되지 않는다는 점이라고 적습니다. 그래서 캐시 우선은 파일 이름에 해시가 붙어 내용이 바뀌면 주소도 바뀌는 자원에만 안전합니다. 또 응답에 로그인 상태 같은 사용자별 정보가 섞여 있으면 캐시에 넣어서는 안 됩니다 — web.dev 도 캐시에 들어가면 말이 되지 않는 상태 데이터가 포함될 수 있다고 경고합니다.",
+              "캐시를 먼저 조회하고 갱신하지 않으면 같은 주소에 저장한 응답을 계속 사용합니다. 그래서 캐시 우선은 파일 이름에 해시가 붙어 내용이 바뀌면 주소도 바뀌는 자원에만 안전합니다. 또 응답에 로그인 상태 같은 사용자별 정보가 섞여 있으면 캐시에 넣어서는 안 됩니다 — web.dev 도 캐시에 들어가면 말이 되지 않는 상태 데이터가 포함될 수 있다고 경고합니다.",
           },
         ],
       },
@@ -546,7 +546,7 @@ async function networkFirst(request) {
           {
             path: "src/offline/outbox.ts",
             lang: "javascript",
-            highlightLines: [1, 2, 3, 4, 5, 6],
+            highlightLines: [8, 13, 16, 17, 19, 22],
             highlightNote:
               "실패를 버리지 않고 남기는 부분과, 그 사실을 사용자에게 알리는 부분입니다.",
             code: `// 쓰기는 캐시로 대신할 수 없습니다.
@@ -556,14 +556,15 @@ async function networkFirst(request) {
 // 전송은 실패했지만 데이터는 성공적으로 보관되었다고
 // 페이지에 알리는 식으로 응답한다고 설명합니다.
 export async function saveTracking(orderId, code) {
-  const body = { orderId, code, at: Date.now() };
+  const body = { id: crypto.randomUUID(), orderId, code, at: Date.now() };
 
   try {
-    await fetch(\`/api/orders/\${orderId}/tracking\`, {
+    const response = await fetch(\`/api/orders/\${orderId}/tracking\`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': body.id },
       body: JSON.stringify(body),
     });
+    if (!response.ok) return { status: 'rejected', code: response.status };
     return { status: 'sent' };
   } catch {
     await putInOutbox(body);
@@ -579,7 +580,7 @@ window.addEventListener('online', flushOutbox);
 async function flushOutbox() {
   for (const item of await readOutbox()) {
     try {
-      await fetch(\`/api/orders/\${item.orderId}/tracking\`, {
+      const response = await fetch(\`/api/orders/\${item.orderId}/tracking\`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
@@ -589,6 +590,7 @@ async function flushOutbox() {
         },
         body: JSON.stringify(item),
       });
+      if (!response.ok) break; // 오류 응답은 보관하고 원인을 확인한다.
       await removeFromOutbox(item.id);
     } catch {
       break;   // 아직 안 됨. 다음 기회에.
@@ -602,12 +604,12 @@ async function flushOutbox() {
             principle:
               "오프라인에서 지켜야 할 것은 화면이 뜨는 것만이 아니라 사용자가 한 일이 남는 것입니다.",
             production:
-              "여기가 이 방식에서 가장 어려운 부분입니다. 보관하는 동안 서버의 상태가 바뀌어 있을 수 있고, 그러면 나중에 보낸 값이 다른 사람의 수정을 덮어씁니다. 중복 키만으로는 그것을 막지 못하므로 — 어떤 값이 이기는가 — 를 업무 규칙으로 정해야 합니다. 또 보관함에 든 내용이 오래되면 보낼지 버릴지도 정해야 하고, 사용자가 보관 중인 항목을 보고 취소할 수 있어야 합니다.",
+              "fetch는 HTTP 오류 응답에서도 완료됩니다. 여기서는 최초 HTTP 오류를 호출자에게 알리고 재전송 오류가 나면 큐를 멈춥니다. 실제로는 일시적 오류의 재시도와 충돌 항목의 분리 처리가 필요합니다. 보관하는 동안 서버의 상태가 바뀌어 있을 수 있고, 그러면 나중에 보낸 값이 다른 사람의 수정을 덮어씁니다. 중복 키만으로는 그것을 막지 못하므로 — 어떤 값이 이기는가 — 를 업무 규칙으로 정해야 합니다. 또 보관함에 든 내용이 오래되면 보낼지 버릴지도 정해야 하고, 사용자가 보관 중인 항목을 보고 취소할 수 있어야 합니다.",
           },
           {
             path: "src/offline/OfflineBanner.tsx",
             lang: "tsx",
-            highlightLines: [1, 2, 3, 4, 5],
+            highlightLines: [16, 17, 18, 19, 20],
             highlightNote:
               "지금 보고 있는 것이 언제 것인지 알리는 부분입니다. 오프라인 동작의 절반은 이 정직함입니다.",
             code: `// 오프라인에서 "잘 동작하는 것처럼 보이는" 화면이
@@ -680,7 +682,7 @@ export function OfflineBanner({ lastSyncedAt, queuedCount }) {
         { path: "화면 코드", why: "그대로입니다." },
       ],
       caveat:
-        "MDN 은 캐시 우선의 단점이 일단 응답이 캐시에 들어가면 새 버전의 서비스 워커가 설치될 때까지 결코 갱신되지 않는다는 점이라고 적습니다. 그래서 전략을 고치는 것만으로는 부족하고 캐시 이름도 올려야 이미 들어간 옛 응답이 사라집니다. 이 점을 빠뜨리면 '고쳤는데 그대로'라는 상황이 됩니다.",
+        "전략을 바꾸더라도 저장된 응답이 자동으로 사라지지는 않습니다. 오래된 항목을 삭제하거나 갱신하고 오프라인 화면에는 마지막 동기화 시각을 표시합니다.",
       condition:
         "새 서비스 워커가 활성화된 뒤에야 적용됩니다. 탭이 열려 있으면 미뤄집니다.",
       versus:
@@ -907,13 +909,13 @@ export function OfflineBanner({ lastSyncedAt, queuedCount }) {
         "주문 목록에 캐시 우선 전략을 걸었더니 온라인에서도 어제 데이터가 보입니다. 왜일까요?",
       options: [
         "브라우저 캐시가 꼬였기 때문입니다",
-        "캐시 우선은 캐시에 있으면 그것을 돌려주므로, 일단 들어간 응답은 새 서비스 워커가 설치될 때까지 갱신되지 않기 때문입니다",
+        "캐시에 응답이 있으면 서버에 최신 상태를 묻지 않고 저장된 응답을 반환하기 때문입니다",
         "네트워크가 느려서입니다",
         "서버가 잘못된 헤더를 보내서입니다",
       ],
       answerIndex: 1,
       explanation:
-        "MDN 은 캐시 우선의 단점이 일단 응답이 캐시에 들어가면 새 버전의 서비스 워커가 설치될 때까지 결코 갱신되지 않는다는 점이라고 적습니다. 캐시 우선은 파일 이름에 해시가 붙어 내용이 바뀌면 주소도 바뀌는 자원에 쓰는 전략이고, 자주 바뀌는 데이터에는 네트워크 우선이 맞습니다. 전략을 고칠 때는 캐시 이름도 함께 올려야 이미 들어간 옛 응답이 사라집니다.",
+        "캐시 우선 전략에 갱신이나 만료 규칙이 없으면 같은 주소에서 오래된 응답을 계속 읽습니다. 주문 목록은 네트워크를 먼저 요청하고 연결이 끊겼을 때만 사본과 마지막 갱신 시각을 보여 줄 수 있습니다. 기존 항목을 직접 삭제하거나 교체할 수도 있습니다.",
       sectionAnchor: "changes",
       sectionLabel: "요구사항이 바뀌면",
     },
@@ -951,30 +953,35 @@ export function OfflineBanner({ lastSyncedAt, queuedCount }) {
 
   sources: [
     {
+      title: "Using the Fetch API",
+      author: "MDN Web Docs",
+      url: "https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch",
+      helpsWith: "네트워크 오류와 HTTP 오류를 구분하고 응답 상태를 검사하는 방법입니다.",
+      checkedOn: "2026-12-15",
+      kind: "공식 문서",
+    },
+    {
       title: "Service Worker API",
       author: "MDN Web Docs",
       url: "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API",
-      helpsWith:
-        "서비스 워커의 정의와 생명주기 서술의 근거입니다. 서비스 워커를 출처와 경로에 대해 등록된 이벤트 기반 워커라고 정의하고, 본질적으로 웹 애플리케이션과 브라우저와 네트워크 사이에 앉는 프록시 서버 역할을 한다고 설명하며, DOM 접근 권한이 없고 메인 JavaScript 와 다른 스레드에서 돈다고 적습니다. 보안 컨텍스트에서만 사용 가능하다고 밝히면서 문서가 HTTPS 로 제공될 때이지만 브라우저가 http://localhost 도 보안 컨텍스트로 취급한다고 덧붙입니다. 생명주기로는 다운로드·설치·활성화를 들고, 기존 서비스 워커가 있으면 새 버전이 백그라운드에서 설치되지만 아직 활성화되지 않으며 옛 서비스 워커를 쓰는 페이지가 더 이상 로드되어 있지 않을 때에만 활성화된다고 적습니다. skipWaiting() 으로 활성화를 앞당길 수 있고 Clients.claim() 으로 기존 페이지를 활성 워커가 맡을 수 있다고 설명하며, activate 이벤트가 발생하는 지점이 일반적으로 옛 캐시와 이전 버전에 딸린 것들을 정리하기 좋은 때라고 적습니다. 요청 처리에 대해서는 FetchEvent 로 요청에 응답할 수 있고 respondWith() 로 응답을 원하는 대로 바꿀 수 있다고 설명합니다. 이 문서는 2026년 8월 15일에 마지막으로 수정되었다고 표시되어 있습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "서비스 워커의 설치, 활성화, 요청 가로채기와 제어 범위를 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Caching (Progressive web apps)",
       author: "MDN Web Docs",
       url: "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Caching",
-      helpsWith:
-        "캐시 API 와 전략 서술의 근거입니다. 서비스 워커를 앱의 메인 스레드와 분리된 자기 스레드에서 도는 별도 스크립트라고 설명하고, fetch 이벤트를 듣는 것으로 요청을 가로채 맞춤 Response 를 돌려줄 수 있다고 적습니다. Cache 인터페이스가 Request/Response 쌍에 대한 영속 저장소를 제공한다고 밝히고, 보통 서비스 워커가 install 이나 fetch 이벤트 핸들러에서 자원을 캐시에 추가한다고 설명합니다. 전략으로는 캐시 우선을 캐시에서 자원을 찾아 있으면 돌려주고 없으면 네트워크로 가서 성공하면 다음을 위해 캐시에 담는 방식이라고 적고, 캐시 우선에 갱신을 더한 전략을 stale while revalidate 로도 불린다고 소개하며, 네트워크 우선은 캐시 우선의 반대로 네트워크에서 자원을 가져오려 하는 방식이라고 설명합니다. 단점으로는 주된 단점이 물론 최신성이라고 적으며 최신이어야 하는 자원에는 캐싱이 덜 적합하다고 하고, POST 같은 일부 요청 종류에는 캐싱이 결코 적절하지 않다고 밝히며, 캐시 우선의 단점이 일단 응답이 캐시에 들어가면 새 버전의 서비스 워커가 설치될 때까지 결코 갱신되지 않는다는 점이라고 적습니다. 저장 공간에 대해서는 캐시의 공간이 제한되어 있어 한도를 넘으면 브라우저가 앱의 캐시 데이터를 쫓아낼 수 있다고 하면서도 실제로는 쫓겨나는 일이 매우 드물다고 덧붙이고, 사용자가 언제든 앱의 캐시를 지울 수 있다고 적습니다. 정리에 대해서는 PWA 가 서비스 워커의 activate 이벤트에서 옛 버전의 캐시를 치워야 한다고 설명합니다. 이 문서는 2025년 6월 12일에 마지막으로 수정되었다고 표시되어 있습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "캐시 우선과 네트워크 우선 등 응답을 선택하고 갱신하는 전략을 비교합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "The Offline Cookbook",
       author: "Jake Archibald (web.dev)",
       url: "https://web.dev/articles/offline-cookbook",
-      helpsWith:
-        "전략별 적합한 용도와 오프라인 쓰기 서술의 근거입니다. 캐시 전용을 사이트의 특정 버전에 대해 정적이라고 볼 만한 모든 것에 적합하다고 하고, 네트워크 전용을 분석 전송이나 GET 이 아닌 요청처럼 오프라인 대응물이 없는 것에 적합하다고 설명합니다. 캐시를 보고 네트워크로 물러서는 방식은 오프라인 우선을 만드는 데 적합하며 그런 경우 대부분의 요청을 이렇게 다루게 된다고 적고, stale-while-revalidate 는 캐시된 버전이 있으면 그것을 쓰되 다음을 위해 갱신을 받아 온다고 설명하면서 가장 최신 버전이 필수적이지 않은 자주 갱신되는 자원에 적합하다고 밝힙니다. 네트워크를 보고 캐시로 물러서는 방식에 대해서는 온라인 사용자에게는 가장 최신 내용을 주지만 오프라인 사용자는 더 오래된 캐시 버전을 받게 된다고 적습니다. 생명주기에 대해서는 install 중에 이전 버전의 서비스 워커가 계속 돌면서 페이지를 제공한다고 하고, 활성화 중에 fetch 같은 이벤트가 큐에 들어가므로 긴 활성화가 페이지 로드를 막을 수 있다고 경고하며, 그 시점이 쓰이지 않는 캐시를 지우기에도 좋은 때라고 적습니다. 오프라인 쓰기에 대해서는 서비스 워커가 이메일을 IndexedDB 아웃박스에 저장하는 쪽으로 물러설 수 있고 전송은 실패했지만 데이터는 성공적으로 보관되었다고 페이지에 알리는 식으로 응답한다고 설명합니다. 주의 사항으로는 기기가 저장 공간 압박을 받으면 브라우저가 데이터를 버릴 수 있다는 점, 출처의 저장 공간을 부풀리지 않도록 주의해야 한다는 점, GET 이 아닌 요청은 캐시될 수 없다는 점, 그리고 캐시에 들어가면 말이 되지 않는 로그인 상태 같은 상태 데이터가 포함될 수 있다는 점을 듭니다. 확인 범위에 대한 단서 — 긴 글이라 두 번에 나누어 끝까지 확인했습니다. 페이지에 게시일은 표기되어 있지 않습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "오프라인 환경에서 자원을 미리 저장하거나 요청할 때 저장하는 여러 전략을 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 문서",
     },
   ],

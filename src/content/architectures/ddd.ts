@@ -15,7 +15,7 @@ export const ddd: Architecture = {
   solves:
     "'주문'이라는 한 단어가 판매팀, 물류팀, 정산팀에서 서로 다른 것을 가리키는데 코드에는 Order 클래스가 하나뿐이라 필드가 계속 늘어나는 상황을 해결합니다.",
   coreIdea:
-    "Fowler의 요약을 빌리면 \"DDD deals with large models by dividing them into different Bounded Contexts and being explicit about their interrelationships.\" 모델을 하나로 통일하려 하지 말고, 각각 내부적으로 일관된 여러 모델로 나눈 뒤 그 사이의 관계를 명시하라는 것입니다. 그가 Evans에게서 인용한 문장이 전제입니다. \"total unification of the domain model for a large system will not be feasible or cost-effective.\"",
+    "판매팀에게 주문은 구매 계약이고, 배송팀에게는 출고할 품목과 주소입니다. 같은 단어가 쓰이는 맥락을 나누고 각 경계 안에서 업무 담당자와 개발자가 함께 쓸 용어와 규칙을 정합니다. 경계를 넘을 때는 두 모델을 어떻게 연결할지도 명시합니다.",
   classificationNote:
     "DDD는 설계 접근법이지 폴더 구조가 아닙니다. 이 점이 이 사이트에서 가장 자주 오해되는 부분입니다. 레이어드·헥사고날·클린·어니언은 코드를 어디에 둘지에 대한 답이고, DDD는 그 안에 무엇을 넣을지, 그리고 시스템을 어떤 선으로 나눌지에 대한 답입니다. 그래서 '헥사고날이냐 DDD냐'는 질문 자체가 성립하지 않습니다. 보통은 함께 씁니다. domain/, application/, infrastructure/ 폴더를 만들었다고 DDD를 하는 것도 아닙니다.",
   combinesWith: [
@@ -390,7 +390,7 @@ export const ddd: Architecture = {
     tracks: [
       {
         id: "java",
-        label: "Java / Spring",
+        label: "Java",
         stack: "Java 21 · Spring Boot 3.x 이상. 도메인 패키지에는 프레임워크 의존이 없습니다.",
         files: [
       {
@@ -581,8 +581,8 @@ public class Stock {
       },
       {
         id: "javascript",
-        label: "JavaScript / Express",
-        stack: "Node.js 20+ · Express 5 (expressjs.com 기준 5.3.0, 2026-12-08 확인)",
+        label: "JavaScript",
+        stack: "Node.js 20+ · Express 5",
         files: [
       {
         path: "contexts/sales/domain/order.js",
@@ -1019,45 +1019,40 @@ module.exports = { wire };`,
       title: "Bounded Context",
       author: "Martin Fowler · 2014-01-15",
       url: "https://martinfowler.com/bliki/BoundedContext.html",
-      helpsWith:
-        "이 페이지의 전략적 설계 부분 전체의 근거입니다. \"Bounded Context is a central pattern in Domain-Driven Design\", \"It is the focus of DDD's strategic design section which is all about dealing with large models and teams\", \"DDD deals with large models by dividing them into different Bounded Contexts and being explicit about their interrelationships\", \"each of which can have a unified model\", \"Different contexts may have completely different models of common concepts\", 경계를 정하는 요인에 대한 \"Usually the dominant one is human culture, since models act as Ubiquitous Language\", 그리고 \"It's usually worthwhile to depict these using a context map\"이 이 글에 있습니다. Evans의 문장 \"total unification of the domain model for a large system will not be feasible or cost-effective\"도 이 글이 인용한 것입니다. 참고로 이 글은 바운디드 컨텍스트가 팀 경계와 일치한다고 말하지 않습니다 — 지배적 요인으로 든 것은 인간의 문화와 언어입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "같은 용어도 업무 맥락에 따라 다른 모델로 표현될 수 있는 이유를 보여 줍니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Microservices",
       author: "James Lewis, Martin Fowler · 2014-03-25",
       url: "https://martinfowler.com/articles/microservices.html",
-      helpsWith:
-        "컨텍스트를 서비스로 나눌 때의 성격을 설명하는 데 썼습니다. \"Microservices prefer letting each service manage its own database\"와 \"consistency may only be eventual consistency and problems are dealt with by compensating operations\"가 근거입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "독립 배포, 업무 역량에 따른 서비스 분리, 데이터 소유권과 자동화의 관계를 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Microservice Trade-Offs",
       author: "Martin Fowler · 2015-07-01",
       url: "https://martinfowler.com/articles/microservice-trade-offs.html",
-      helpsWith:
-        "컨텍스트를 별도 서비스로 분리할 때 생기는 비용의 근거입니다. 페이지가 비용으로 든 세 가지 — Distribution, Eventual Consistency, Operational Complexity — 와 \"But distribution is always a cost\"를 인용했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "서비스 경계의 이점과 원격 호출, 일관성, 운영 복잡성의 비용을 비교합니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "Pattern: Event sourcing",
       author: "Chris Richardson · microservices.io",
       url: "https://microservices.io/patterns/data/event-sourcing.html",
-      helpsWith:
-        "도메인 이벤트와 이벤트 소싱이 다르다는 설명의 근거입니다. \"persists the state of a business entity ... as a sequence of state-changing events\"와 \"The application reconstructs an entity's current state by replaying the events\"를 인용했습니다. 이 페이지에는 발행일이 표시되어 있지 않습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "상태 변경을 이벤트로 저장하고 기록을 재생해 상태를 복원하는 방식을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
     },
     {
       title: "Vertical Slice Architecture",
       author: "Jimmy Bogard · 2018-04-19",
       url: "https://www.jimmybogard.com/vertical-slice-architecture/",
-      helpsWith:
-        "도메인 패턴을 애플리케이션 전체에 일괄 적용할 필요가 없다는 관점의 근거입니다. \"no longer need to be an application-wide choice\"를 인용했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "요청별로 변경이 모이도록 코드를 구성하고 슬라이스 사이의 결합을 줄이는 방법입니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
     },
   ],

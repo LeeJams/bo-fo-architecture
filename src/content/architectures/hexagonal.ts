@@ -11,7 +11,7 @@ export const hexagonal: Architecture = {
   readingMinutes: 20,
 
   oneLiner:
-    "애플리케이션이 바깥 세계와 나누는 대화를 '포트'라는 인터페이스로 정의하고, 실제 기술은 그 포트를 구현하는 '어댑터'에 두어 안과 밖을 분리하는 방식입니다.",
+    "애플리케이션이 제공하거나 필요로 하는 기능을 포트로 정의하고, 어댑터로 HTTP나 데이터베이스 같은 외부 기술을 연결합니다.",
   solves:
     "업무 로직이 UI 코드와 데이터베이스 접근 코드에 엉켜서, 화면 없이는 규칙을 테스트할 수 없고 DB가 준비되지 않으면 개발을 진행할 수 없는 상황을 해결합니다.",
   coreIdea:
@@ -449,7 +449,7 @@ public class OrderService {
     tracks: [
       {
         id: "java",
-        label: "Java / Spring",
+        label: "Java",
         stack: "Java 21 · Spring Boot 3.x 이상 (jakarta.* 네임스페이스 기준)",
         files: [
       {
@@ -740,8 +740,8 @@ public class OrderPersistenceAdapter implements SaveOrderPort, LoadProductPort {
       },
       {
         id: "javascript",
-        label: "JavaScript / Express",
-        stack: "Node.js 20+ · Express 5 (expressjs.com 기준 5.3.0, 2026-12-08 확인)",
+        label: "JavaScript",
+        stack: "Node.js 20+ · Express 5",
         files: [
       {
         path: "application/ports.js",
@@ -1371,45 +1371,40 @@ if (process.argv[2] === 'import') {
       title: "Hexagonal architecture (the original 2005 article)",
       author: "Alistair Cockburn · HaT Technical Report 2005.02",
       url: "https://alistair.cockburn.us/hexagonal-architecture/",
-      helpsWith:
-        "이 페이지의 거의 모든 핵심 주장의 출처입니다. Intent 문장, 포트를 '목적이 있는 대화의 식별'로 보는 정의, 주요(primary/driving)와 보조(secondary/driven) 포트 구분, 육각형을 쓴 이유, 포트가 보통 두세 개이고 최대 네 개라는 언급, 그리고 계층 구조로는 포트가 둘을 넘을 때 표현이 안 된다는 지적이 모두 여기 있습니다. 문서에 표시된 날짜는 2005-09-04입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "포트와 어댑터로 사용자 인터페이스와 저장 기술을 분리하고 독립적으로 테스트하는 구조를 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "The Clean Architecture",
       author: "Robert C. Martin (Uncle Bob)",
       url: "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html",
-      helpsWith:
-        "실행 흐름과 소스 코드 의존 방향이 반대로 보이는 것을 '겉보기 모순'이라 부르고 의존성 역전 원칙으로 푼다는 설명의 출처입니다. 퀴즈 2번의 해설이 여기에 근거합니다. 이 글은 헥사고날을 통합 대상 중 하나로 명시합니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "소스 코드의 의존 방향과 실행 흐름을 구분하고, 경계를 넘는 데이터와 인터페이스를 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "The Onion Architecture : part 1",
       author: "Jeffrey Palermo",
       url: "https://jeffreypalermo.com/2008/07/the-onion-architecture-part-1/",
-      helpsWith:
-        "어니언과 헥사고날이 '인프라를 외부화하고 어댑터 코드를 작성해 인프라가 강하게 결합되지 않도록 한다'는 전제를 공유한다는 Palermo 본인의 언급이 여기 있습니다. 관련 아키텍처 절의 설명 근거입니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "어니언 아키텍처에서 도메인을 중심에 두고 인프라를 외부로 분리하는 이유를 다룹니다.",
+      checkedOn: "2026-12-15",
       kind: "원문",
     },
     {
       title: "What do you mean by 'Event-Driven'?",
       author: "Martin Fowler",
       url: "https://martinfowler.com/articles/201701-event-driven.html",
-      helpsWith:
-        "알림 채널 변경 시나리오에서 '이벤트로 가면 전체 흐름이 어떤 프로그램 텍스트에도 명시되지 않는다'는 비교의 출처입니다. 포트 방식과 이벤트 방식의 트레이드오프를 설명하는 데 썼습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "이벤트 알림, 상태 전달, 이벤트 소싱, CQRS의 차이를 정리합니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 블로그",
     },
     {
       title: "Express 공식 홈페이지",
       author: "Express · OpenJS Foundation",
       url: "https://expressjs.com/",
-      helpsWith:
-        "JavaScript 예제가 기준으로 삼은 Express 버전(홈페이지 표기 5.3.0)을 확인했습니다.",
-      checkedOn: "2026-12-08",
+      helpsWith: "Express에서 HTTP 요청을 라우트 핸들러로 처리하는 기본 예입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

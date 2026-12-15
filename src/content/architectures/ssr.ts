@@ -11,11 +11,11 @@ export const ssr: Architecture = {
   readingMinutes: 19,
 
   oneLiner:
-    "요청이 올 때마다 서버에서 화면을 HTML 로 그려 보내고, 브라우저에 도착한 뒤 같은 코드를 한 번 더 실행해 그 HTML 에 동작을 붙이는 방식입니다.",
+    "서버 렌더링은 서버가 HTML을 만들어 보내는 방식입니다. 이 예제에서는 브라우저가 기존 HTML에 이벤트와 상태를 연결하는 하이드레이션도 사용합니다.",
   solves:
     "빈 문서를 받고 JavaScript 를 실행해야만 내용이 보이는 구조에서, 첫 화면이 늦고 검색 엔진이 내용을 읽지 못하는 상황을 해결합니다.",
   coreIdea:
-    "같은 컴포넌트 코드를 서버와 브라우저 양쪽에서 실행합니다. 서버에서는 HTML 을 만들어 보내 내용을 먼저 보이게 하고, 브라우저에서는 그 HTML 을 버리지 않고 그 위에 이벤트와 상태를 붙입니다.",
+    "서버가 주문 목록을 HTML로 만들면 자바스크립트가 준비되기 전에 내용을 보여 줄 수 있습니다. 여기서는 같은 초기 데이터로 브라우저에서 React를 연결합니다. HTML만으로 충분한 화면에는 이 과정이 필요하지 않습니다.",
   classificationNote:
     "'요청마다 서버에서 그린다'가 핵심입니다. 미리 만들어 두는 정적 렌더링과는 그리는 시점이 다르고, 하이드레이션은 그 뒤에 브라우저에서 일어나는 별개의 단계입니다. 둘을 묶어 하나로 이해하면 비용이 어디서 드는지 놓치게 됩니다.",
   combinesWith: [
@@ -43,7 +43,7 @@ export const ssr: Architecture = {
       code: `<!DOCTYPE html>
 <html lang="ko">
   <head>
-    <title>주문 조회</title>
+    <title>주문 상세</title>
     <meta name="description" content="" />
   </head>
   <body>
@@ -438,9 +438,9 @@ export const ssr: Architecture = {
           {
             path: "server.js",
             lang: "javascript",
-            highlightLines: [13, 14, 15, 16, 17, 27, 28, 29, 30],
+            highlightLines: [11, 12, 19, 32],
             highlightNote:
-              "컴포넌트를 HTML 문자열로 만드는 한 줄과, 서버가 쓴 데이터를 함께 실어 보내는 부분입니다. 두 번째는 보안 사고가 가장 자주 나는 자리이기도 합니다.",
+              "컴포넌트를 HTML 문자열로 만드는 한 줄과, 서버가 쓴 데이터를 함께 실어 보내는 부분입니다. 직렬화된 데이터는 브라우저에서 읽을 수 있으므로 전달할 필드를 먼저 선별합니다.",
             code: `import { createServer } from 'node:http';
 import { renderToString } from 'react-dom/server';
 import { createElement } from 'react';
@@ -451,7 +451,8 @@ createServer(async (req, res) => {
   const id = req.url.replace('/orders/', '');
 
   // 브라우저보다 데이터에 가까운 자리입니다.
-  const order = await findOrder(id);
+  const { status, shippingNote } = await findOrder(id);
+  const order = { id, status, shippingNote }; // 이 화면에서 보여 줄 값만 전달
 
   // 컴포넌트를 HTML "문자열"로 만듭니다.
   // DOM 이 없는 환경이므로, 이 호출 안에서
@@ -467,10 +468,10 @@ createServer(async (req, res) => {
   <body>
     <div id="root">\${html}</div>
     <script id="__DATA__" type="application/json">\${
-      // 서버가 쓴 데이터를 함께 실어 보냅니다.
+      // 서버에서 선별한 초기 데이터를 함께 보냅니다.
       // 브라우저가 같은 데이터를 다시 받지 않아도 되지만,
       // 이 JSON 은 누구나 볼 수 있습니다 —
-      // 화면에 표시되지 않는 필드도 그대로 노출됩니다.
+      // 민감한 필드는 직렬화 전에 제외해야 합니다.
       JSON.stringify(order).replace(/</g, '\\\\u003c')
     }</script>
     <script type="module" src="/client.js"></script>
@@ -899,10 +900,10 @@ export function RefreshButton({ orderId }: { orderId: string }) {
 
   takeaways: [
     "요청마다 서버에서 HTML 을 만들어 보냅니다. 받는 순간 내용이 보이고, 검색 엔진과 미리보기도 읽을 수 있습니다.",
-    "하이드레이션은 별개의 단계입니다. 같은 코드를 브라우저에서 한 번 더 실행해 있는 DOM 에 동작을 붙이므로, 묶음 크기는 줄지 않습니다.",
+    "하이드레이션은 별도의 단계입니다. 같은 컴포넌트를 브라우저에서도 실행한다면 서버 렌더링만으로 자바스크립트 용량이 줄어들지는 않습니다.",
     "보이는 시점과 눌리는 시점 사이에 간격이 있습니다. 완성된 화면이 아직 반응하지 않는다는 점이 빈 화면보다 혼란스럽습니다.",
     "서버와 브라우저의 결과가 같아야 합니다. 현재 시각·무작위 값·지역 설정이 전형적인 어긋남의 원인입니다.",
-    "서버가 쓴 데이터는 HTML 에 실려 나갑니다. 화면에 표시하지 않는 필드까지 포함되므로 내려보낼 값을 명시적으로 고릅니다.",
+    "초기 데이터를 HTML에 직렬화하면 화면에 표시하지 않는 필드도 브라우저에 전달됩니다. 공개할 값만 선별하고 안전하게 직렬화하세요.",
   ],
 
   quiz: [
@@ -955,30 +956,43 @@ export function RefreshButton({ orderId }: { orderId: string }) {
 
   sources: [
     {
+      title: "Sending form data",
+      author: "MDN Web Docs",
+      url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Forms/Sending_and_retrieving_form_data",
+      helpsWith: "자바스크립트 없이 브라우저가 폼을 제출할 때 action과 method가 요청을 결정하는 방법입니다.",
+      checkedOn: "2026-12-15",
+      kind: "기술 문서",
+    },
+    {
       title: "Rendering on the web",
       author: "Addy Osmani · Jason Miller (web.dev)",
       url: "https://web.dev/articles/rendering-on-the-web",
-      helpsWith:
-        "이 페이지의 정의와 맞바꿈 서술 전부의 근거입니다. 서버 렌더링을 JavaScript 대신 HTML 을 클라이언트에 보내기 위해 서버에서 앱을 그리는 것으로, 하이드레이션을 서버에서 그려진 HTML 에 애플리케이션 상태와 상호작용을 더하기 위해 클라이언트 측 스크립트를 실행하는 것으로 정의하며 하이드레이션이 DOM 이 바뀌지 않는다고 가정한다고 덧붙입니다. 맞바꿈으로는 서버 렌더링이 페이지의 TTFB 를 늘릴 수 있다는 점, 재하이드레이션이 FCP 를 개선하더라도 TBT 와 INP 에 상당한 악영향을 줄 수 있다는 점을 지적하고, 전면적인 재하이드레이션보다 서버 렌더링이나 정적 렌더링을 고려할 것을 권합니다. 문서에 표기된 최초 게시일은 2019년 2월 6일, 마지막 갱신은 2026년 1월 5일입니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "브라우저 렌더링, 서버 렌더링, 정적 렌더링과 하이드레이션의 성능상 차이를 비교합니다.",
+      checkedOn: "2026-12-15",
       kind: "기술 문서",
     },
     {
       title: "Streaming",
       author: "Next.js 공식 문서 (프로젝트에 설치된 next 패키지의 문서)",
       url: "https://nextjs.org/docs/app/guides/streaming",
-      helpsWith:
-        "'전부 만들고 보내는 구조'의 한계를 설명하는 근거입니다. 전통적인 서버 렌더링에서는 서버가 아무것도 보내기 전에 전체 HTML 문서를 만들어야 하며, 느린 데이터베이스 질의나 API 호출 하나가 페이지 전체를 막을 수 있다고 적습니다. 이 문서는 프로젝트에 설치된 Next.js 패키지 안의 사본(node_modules/next/dist/docs/app/guides/streaming.md)에서 확인했습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "Next.js가 Suspense 경계를 기준으로 준비된 콘텐츠를 먼저 보내는 방식을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "SPA (Single-page application)",
       author: "MDN Web Docs (developer.mozilla.org)",
       url: "https://developer.mozilla.org/en-US/docs/Glossary/SPA",
-      helpsWith:
-        "서버 렌더링이 푸는 문제의 출발점 서술에 참고했습니다. 단일 페이지 앱을 웹 문서 하나만 불러온 뒤 JavaScript API 로 본문 내용을 갱신하는 방식으로 설명하고, 단점으로 검색 엔진 최적화를 듭니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "단일 페이지 앱이 문서를 다시 불러오지 않고 현재 화면을 갱신하는 방식을 설명합니다.",
+      checkedOn: "2026-12-15",
+      kind: "공식 문서",
+    },
+    {
+      title: "hydrateRoot",
+      author: "React",
+      url: "https://react.dev/reference/react-dom/client/hydrateRoot",
+      helpsWith: "서버가 만든 HTML에 React를 연결할 때 필요한 조건과 불일치 처리 방법입니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],

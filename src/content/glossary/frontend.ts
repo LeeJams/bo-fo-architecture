@@ -26,7 +26,7 @@ export const FRONTEND_GLOSSARY: GlossaryTerm[] = [
     term: "props",
     english: "Properties",
     plain:
-      "부모 컴포넌트가 자식에게 건네는 값입니다. 자식은 받은 값을 바꾸지 않고 그리기만 합니다 — 그래서 데이터가 한 방향으로만 흐릅니다.",
+      "부모 컴포넌트가 자식에게 건네는 값입니다. 자식은 전달받은 값을 직접 바꾸지 않고, 변경이 필요하면 이벤트나 콜백으로 알릴 수 있습니다.",
     oms: "OrderRow 에 order 객체와 onConfirm 함수를 넘기는 것이 props 입니다. OrderRow 는 그 주문을 그리고, 확정 버튼이 눌리면 받은 함수를 부를 뿐 자기가 주문 상태를 바꾸지는 않습니다.",
     related: [
       { slug: "component-based", label: "컴포넌트 기반 구조" },
@@ -69,8 +69,8 @@ export const FRONTEND_GLOSSARY: GlossaryTerm[] = [
     term: "낡음",
     english: "Staleness",
     plain:
-      "가지고 있는 사본이 원본과 달라져 있는 상태입니다. 피하는 것이 아니라 '얼마나 낡아도 괜찮은가'를 정하는 문제입니다.",
-    oms: "주문 목록을 5분 전에 받아 왔다면 그사이 새 주문이 들어왔을 수 있습니다. 목록이라면 5분 낡아도 괜찮지만, 재고 수량이라면 괜찮지 않습니다 — 같은 화면 안에서도 값마다 답이 다릅니다.",
+      "사본이 더 이상 최신이라고 확신할 수 없는 상태입니다. 캐시에서 유효 시간이 지났더라도 원본과 값이 같을 수 있습니다.",
+    oms: "주문 목록을 5분 전에 받아 왔다면 그사이 새 주문이 들어왔을 수 있습니다. 통계 화면에서는 5분 전 자료를 허용해도 주문 확정 시에는 최신 재고를 확인할 수 있습니다 — 같은 화면 안에서도 값마다 답이 다릅니다.",
     related: [
       { slug: "server-state", label: "서버 상태 분리" },
       { slug: "incremental-regeneration", label: "증분 정적 재생성" },
@@ -92,7 +92,7 @@ export const FRONTEND_GLOSSARY: GlossaryTerm[] = [
       { slug: "server-components", label: "서버 컴포넌트" },
     ],
     notToConfuse:
-      "이 과정이 끝나기 전까지는 '보이지만 눌리지 않는' 상태입니다. 서버 렌더링이 빠르다는 말이 '상호작용까지 빠르다'는 뜻은 아닌 이유가 이것입니다.",
+      "자바스크립트에 의존하는 버튼은 연결되기 전까지 반응하지 않을 수 있습니다. 일반 링크나 기본 폼은 먼저 동작할 수 있습니다. 서버 렌더링이 빠르다는 말이 '상호작용까지 빠르다'는 뜻은 아닌 이유가 이것입니다.",
   },
   {
     id: "bundle",
@@ -170,7 +170,7 @@ export const FRONTEND_GLOSSARY: GlossaryTerm[] = [
     term: "독립 배포 가능성",
     english: "Independent Deployability",
     plain:
-      "한 조각만 따로 배포해도 나머지가 영향을 받지 않는 성질입니다. 조각을 나눈 구조가 실제로 성립하는지 가르는 기준입니다.",
+      "다른 부분을 동시에 다시 빌드하거나 배포하지 않고도 한 부분을 변경해 배포할 수 있는 성질입니다. 기존 계약과의 호환성을 지켜야 합니다.",
     oms: "정산 화면만 고쳐 금요일 오후에 올릴 수 있고, 그때 주문·배송 팀이 아무 일도 하지 않아도 된다면 독립 배포가 되는 것입니다. 셸을 다시 빌드해야 한다면 아닙니다.",
     related: [
       { slug: "micro-frontends", label: "마이크로 프론트엔드" },

@@ -11,7 +11,7 @@ export const moduleFederation: Architecture = {
   readingMinutes: 18,
 
   oneLiner:
-    "따로 빌드된 애플리케이션들이 실행 시점에 서로의 모듈을 가져다 쓰게 하고, 공통 라이브러리는 한 번만 내려받게 하는 번들러 기능입니다.",
+    "독립적으로 빌드한 앱이 실행 시점에 모듈을 주고받고, 설정과 버전 조건에 따라 공통 라이브러리를 공유할 수 있게 하는 기능입니다.",
   solves:
     "독립적으로 배포하려고 앱을 나눴더니 같은 라이브러리가 조각마다 중복되어 내려오고, 조각을 바꿀 때마다 쓰는 쪽을 다시 빌드해야 하는 상황을 해결합니다.",
   coreIdea:
@@ -405,7 +405,7 @@ export const moduleFederation: Architecture = {
           {
             path: "oms-settlement/webpack.config.js — 내보내는 쪽",
             lang: "javascript",
-            highlightLines: [5, 6, 7, 8, 18, 19, 20, 21, 22],
+            highlightLines: [14, 15, 23, 24, 25],
             highlightNote:
               "내보내는 이름이 계약이 된다는 점과, 공유 설정이 중복 다운로드를 없애는 지점입니다.",
             code: `new ModuleFederationPlugin({
@@ -447,7 +447,7 @@ export const moduleFederation: Architecture = {
           {
             path: "oms-shell/webpack.config.js — 가져오는 쪽",
             lang: "javascript",
-            highlightLines: [5, 6, 7, 8, 9],
+            highlightLines: [11, 12, 13],
             highlightNote:
               "코드가 아니라 주소를 적는다는 점입니다. 이 한 줄이 독립 배포를 가능하게 합니다.",
             code: `new ModuleFederationPlugin({
@@ -492,7 +492,7 @@ export const moduleFederation: Architecture = {
           {
             path: "oms-shell/src/index.js + bootstrap.js",
             lang: "javascript",
-            highlightLines: [1, 2, 3, 4, 5, 6, 7],
+            highlightLines: [8, 16],
             highlightNote:
               "파일을 둘로 나누는 이유입니다. 이상해 보이지만 이 구조에서는 사실상 필수입니다.",
             code: `// ── src/index.js ───────────────────────────────────
@@ -532,7 +532,7 @@ createRoot(document.getElementById('root')).render(<Shell />);
           {
             path: "oms-shell/src/SettlementSlot.jsx",
             lang: "tsx",
-            highlightLines: [2, 3, 4, 5, 6],
+            highlightLines: [7, 11, 12, 13, 14, 15],
             highlightNote:
               "원격이 뜨지 않을 때를 다루는 부분입니다. 이것이 없으면 조각 하나의 장애가 전체를 멈춥니다.",
             code: `// 원격 모듈은 네트워크 너머에 있습니다.
@@ -589,7 +589,7 @@ export function SettlementSlot() {
       before:
         "조각마다 자기 번들에 React 가 들어 있어 같은 코드를 네 번 받았습니다.",
       impactPoint:
-        "양쪽 설정의 shared 에 React 를 넣습니다. 한 번만 내려오고 공유됩니다.",
+        "양쪽 shared에 React를 등록하고 공유 스코프와 호환 버전을 맞춘 뒤 중복 로드를 확인합니다.",
       touched: [
         { path: "각 조각의 webpack.config.js", why: "shared 를 추가합니다." },
         { path: "oms-shell/webpack.config.js", why: "같은 설정을 넣습니다." },
@@ -649,7 +649,7 @@ export function SettlementSlot() {
 
   pros: [
     {
-      claim: "따로 배포하면서 공통 코드를 한 번만 내려받습니다",
+      claim: "독립 배포를 유지하면서 공통 코드의 중복을 줄일 수 있습니다",
       because:
         "webpack 문서는 공유 모듈을 빌드가 공유 스코프에 제공하면서 동시에 그 스코프에서 소비하는 모듈이라고 설명하며, 자기만의 사본을 번들에 넣는 대신이라고 적습니다.",
       unless:
@@ -761,7 +761,7 @@ export function SettlementSlot() {
       claim: "shared 에 넣으면 버전이 알아서 맞춰진다.",
       verdict: "아니요",
       explanation:
-        "맞춰지는 것이 아니라 하나가 선택되는 것입니다. webpack 문서는 requiredVersion 이 결정하며 소비자가 스코프 안에서 자기 범위를 만족하는 가장 높은 버전을 받는다고 적고, 이미 로드된 버전은 결코 교체되지 않으며 나중에 새로 제공된 것은 경고 없이 무시된다고 설명합니다. 범위를 만족하는 것이 없으면 자기 사본으로 돌아가고, 그러면 중복이 다시 생깁니다. 공유는 자동 호환이 아니라 '합의한 범위 안에서만 동작하는 약속'입니다.",
+        "webpack의 shared 설정만으로 버전이 호환되지는 않습니다. 같은 공유 스코프에 여러 버전이 있을 수 있습니다. singleton을 켜면 한 버전만 사용하므로 요구 범위가 어긋날 때 경고가 나거나 strictVersion 설정에 따라 오류가 발생할 수 있습니다.",
     },
     {
       claim: "원격이 안 떠도 다른 화면은 멀쩡하다.",
@@ -811,8 +811,8 @@ export function SettlementSlot() {
 
   takeaways: [
     "따로 빌드된 결과물이 서로를 컨테이너로 참조합니다. 쓰는 쪽의 번들에는 상대의 코드가 들어가지 않습니다.",
-    "공유 스코프가 있어 같은 라이브러리를 한 번만 내려받습니다. 독립 배포와 용량 절감을 동시에 얻는 지점입니다.",
-    "공유는 자동 호환이 아닙니다. 범위를 만족하는 버전 하나가 선택되고, 이미 로드된 것은 교체되지 않습니다.",
+    "공유 스코프 안에서도 여러 버전이 공존할 수 있습니다. 중복 다운로드가 줄었는지는 실제 네트워크 기록으로 확인합니다.",
+    "requiredVersion은 요구하는 버전 범위를, singleton은 한 버전만 쓸지를 정합니다. 호환되지 않을 때의 동작은 strictVersion과 대체 모듈 유무에도 달려 있습니다.",
     "원격은 네트워크 너머에 있으므로 실패할 수 있습니다. 오류 경계가 없으면 조각 하나가 전체를 멈춥니다.",
     "도구이지 아키텍처가 아닙니다. 조각들이 늘 함께 배포된다면 빌드 시점에 합치는 쪽이 훨씬 단순합니다.",
   ],
@@ -835,16 +835,16 @@ export function SettlementSlot() {
     },
     {
       question:
-        "React 를 shared 에 넣었는데 한 조각이 다른 메이저 버전을 요구합니다. 어떻게 될까요?",
+        "두 앱에서 같은 공유 스코프의 React에 singleton을 설정했지만 서로 다른 메이저 버전을 요구합니다. 무엇을 확인해야 할까요?",
       options: [
         "런타임이 두 버전을 자동으로 호환시킵니다",
-        "범위를 만족하는 버전이 선택되고, 없으면 자기 사본으로 돌아가 중복이 다시 생깁니다. 이미 로드된 버전은 교체되지 않습니다",
+        "한 버전만 쓰게 되므로 각 앱의 호환 범위와 strictVersion 설정, 실행 중 경고와 오류를 확인합니다",
         "빌드가 실패합니다",
         "더 높은 버전이 무조건 쓰입니다",
       ],
       answerIndex: 1,
       explanation:
-        "webpack 문서는 requiredVersion 이 결정하며 소비자가 스코프 안에서 자기 범위를 만족하는 가장 높은 버전을 받는다고 적고, 이미 로드된 버전은 결코 교체되지 않으며 나중에 새로 제공된 것은 경고 없이 무시된다고 설명합니다. 또 만족하는 것이 없으면 자기 사본으로 돌아갑니다. 공유는 자동 호환이 아니라 합의한 범위 안에서만 동작하는 약속이고, 그래서 버전 정책을 팀들이 함께 정해야 합니다.",
+        "singleton은 같은 스코프에서 한 버전만 쓰게 할 뿐 서로 다른 메이저 버전의 호환성을 보장하지 않습니다. 요구 범위를 만족하지 못하면 설정에 따라 경고나 실행 오류가 발생할 수 있습니다.",
       sectionAnchor: "misconceptions",
       sectionLabel: "자주 하는 오해와 실수",
     },
@@ -870,18 +870,24 @@ export function SettlementSlot() {
       title: "Module Federation",
       author: "webpack 공식 문서",
       url: "https://webpack.js.org/concepts/module-federation/",
-      helpsWith:
-        "이 페이지의 거의 모든 기술 서술의 근거입니다. 동기를 여러 개의 분리된 빌드가 하나의 애플리케이션을 이뤄야 한다는 문장으로 밝히고, 그 분리된 빌드들이 컨테이너처럼 동작하며 서로 코드를 노출하고 소비해 하나의 통합된 애플리케이션을 만든다고 설명하며, 각 빌드가 컨테이너로 동작하면서 다른 빌드들을 컨테이너로 소비한다고 적습니다. 원격 모듈은 현재 빌드의 일부가 아니라 실행 시점에 원격 컨테이너에서 불러오는 모듈이라고 설명하고, 원격 모듈을 불러오는 일은 비동기 작업으로 간주된다고 밝힙니다. 컨테이너는 페더레이션된 빌드가 노출하는 원격 컨테이너 진입 객체이며 보통 그 원격의 remoteEntry.js 를 통해 노출된다고 적습니다. 공유 모듈은 빌드가 공유 스코프에 제공하면서 동시에 그 스코프에서 소비하는 모듈이고 자기만의 사본을 번들에 넣는 대신이라고 설명하며, 버전은 requiredVersion 이 결정해 소비자가 스코프 안에서 자기 범위를 만족하는 가장 높은 버전을 받고 이미 로드된 버전은 결코 교체되지 않으며 나중에 새로 제공된 것은 경고 없이 무시된다고 적습니다. 만족하는 것이 없으면 로컬 사본으로 폴백합니다. 주의 사항으로는 청크 로딩 없이 원격 모듈을 쓰는 것이 불가능하다는 점과 비동기 경계를 강력히 권장한다는 점, 동기적으로 제공하는 설정에서는 제공되는 모듈과 폴백 모듈이 항상 다운로드된다는 점, 컨테이너를 동적으로 연결하기 전에 먼저 로드해 두어야 하며 한 컨테이너에 서로 다른 스코프로 초기화를 두 번 부르면 예외가 난다는 점, 불러오지 못한 스크립트가 ScriptExternalLoadError 로 거부된다는 점, 그리고 두 빌드가 같은 이름을 쓰면 공유 모듈 런타임에게 구분되지 않아 런타임에 조용히 충돌할 수 있다는 점을 듭니다. 설정 항목으로는 노출할 모듈을 지정하는 exposes 와 소비할 컨테이너를 이름과 주소의 짝으로 적는 remotes 가 나옵니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "webpack에서 따로 빌드한 모듈을 컨테이너를 통해 제공하고 불러오는 방법을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
     {
       title: "Module Federation — Getting Started",
       author: "Module Federation 공식 사이트 (module-federation.io)",
       url: "https://module-federation.io/guide/start/index.html",
-      helpsWith:
-        "이 방식의 성격 규정에 대한 근거입니다. 모듈 페더레이션을 JavaScript 애플리케이션의 탈중앙화를 위한 아키텍처 패턴이라고 설명하고, 여러 JavaScript 애플리케이션 — 또는 마이크로 프론트엔드 — 사이에서 코드와 자원을 공유할 수 있게 해 준다고 적으며, 이점으로 코드 중복을 줄이는 것과 애플리케이션 전체 크기를 낮추는 것을 듭니다. 확인한 범위에 대한 단서 — 이 시작 문서에는 host·remote 용어의 정의, exposes·remotes 의 설명, shared 와 버전 처리에 대한 설명, remoteEntry 파일에 대한 설명, 그리고 단점이나 주의 사항이 없었습니다. 그래서 이 페이지의 기술적 서술은 모두 webpack 공식 문서에서 가져왔고, 이 출처는 성격 규정에만 썼습니다.",
-      checkedOn: "2026-12-09",
+      helpsWith: "독립 빌드 간 모듈 공유의 개념과 사용 사례를 소개합니다.",
+      checkedOn: "2026-12-15",
+      kind: "공식 문서",
+    },
+    {
+      title: "ModuleFederationPlugin",
+      author: "webpack",
+      url: "https://webpack.js.org/plugins/module-federation-plugin/",
+      helpsWith: "공유 라이브러리의 버전 범위와 singleton, strictVersion 설정에 따른 동작을 설명합니다.",
+      checkedOn: "2026-12-15",
       kind: "공식 문서",
     },
   ],
