@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="7" fill="#2f5bd7"/>
+  <g id="cube">
+    <path fill="#fff" d="M16 4 21.5 7v6L16 16l-5.5-3V7z"/>
+    <path fill="#d5e9ff" d="M10.5 7 16 10v6l-5.5-3z"/>
+    <path fill="#94c2ff" d="M21.5 7 16 10v6l5.5-3z"/>
+  </g>
+  <use href="#cube" x="-6.5" y="11.5"/>
+  <use href="#cube" x="6.5" y="11.5"/>
+</svg>

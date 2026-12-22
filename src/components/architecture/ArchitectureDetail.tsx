@@ -47,6 +47,7 @@ import {
   type PreparedTrack,
 } from "@/components/code/LanguageTabs";
 import { StructureAndFlow } from "@/components/diagram/StructureAndFlow";
+import { ArchitectureIllustration } from "@/components/diagram/illustrations/ArchitectureIllustration";
 import { ChangeSimulator } from "@/components/architecture/ChangeSimulator";
 import { CompleteButton } from "@/components/architecture/CompleteButton";
 import {
@@ -215,6 +216,8 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
           <p className="mt-5 text-lg leading-relaxed">
             <TermText>{arch.oneLiner}</TermText>
           </p>
+
+          <ArchitectureIllustration slug={arch.slug} title={arch.title} />
 
           <dl className="mt-6 grid gap-5 rounded-lg border border-border-strong bg-bg-elevated p-5 sm:grid-cols-2 sm:gap-7 sm:p-6">
             <div>
