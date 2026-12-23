@@ -1,46 +1,57 @@
 import {
   type Illustration,
+  paper,
+  ink,
   blue,
   violet,
   green,
   gold,
-  text,
+  tint,
   note,
+  rect,
   zone,
-  node,
+  dot,
   stroke,
   tip,
   arrow,
-  db,
+  label,
+  chip,
 } from "../drawing";
 
 export const offlineFirst: Illustration = {
-  height: 350,
+  height: 315,
   caption:
-    "연결이 끊기면 캐시에서 읽고 보낼 변경은 보관함에 남깁니다. 다시 연결되면 대기한 변경을 서버로 전송합니다.",
+    "연결이 끊겨도 저장해 둔 주문을 읽고 변경을 보관합니다. 연결이 돌아오면 대기 중인 변경을 서버로 보냅니다.",
   description:
-    "화면 요청은 서비스 워커를 거칩니다. 오프라인에서는 로컬 캐시와 쓰기 보관함을 사용하고 연결이 돌아오면 서버와 동기화합니다.",
+    "오프라인에서 서비스 워커는 캐시된 주문을 화면에 돌려주고 변경 요청은 기기 안에 보관합니다. 재연결 후 보관함의 요청을 원격 서버로 전송합니다.",
   draw: () => (
     <>
-      {zone(22, 20, 367, 310, blue)}
-      {text(205, 49, "기기 안  ·  오프라인 가능", 20, blue)}
-      {node(96, 111, 112, "화면", blue)}
-      {arrow(157, 111, 191, 111, blue)}
-      {node(281, 111, 170, "서비스 워커", violet)}
-      {stroke("M211 135 V175 H106 V218", green)}
-      {tip(211, 136, -90, green)}
-      {text(151, 155, "읽기", 17, green)}
-      {db(106, 253, 128, "로컬 캐시", green)}
-      {arrow(281, 137, 281, 216, gold)}
-      {note(326, 175, "쓰기", gold, 17)}
-      {node(281, 253, 155, "보관함", gold, "전송 대기")}
-      {db(508, 111, 138, "원격 서버", green)}
-      {arrow(370, 111, 434, 111, green)}
-      {note(489, 50, "온라인", green, 18)}
-      {stroke("M363 253 H508 V152", green, true)}
-      {tip(508, 146, -90, green)}
-      {text(450, 221, "재연결", 18, green)}
-      {note(460, 282, "변경 동기화", green, 18)}
+      {zone(13, 18, 264, 277, blue)}
+      {label(145, 42, "기기 안", blue)}
+      {chip(145, 81, 140, "주문 화면", blue, true)}
+      {arrow(119, 100, 119, 129, blue)}
+      {arrow(171, 129, 171, 100, green)}
+      {chip(145, 150, 165, "서비스 워커", violet, true)}
+      {stroke("M75 234 V180 h18 V173", green)}
+      {tip(93, 168, -90, green)}
+      {label(48, 202, "읽기", green)}
+      {arrow(207, 170, 207, 230, gold)}
+      {label(236, 202, "쓰기", gold)}
+      {chip(80, 250, 116, "로컬 캐시", green)}
+      {chip(210, 250, 110, "보관함", gold)}
+      {label(364, 49, "원격 서버", green)}
+      {[76, 103, 130].map((y) => (
+        <g key={y}>
+          {rect(309, y, 110, 22, tint(green, 10), 5, green)}
+          {dot(322, y + 11, 3.2, green)}
+          {stroke(`M380 ${y + 11}h26`, green)}
+        </g>
+      ))}
+      {stroke("M269 250 H364 V161", green, true)}
+      {tip(364, 157, -90, green)}
+      {rect(298, 178, 132, 55, paper, 8)}
+      {label(364, 190, "재연결 후", green)}
+      {note(364, 216, "변경 전송", ink)}
     </>
   ),
 };

@@ -164,6 +164,7 @@ export const layered: Architecture = {
       {
         id: "client",
         label: "쇼핑몰 / 사용자",
+        shortLabel: "요청자",
         sublabel: "HTTP 요청",
         kind: "external",
         col: 1,
@@ -174,6 +175,7 @@ export const layered: Architecture = {
       {
         id: "controller",
         label: "Controller",
+        shortLabel: "컨트롤러",
         sublabel: "Presentation Layer",
         kind: "inbound",
         col: 1,
@@ -184,6 +186,7 @@ export const layered: Architecture = {
       {
         id: "service",
         label: "Service",
+        shortLabel: "서비스",
         sublabel: "Business Layer",
         kind: "core",
         col: 1,
@@ -194,6 +197,7 @@ export const layered: Architecture = {
       {
         id: "repository",
         label: "Repository",
+        shortLabel: "저장 계층",
         sublabel: "Persistence Layer",
         kind: "outbound",
         col: 1,
@@ -204,6 +208,7 @@ export const layered: Architecture = {
       {
         id: "db",
         label: "PostgreSQL",
+        shortLabel: "DB",
         sublabel: "데이터 저장 위치",
         kind: "store",
         col: 1,
@@ -393,7 +398,7 @@ export const layered: Architecture = {
       "같은 업무 — 주문 생성 — 를 Java/Spring Boot와 JavaScript/Express로 구현합니다. 두 예제는 계층 구성과 호출 순서가 같고, 의존성을 연결하는 방식만 다릅니다. Spring은 컨테이너가 주입해 주고, Express 예제는 생성자 인자로 직접 넘깁니다.",
 
     howToRun:
-      "Java 예제는 OrderController → OrderService → OrderRepository 순으로 주입되며, 스프링 부트 애플리케이션을 띄우면 POST /orders가 열립니다. JavaScript 예제는 app.js에서 Repository → Service → Router 순으로 조립한 뒤 node app.js로 실행합니다. 저장소는 두 예제 모두 메모리 구현체를 사용하므로 DB 없이 바로 돌아갑니다. 실제 DB를 쓰면 트랜잭션·동시성·커넥션 풀이라는 변수가 추가되는데, 메모리 구현체에는 그게 전부 없습니다.",
+      "Java 예제는 OrderController → OrderService → OrderRepository 순으로 주입되며, 스프링 부트 애플리케이션을 띄우면 POST /orders가 열립니다. JavaScript 예제는 app.js에서 Repository → Service → Router 순으로 조립한 뒤 node app.js로 실행합니다. 실행하려면 생략한 요청 DTO, 상품 저장소, 도메인 모델과 예외 클래스를 함께 준비하세요. 메모리 저장소로는 실제 DB의 트랜잭션과 잠금 동작을 확인할 수 없습니다.",
     omitted: [
       "인증·인가 (어떤 쇼핑몰이 이 주문을 만들 권한이 있는지)",
       "동시성 제어 — 재고 확인과 차감 사이의 경쟁 상태를 막는 잠금",
@@ -477,7 +482,7 @@ public class OrderController {
           "이 파일에는 HTTP 타입도 SQL 문자열도 없습니다. 그래서 가짜 Repository만 끼워 넣으면 '한도 초과 시 거절'을 단위 테스트로 검증할 수 있습니다. 레이어드가 주는 가장 실질적인 이득이 이 지점입니다.",
         production:
           "재고 확인과 차감 사이에 동시성 제어가 없습니다. 운영에서는 조건부 UPDATE(UPDATE ... SET stock = stock - ? WHERE id = ? AND stock >= ?)로 차감하고 영향 행 수가 0이면 실패로 처리하거나, 비관적 잠금을 씁니다. 또한 알림 발송을 @Transactional 안에서 호출하면 외부 지연이 DB 커넥션을 붙잡으므로, 커밋 이후 발송하거나 아웃박스 테이블을 거쳐야 합니다.",
-        highlightLines: [28, 29, 30],
+        highlightLines: [29, 30, 40, 41, 51, 52],
         highlightNote:
           "트랜잭션 경계와 업무 규칙이 놓이는 계층입니다.",
         code: `package com.example.oms.business;
@@ -531,7 +536,7 @@ public class OrderService {
 
         // 업무 규칙 2: 한 건당 금액 한도.
         if (total > MAX_ORDER_AMOUNT) {
-            throw new OutOfStockException("주문 한도 초과: " + total);
+            throw new IllegalArgumentException("주문 한도 초과: " + total);
         }
 
         Order order = Order.create(command.mallId(), command.customerId(), lines, total);
@@ -554,6 +559,7 @@ public class OrderService {
       },
       {
         path: "persistence/OrderRepository.java + InMemoryOrderRepository.java",
+        treePaths: ["persistence/OrderRepository.java", "persistence/InMemoryOrderRepository.java"],
         lang: "java",
         does: "주문을 저장하고 조회하는 계약과, DB 없이 돌릴 수 있는 메모리 구현체입니다.",
         connects:
@@ -562,6 +568,8 @@ public class OrderService {
           "저장 기술이 인터페이스 뒤에 있습니다. 다만 레이어드에서는 이 인터페이스가 persistence 계층 '소속'이라, Service → persistence 방향의 의존은 그대로 남습니다. 인터페이스를 business나 domain 쪽으로 옮기면 그때부터 의존이 뒤집히고 헥사고날에 가까워집니다.",
         production:
           "ConcurrentHashMap에는 트랜잭션도 롤백도 없습니다. 실제 DB에서는 save 이후 예외가 나면 롤백되지만 이 구현체에서는 데이터가 남습니다. 즉 이 예제로는 트랜잭션 동작을 검증할 수 없습니다. 또한 조회가 늘어나면 메모리 구현체와 실제 쿼리의 성능 특성이 완전히 달라집니다.",
+        highlightLines: [7, 8, 9, 23, 28, 33],
+        highlightNote: "서비스는 OrderRepository의 두 메서드를 호출합니다. 메모리 구현체는 같은 계약을 Map으로 구현합니다.",
         code: `// ── OrderRepository.java : 계약 ────────────────────────
 package com.example.oms.persistence;
 
@@ -600,6 +608,7 @@ public class InMemoryOrderRepository implements OrderRepository {
       },
       {
         path: "domain/Order.java",
+        treePaths: ["domain/Order.java", "domain/OrderLine.java", "domain/OrderStatus.java"],
         lang: "java",
         does: "주문이라는 업무 개념과 그 불변 조건을 담습니다.",
         connects:
@@ -608,6 +617,8 @@ public class InMemoryOrderRepository implements OrderRepository {
           "create()가 상태를 PENDING으로 고정하고 금액을 받습니다. '생성 시점의 주문은 항상 PENDING'이라는 규칙이 도메인 쪽에 적혀 있다는 점이 중요합니다. 레이어드에서는 이 모델이 얇아지고 로직이 Service로 몰리는 경향이 있습니다.",
         production:
           "record는 불변이라 상태 전이를 표현하려면 새 인스턴스를 만들어야 합니다. 상태 전이가 복잡해지면 가변 엔티티나 상태 머신을 따로 두는 쪽이 읽기 쉽습니다. 금액을 long으로 다루고 있는데, 통화가 둘 이상이면 Money 타입이 필요합니다.",
+        highlightLines: [18, 19, 27, 33, 34, 37],
+        highlightNote: "주문 항목이 있어야 생성할 수 있고, 대기 중인 주문만 확정할 수 있습니다.",
         code: `package com.example.oms.domain;
 
 import java.time.Instant;
@@ -801,7 +812,7 @@ function createOrderService({ orderRepository, productRepository }) {
 
     // 업무 규칙 2: 한 건당 금액 한도.
     if (total > MAX_ORDER_AMOUNT) {
-      throw new OutOfStockError('주문 한도 초과: ' + total);
+      throw new TypeError('주문 한도 초과: ' + total);
     }
 
     const order = newOrder({
@@ -842,6 +853,8 @@ module.exports = { createOrderService };`,
           "같은 함수 이름(save, findById)을 유지하면 Service 코드를 한 줄도 건드리지 않고 구현을 바꿀 수 있습니다. 단, 이는 '인터페이스가 저장 기술의 세부사항을 흘리지 않을 때'만 성립합니다. findByQuery(sql) 같은 메서드를 추가하는 순간 이 효과는 사라집니다.",
         production:
           "JS에는 컴파일 타임에 계약을 강제할 장치가 없습니다. 구현체가 메서드 하나를 빠뜨려도 런타임에야 발견됩니다. JSDoc의 @typedef나 계약 테스트(두 구현체에 같은 테스트를 돌리는 것)로 보완합니다.",
+        highlightLines: [4, 7, 8, 10, 11],
+        highlightNote: "저장과 조회가 같은 Map을 사용합니다. 서비스는 저장 방식에 관여하지 않습니다.",
         code: `'use strict';
 
 function createInMemoryOrderRepository() {
@@ -892,7 +905,7 @@ module.exports = {
           "조립 지점이 하나뿐이면 구현을 바꾸는 작업이 이 파일 수정으로 끝납니다. Java 예제에서는 스프링이 이 일을 대신하지만, 구현이 둘 이상이면 결국 @Primary나 설정 클래스로 같은 결정을 명시해야 합니다.",
         production:
           "환경별 설정(개발=메모리, 운영=PostgreSQL)을 여기서 분기합니다. 애플리케이션이 커지면 awilix 같은 DI 컨테이너를 도입하기도 하지만, 조립 지점이 하나로 유지된다면 손으로 쓰는 편이 흐름을 읽기엔 더 낫습니다.",
-        highlightLines: [11, 18, 24],
+        highlightLines: [12, 13, 19, 24],
         highlightNote:
           "아래 계층부터 만들어 위 계층에 주입하는 조립 순서입니다.",
         code: `'use strict';

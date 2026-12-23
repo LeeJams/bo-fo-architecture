@@ -151,6 +151,7 @@ public class OrderRepository {
       {
         id: "tests",
         label: "Tests",
+        shortLabel: "테스트",
         sublabel: "가장자리",
         kind: "inbound",
         col: 0,
@@ -161,6 +162,7 @@ public class OrderRepository {
       {
         id: "infra",
         label: "JdbcOrderRepository",
+        shortLabel: "DB 구현",
         sublabel: "Infrastructure",
         kind: "outbound",
         col: 0,
@@ -171,6 +173,7 @@ public class OrderRepository {
       {
         id: "appsvc",
         label: "CreateOrderService",
+        shortLabel: "주문 처리",
         sublabel: "애플리케이션 서비스",
         kind: "core",
         col: 1,
@@ -181,6 +184,7 @@ public class OrderRepository {
       {
         id: "repoif",
         label: "OrderRepository",
+        shortLabel: "저장 계약",
         sublabel: "리포지토리 인터페이스",
         kind: "core",
         col: 2,
@@ -191,6 +195,7 @@ public class OrderRepository {
       {
         id: "domain",
         label: "Order · Product",
+        shortLabel: "도메인",
         sublabel: "Domain Model (중심)",
         kind: "domain",
         col: 2,
@@ -201,6 +206,7 @@ public class OrderRepository {
       {
         id: "db",
         label: "PostgreSQL",
+        shortLabel: "DB",
         sublabel: "외부",
         kind: "store",
         col: 3,
@@ -303,21 +309,21 @@ public class OrderRepository {
 
   directory: {
     tree: [
-      { path: "oms/", depth: 0, kind: "dir" },
-      { path: "core/", depth: 1, kind: "dir", note: "인프라 없이 빌드 가능해야 함" },
+      { path: "oms", depth: 0, kind: "dir" },
+      { path: "core", depth: 1, kind: "dir", note: "인프라 없이 빌드 가능해야 함" },
       { path: "domain/Order.java", depth: 2, kind: "file", note: "중심" },
       { path: "domain/OrderLine.java", depth: 2, kind: "file" },
       { path: "domain/Product.java", depth: 2, kind: "file" },
       { path: "repository/OrderRepository.java", depth: 2, kind: "file", note: "인터페이스" },
       { path: "repository/ProductRepository.java", depth: 2, kind: "file" },
       { path: "service/CreateOrderService.java", depth: 2, kind: "file" },
-      { path: "infrastructure/", depth: 1, kind: "dir", note: "가장자리. core를 참조" },
+      { path: "infrastructure", depth: 1, kind: "dir", note: "가장자리. core를 참조" },
       { path: "jdbc/JdbcOrderRepository.java", depth: 2, kind: "file" },
       { path: "jdbc/OrderRow.java", depth: 2, kind: "file" },
       { path: "notification/SmsNotifier.java", depth: 2, kind: "file" },
-      { path: "web/", depth: 1, kind: "dir", note: "가장자리" },
+      { path: "web", depth: 1, kind: "dir", note: "가장자리" },
       { path: "OrderController.java", depth: 2, kind: "file" },
-      { path: "test/", depth: 1, kind: "dir", note: "가장자리. 코어가 테스트를 모름" },
+      { path: "test", depth: 1, kind: "dir", note: "가장자리. 코어가 테스트를 모름" },
       { path: "CreateOrderServiceTest.java", depth: 2, kind: "file" },
     ],
     rationale: [
@@ -368,6 +374,7 @@ public class OrderRepository {
         files: [
       {
         path: "core/domain/Order.java",
+        treePaths: ["core/domain/Order.java", "core/domain/Product.java"],
         lang: "java",
         does:
           "Palermo가 말한 '조직에 대한 진실을 모델링하는 상태와 행위의 조합'입니다. 중심입니다.",
@@ -377,7 +384,7 @@ public class OrderRepository {
           "import가 JDK 표준뿐입니다. 재고 판정이 Product 안에, 주문 불변 조건이 Order 안에 있다는 점이 첫 번째 원칙 — '애플리케이션은 독립적인 객체 모델을 중심으로 만들어진다' — 의 실제 모습입니다. 이 모델이 getter 덩어리라면 폴더 구조가 어니언이어도 중심에 아무것도 없는 셈입니다.",
         production:
           "상태 전이가 많아지면 record의 불변성이 불편해집니다. 상태 머신을 별도로 두거나 가변 엔티티로 가는 선택지가 있고, 어느 쪽이든 중심에 있어야 한다는 점은 같습니다.",
-        highlightLines: [3, 4],
+        highlightLines: [4, 5, 6],
         highlightNote:
           "중심에 있는 파일의 import입니다. JDK 표준 외에는 없습니다.",
         code: `package com.example.oms.core.domain;
@@ -438,6 +445,11 @@ public record Product(String id, long price, int stock) {
       },
       {
         path: "core/repository/OrderRepository.java + core/service/CreateOrderService.java",
+        treePaths: [
+          "core/repository/OrderRepository.java",
+          "core/repository/ProductRepository.java",
+          "core/service/CreateOrderService.java",
+        ],
         lang: "java",
         does:
           "안쪽이 정의하는 인터페이스와, 그것을 사용하는 애플리케이션 서비스입니다.",
@@ -694,7 +706,7 @@ module.exports = { createOrderService };`,
           "infrastructure 파일이 core를 require하는 방향이 핵심입니다. 그리고 main.js의 주석을 보면 UI가 서비스를 건너뛰고 리포지토리를 직접 쓰는 경로도 어니언에서는 허용된다는 점을 확인할 수 있습니다. Palermo가 part 3에서 '바깥 계층은 어떤 안쪽 계층이든 직접 호출할 수 있다'고 한 부분입니다.",
         production:
           "건너뛰기 허용은 양날의 검입니다. 단순 조회에서는 불필요한 서비스 계층을 없애 주지만, 범위를 정하지 않으면 업무 규칙이 컨트롤러로 흩어집니다. 보통 '조회는 허용, 변경은 반드시 서비스를 거친다'로 선을 긋습니다.",
-        highlightLines: [4, 44, 45],
+        highlightLines: [4, 42, 43, 48],
         highlightNote:
           "바깥 구현이 core의 모델을 쓰고, 조립은 가장 바깥에서 합니다.",
         code: `// ── infrastructure/inMemoryRepositories.js ────────────
@@ -729,11 +741,14 @@ function createInMemoryProductRepository(seed) {
     },
   };
 }
+module.exports = { createInMemoryOrderRepository, createInMemoryProductRepository };
 
 // ── main.js (가장자리에서 조립) ────────────────────────
 'use strict';
 const express = require('express');
 const { createOrderService } = require('./core/service/createOrderService');
+const { createInMemoryOrderRepository, createInMemoryProductRepository } =
+  require('./infrastructure/inMemoryRepositories');
 
 const orderRepository = createInMemoryOrderRepository();
 const productRepository = createInMemoryProductRepository([

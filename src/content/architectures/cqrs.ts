@@ -146,6 +146,7 @@ export const cqrs: Architecture = {
       {
         id: "handler",
         label: "명령 처리기",
+        shortLabel: "명령 처리",
         sublabel: "규칙 적용",
         kind: "core",
         col: 1,
@@ -156,6 +157,7 @@ export const cqrs: Architecture = {
       {
         id: "domain",
         label: "주문 도메인 모델",
+        shortLabel: "주문 모델",
         sublabel: "쓰기 모델",
         kind: "domain",
         col: 2,
@@ -166,6 +168,7 @@ export const cqrs: Architecture = {
       {
         id: "wdb",
         label: "쓰기 저장소",
+        shortLabel: "쓰기 DB",
         sublabel: "정규화된 테이블",
         kind: "store",
         col: 3,
@@ -186,6 +189,7 @@ export const cqrs: Architecture = {
       {
         id: "readmodel",
         label: "주문 목록 뷰",
+        shortLabel: "목록 뷰",
         sublabel: "읽기 모델",
         kind: "domain",
         col: 2,
@@ -196,6 +200,7 @@ export const cqrs: Architecture = {
       {
         id: "rdb",
         label: "읽기 저장소",
+        shortLabel: "읽기 DB",
         sublabel: "같은 DB여도 됨",
         kind: "store",
         col: 3,
@@ -303,17 +308,17 @@ export const cqrs: Architecture = {
 
   directory: {
     tree: [
-      { path: "order/", depth: 0, kind: "dir" },
-      { path: "command/", depth: 1, kind: "dir", note: "쓰기 경로" },
+      { path: "order", depth: 0, kind: "dir" },
+      { path: "command", depth: 1, kind: "dir", note: "쓰기 경로" },
       { path: "PlaceOrderHandler.java", depth: 2, kind: "file" },
       { path: "CancelOrderHandler.java", depth: 2, kind: "file" },
-      { path: "domain/", depth: 1, kind: "dir", note: "쓰기 모델" },
+      { path: "domain", depth: 1, kind: "dir", note: "쓰기 모델" },
       { path: "Order.java", depth: 2, kind: "file" },
       { path: "OrderRepository.java", depth: 2, kind: "file" },
-      { path: "query/", depth: 1, kind: "dir", note: "읽기 경로" },
+      { path: "query", depth: 1, kind: "dir", note: "읽기 경로" },
       { path: "OrderListQueryService.java", depth: 2, kind: "file" },
       { path: "OrderListView.java", depth: 2, kind: "file", note: "읽기 모델" },
-      { path: "readmodel/", depth: 1, kind: "dir", note: "동기화" },
+      { path: "readmodel", depth: 1, kind: "dir", note: "동기화" },
       { path: "OrderListProjector.java", depth: 2, kind: "file" },
     ],
     rationale: [
@@ -364,6 +369,7 @@ export const cqrs: Architecture = {
         files: [
       {
         path: "order/command/CancelOrderHandler.java + order/domain/Order.java",
+        treePaths: ["order/command/CancelOrderHandler.java", "order/domain/Order.java"],
         lang: "java",
         does:
           "취소 명령을 받아 도메인 모델이 규칙을 판단하고 상태를 바꿉니다.",
@@ -373,7 +379,7 @@ export const cqrs: Architecture = {
           "세 가지를 보세요. ① 처리기가 데이터를 돌려주지 않습니다 — void입니다. 취소 후 화면을 갱신해야 하면 조회를 다시 합니다. ② 도메인 모델이 판단을 독점합니다. `canBeCancelled()`가 Order 안에 있고, 처리기는 그 결과를 쓸 뿐입니다. ③ 도메인 모델에 화면용 필드가 없습니다 — 고객 이름도 상품 이름도 없습니다. 필요한 것은 상태 전이 규칙뿐이고, 그래서 이 클래스가 작게 유지됩니다. 이것이 Fowler가 말한 '두 가지를 다 어중간하게 하는 모델'을 피하는 방법입니다.",
         production:
           "동시에 같은 주문에 명령이 들어오면 둘 다 성공해 버릴 수 있습니다. 낙관적 잠금(버전 필드)이 필요합니다. 그리고 상태 전이 규칙이 늘어나면 상태 기계로 분리하는 편이 읽기 쉽습니다.",
-        highlightLines: [15, 16, 17, 18, 39, 40, 41],
+        highlightLines: [18, 41, 42, 43, 45, 49, 50, 51],
         highlightNote:
           "취소해도 되는지를 읽기 모델이 아니라 도메인 모델이 판단하는 부분입니다.",
         code: `package com.example.oms.order.command;
@@ -433,6 +439,7 @@ public class Order {
       },
       {
         path: "order/query/OrderListQueryService.java + order/readmodel/OrderListProjector.java",
+        treePaths: ["order/query/OrderListQueryService.java", "order/readmodel/OrderListProjector.java"],
         lang: "java",
         does:
           "읽기 모델을 조회하고, 쓰기 변경을 읽기 모델에 반영합니다.",
@@ -442,7 +449,7 @@ public class Order {
           "조회 서비스에 도메인 import가 하나도 없다는 점이 핵심입니다 — Order 엔티티를 전혀 모르고, 뷰 테이블을 그대로 읽습니다. 그래서 목록 300건을 그리려고 엔티티 300개를 메모리에 올리지 않고, 조인도 없습니다. 프로젝터 쪽에서는 두 가지 방식을 나란히 보여 줍니다. 같은 트랜잭션 방식은 데이터가 항상 맞는 대신 쓰기 경로에 비용을 더하고, 이벤트 방식은 쓰기가 가벼운 대신 지연과 실패 복구를 다뤄야 합니다. 어느 쪽이 맞는지는 '사용자가 방금 바꾼 것이 즉시 보여야 하는가'가 정합니다.",
         production:
           "이벤트 방식에서는 읽기 모델을 처음부터 다시 만드는 수단이 반드시 필요합니다. 프로젝터에 버그가 있었거나 새 읽기 모델을 추가할 때 쓰기 저장소로부터 전체를 재구축할 수 있어야 하고, 이 수단이 없으면 작은 버그가 영구적인 데이터 불일치가 됩니다.",
-        highlightLines: [9, 10, 11, 12, 35, 36, 37, 38],
+        highlightLines: [15, 19, 46, 47, 48, 63, 67, 68, 69, 70],
         highlightNote:
           "조회 쪽이 도메인 모델을 거치지 않고 뷰 테이블을 바로 읽는 부분과, 읽기 모델을 갱신하는 두 방식 중 첫 번째입니다.",
         code: `package com.example.oms.order.query;
@@ -539,7 +546,7 @@ class EventDrivenOrderListProjector {
           "함수가 돌려주는 것이 데이터가 아니라 '성공했다'는 사실뿐이라는 점을 보세요. 그리고 이벤트 발행이 저장과 같은 트랜잭션 안에 있다는 점도 중요합니다 — 이것이 없으면 취소는 됐는데 읽기 모델이 영원히 갱신되지 않는 상태가 생깁니다. 이벤트 기반 투영을 쓴다면 아웃박스가 사실상 필수입니다.",
         production:
           "동시 취소 요청에 대한 낙관적 잠금이 필요합니다. 그리고 이미 취소된 주문에 대한 취소 요청을 오류로 다룰지 성공으로 다룰지 정해야 합니다 — 멱등성 관점에서는 성공으로 다루는 편이 다루기 쉽습니다.",
-        highlightLines: [14, 15, 16, 17],
+        highlightLines: [5, 15, 20, 21, 22],
         highlightNote:
           "상태 변경과 이벤트 기록을 같은 트랜잭션에 묶는 부분입니다.",
         code: `'use strict';
@@ -590,7 +597,7 @@ module.exports = { createCancelOrderHandler };`,
           "두 함수를 비교해 보세요. `searchFromView`는 미리 만들어 둔 뷰를 읽고, `searchByQuery`는 조회 시점에 조인으로 뽑습니다. 후자도 CQRS입니다 — 모델이 분리되어 있기 때문입니다. 도메인 엔티티를 쓰지 않고, 화면에 맞춘 전용 쿼리로 화면 모양 그대로의 결과를 만듭니다. 동기화가 아예 없으므로 지연도 없고 복구 수단도 필요 없습니다. 많은 프로젝트가 여기서 시작해도 충분하고, 조회 성능이 실제로 부족해질 때 비로소 뷰를 미리 만드는 쪽으로 옮기면 됩니다. Fowler의 경고를 생각하면 이 순서가 안전합니다.",
         production:
           "조회 시점 생성 방식은 쓰기 테이블을 읽으므로, 테이블 구조를 바꿀 때 이 쿼리도 함께 봐야 합니다. 그 결합을 줄이려면 뷰를 미리 만드는 쪽으로 가야 하고, 그것이 두 방식의 실질적인 차이입니다.",
-        highlightLines: [23, 24, 25, 26, 27],
+        highlightLines: [6, 9, 18, 23, 24, 25, 26, 27, 28],
         highlightNote:
           "조회 전용 SQL입니다. 명령 쪽 모델을 거치지 않습니다.",
         code: `'use strict';

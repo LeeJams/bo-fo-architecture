@@ -127,6 +127,7 @@ export const serverless: Architecture = {
       {
         id: "client",
         label: "모바일 앱 · 웹",
+        shortLabel: "앱 · 웹",
         sublabel: "리치 클라이언트",
         kind: "external",
         col: 0,
@@ -147,6 +148,7 @@ export const serverless: Architecture = {
       {
         id: "gateway",
         label: "API 게이트웨이",
+        shortLabel: "게이트웨이",
         sublabel: "HTTP → 함수 호출",
         kind: "inbound",
         col: 1,
@@ -167,6 +169,7 @@ export const serverless: Architecture = {
       {
         id: "fn-query",
         label: "주문 조회 함수",
+        shortLabel: "주문 조회",
         sublabel: "ephemeral",
         kind: "core",
         col: 2,
@@ -177,6 +180,7 @@ export const serverless: Architecture = {
       {
         id: "fn-notify",
         label: "알림 발송 함수",
+        shortLabel: "알림 발송",
         sublabel: "ephemeral",
         kind: "core",
         col: 2,
@@ -187,6 +191,7 @@ export const serverless: Architecture = {
       {
         id: "fn-image",
         label: "이미지 처리 함수",
+        shortLabel: "이미지 처리",
         sublabel: "ephemeral",
         kind: "core",
         col: 2,
@@ -207,6 +212,7 @@ export const serverless: Architecture = {
       {
         id: "objstore",
         label: "객체 저장소",
+        shortLabel: "파일 저장",
         sublabel: "외부 상태 + 트리거",
         kind: "store",
         col: 3,
@@ -308,19 +314,20 @@ export const serverless: Architecture = {
 
   directory: {
     tree: [
-      { path: "functions/", depth: 0, kind: "dir", note: "함수별 폴더" },
-      { path: "placeOrder/", depth: 1, kind: "dir" },
+      { path: "functions", depth: 0, kind: "dir", note: "함수별 폴더" },
+      { path: "placeOrder", depth: 1, kind: "dir" },
       { path: "handler.js", depth: 2, kind: "file", note: "진입점" },
-      { path: "notify/", depth: 1, kind: "dir" },
+      { path: "notify", depth: 1, kind: "dir" },
       { path: "handler.js", depth: 2, kind: "file" },
-      { path: "resizeImage/", depth: 1, kind: "dir" },
+      { path: "resizeImage", depth: 1, kind: "dir" },
       { path: "handler.js", depth: 2, kind: "file" },
-      { path: "shared/", depth: 0, kind: "dir", note: "함수 간 공유 코드" },
-      { path: "domain/", depth: 1, kind: "dir", note: "업무 규칙 — 제공자 SDK 없음" },
+      { path: "shared", depth: 0, kind: "dir", note: "함수 간 공유 코드" },
+      { path: "domain", depth: 1, kind: "dir", note: "업무 규칙 — 제공자 SDK 없음" },
       { path: "order.js", depth: 2, kind: "file" },
-      { path: "adapters/", depth: 1, kind: "dir", note: "SDK를 감싼 부분" },
+      { path: "notificationService.js", depth: 2, kind: "file" },
+      { path: "adapters", depth: 1, kind: "dir", note: "SDK를 감싼 부분" },
       { path: "orderRepository.js", depth: 2, kind: "file" },
-      { path: "infra/", depth: 0, kind: "dir", note: "설정이 곧 구조" },
+      { path: "infra", depth: 0, kind: "dir", note: "설정이 곧 구조" },
       { path: "serverless.yml", depth: 1, kind: "file", note: "함수·트리거·권한" },
     ],
     rationale: [
@@ -380,7 +387,7 @@ export const serverless: Architecture = {
           "핸들러가 얇다는 점이 핵심입니다. 제공자가 주는 이벤트 형식은 이 파일에서 끝나고, 그 아래는 평범한 Java 코드입니다. 그래서 알림 규칙을 테스트할 때 제공자 런타임이 필요 없습니다. 또 하나 — 생성자가 아니라 정적 초기화 블록에서 의존성을 만드는 모양을 보세요. 인스턴스가 재사용될 때 이 부분을 건너뛸 수 있어 첫 호출 외에는 빨라지지만, 재사용을 '보장'으로 여기면 안 됩니다. 재사용되는 경우에도 이전 호출의 데이터가 남아 있을 수 있으므로, 여기에 요청별 상태를 두면 다른 주문의 정보가 섞입니다.",
         production:
           "실제로는 제공자가 정의한 이벤트 타입과 핸들러 인터페이스를 써야 합니다. 그리고 실행 시간 한도, 동시 실행 수 제한, 재시도 정책, 실패한 메시지를 따로 모으는 설정이 필요한데 그 대부분이 코드가 아니라 인프라 설정에 있습니다.",
-        highlightLines: [13, 14, 15, 16, 31, 32],
+        highlightLines: [16, 17, 18, 19, 21, 22, 23, 28],
         highlightNote:
           "인스턴스 재사용을 전제로 둘 수 있는 것과 두면 안 되는 것을 가르는 자리입니다.",
         code: `package com.example.oms.functions.notify;
@@ -430,9 +437,9 @@ public class NotifyHandler {
           "함수가 사라진다는 전제가 코드에 그대로 나타납니다. ① 상태를 들고 있지 않습니다 — 필요한 것은 매번 저장소에서 읽습니다. ② 멱등성을 스스로 책임집니다 — 이미 보냈는지 기록으로 확인합니다. ③ 기록을 먼저 남기고 보냅니다 — 반대 순서라면 발송 후 기록 전에 함수가 죽었을 때 재시도가 또 보냅니다. 그런데 이 순서에도 틈이 있습니다. 기록은 남았는데 발송이 실패하면 알림이 영영 안 갑니다. 어느 쪽 실패가 덜 나쁜지는 업무가 정합니다 — 결제 알림은 중복이 낫고, 마케팅 알림은 누락이 낫습니다.",
         production:
           "발송 실패 시의 재시도와 포기 기준이 필요합니다. 그리고 기록과 발송이 한 트랜잭션이 아니라는 점은 어떤 순서로도 남으므로, 중요한 알림이라면 발송 상태를 따로 추적하고 미발송분을 주기적으로 확인하는 장치가 필요합니다.",
-        highlightLines: [19, 20, 21, 22, 23],
+        highlightLines: [22, 23, 35, 36, 37],
         highlightNote:
-          "같은 메시지가 두 번 와도 두 번 보내지 않는 부분입니다.",
+          "발송 완료 기록을 확인해 이미 처리한 메시지를 건너뜁니다. 전송과 완료 기록 사이에는 중복 가능성이 남습니다.",
         code: `package com.example.oms.shared.domain;
 
 /**
@@ -453,7 +460,7 @@ public class NotificationService {
     }
 
     public void notifyOrderPlaced(OrderPlaced event, String idempotencyKey) {
-        // 같은 메시지가 두 번 와도 두 번 보내지 않는다.
+        // 발송 완료가 기록된 메시지는 건너뛴다. 동시 처리에는 별도 잠금이 필요하다.
         if (sendLog.alreadySent(idempotencyKey)) {
             return;
         }
@@ -464,9 +471,9 @@ public class NotificationService {
             return;
         }
 
-        // 기록을 먼저 남긴다.
-        // 반대 순서라면 발송 후 기록 전에 함수가 죽었을 때
-        // 재시도가 또 보낸다.
+        // 진행 중과 완료를 구분한다.
+        // 전송 직후 장애가 나면 완료 표시가 누락될 수 있어서
+        // 메일 제공자에게도 같은 멱등성 키를 전달하는 편이 안전하다.
         sendLog.markSending(idempotencyKey);
         mail.send(customer.email(), OrderMailTemplate.of(event));
         sendLog.markSent(idempotencyKey);
@@ -491,7 +498,7 @@ public class NotificationService {
           "모듈 최상단에서 의존성을 한 번 만들고, handler는 요청마다 호출됩니다. 인스턴스가 재사용되면 상단 코드는 다시 실행되지 않습니다. 이것이 성능에는 도움이 되지만 함정이기도 합니다 — 최상단에 `let lastOrderId` 같은 변수를 두면, 재사용될 때 이전 호출의 값이 남아 다음 주문 처리에 섞입니다. 매번 새로 시작하는 로컬 테스트에서는 놓치기 쉽습니다.",
         production:
           "제공자의 실제 이벤트 형식에 맞춰야 하고, 부분 실패 처리(한 배치에서 일부만 실패했을 때 어느 메시지를 재시도할지)를 제공자 규약대로 반환해야 합니다.",
-        highlightLines: [6, 7, 8, 9],
+        highlightLines: [9, 11, 12, 14, 16, 22],
         highlightNote:
           "모듈 최상단은 인스턴스가 재사용되면 다시 실행되지 않습니다. 요청별 상태를 두면 안 되는 자리입니다.",
         code: `'use strict';
@@ -508,8 +515,8 @@ async function handler(event) {
   const failures = [];
 
   for (const record of event.Records) {
-    const payload = JSON.parse(record.body);
     try {
+      const payload = JSON.parse(record.body);
       // messageId가 멱등성 키. 큐는 같은 메시지를 두 번 줄 수 있다.
       await service.notifyOrderPlaced(payload, record.messageId);
     } catch (err) {
@@ -535,7 +542,7 @@ module.exports = { handler };`,
           "의존성을 함수 인자로 받는 것이 JavaScript에서의 명시적 주입입니다. 덕분에 테스트에서 가짜 저장소와 가짜 발송기를 넣어 규칙만 검증할 수 있고, 제공자 환경 없이 돌아갑니다. 서버리스에서 이 분리의 가치가 특히 큰 이유는, 함수 환경에서의 테스트가 느리고 번거롭기 때문입니다.",
         production:
           "읽기와 쓰기가 여러 번 일어나는 동안 다른 호출이 끼어들 수 있습니다. 동시에 같은 메시지가 두 번 전달되면 alreadySent 검사를 둘 다 통과할 수 있으므로, 실제로는 저장소의 조건부 쓰기(없을 때만 생성)로 중복을 막아야 합니다.",
-        highlightLines: [8, 9, 10],
+        highlightLines: [8, 9, 19, 20, 21],
         highlightNote:
           "발송 기록으로 중복을 거르는 부분입니다.",
         code: `'use strict';
@@ -575,7 +582,7 @@ module.exports = { createNotificationService };`,
       },
       {
         path: "infra/serverless.yml",
-        lang: "text",
+        lang: "yaml",
         does:
           "함수와 트리거를 선언합니다. 이 파일이 시스템 구조의 절반입니다.",
         connects:
@@ -584,7 +591,7 @@ module.exports = { createNotificationService };`,
           "코드를 아무리 읽어도 '주문이 생기면 알림이 간다'는 사실을 알 수 없습니다. 그 연결이 여기 있기 때문입니다. 서버 애플리케이션이었다면 라우팅과 리스너 등록이 코드에 있어 추적할 수 있지만, 서버리스에서는 설정이 그 역할을 합니다. 그래서 이 파일을 코드와 같은 저장소에 두고 같은 리뷰를 거치는 것이 중요합니다. 권한을 함수마다 따로 주는 부분도 보세요 — 알림 함수는 주문 테이블을 쓸 수 없습니다. 모놀리스에서는 모든 코드가 같은 DB 계정을 쓰므로 이런 구분이 어렵습니다.",
         production:
           "실제 문법은 쓰는 도구와 제공자에 따라 다릅니다. 그리고 여기 적힌 실행 시간 한도와 동시 실행 수는 예시 값이며, 실제 허용 범위는 제공자의 최신 문서로 확인해야 합니다.",
-        highlightLines: [11, 12, 13, 24, 25, 26],
+        highlightLines: [12, 13, 14, 27, 28, 29],
         highlightNote:
           "권한을 함수 단위로 좁히는 부분입니다. 모놀리스와 실제로 달라지는 지점입니다.",
         code: `# 함수와 트리거 선언 — 코드에는 없는 연결이 여기 있다.

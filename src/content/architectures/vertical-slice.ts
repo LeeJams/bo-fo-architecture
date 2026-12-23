@@ -146,6 +146,7 @@ public class OrderService {
       {
         id: "router",
         label: "라우터 / 진입점",
+        shortLabel: "진입점",
         sublabel: "얇은 연결",
         kind: "inbound",
         col: 0,
@@ -156,6 +157,7 @@ public class OrderService {
       {
         id: "create",
         label: "createOrder",
+        shortLabel: "주문 생성",
         sublabel: "슬라이스 · 복잡",
         kind: "core",
         col: 1,
@@ -166,6 +168,7 @@ public class OrderService {
       {
         id: "cancel",
         label: "cancelOrder",
+        shortLabel: "주문 취소",
         sublabel: "슬라이스 · 중간",
         kind: "core",
         col: 1,
@@ -176,6 +179,7 @@ public class OrderService {
       {
         id: "list",
         label: "listOrders",
+        shortLabel: "주문 목록",
         sublabel: "슬라이스 · 단순",
         kind: "core",
         col: 1,
@@ -186,6 +190,7 @@ public class OrderService {
       {
         id: "domain",
         label: "Order · Product",
+        shortLabel: "도메인",
         sublabel: "공유 도메인",
         kind: "domain",
         col: 2,
@@ -196,6 +201,7 @@ public class OrderService {
       {
         id: "shared",
         label: "db · errors · auth",
+        shortLabel: "공통 코드",
         sublabel: "공유 커널",
         kind: "outbound",
         col: 2,
@@ -206,6 +212,7 @@ public class OrderService {
       {
         id: "db",
         label: "PostgreSQL",
+        shortLabel: "DB",
         sublabel: "외부",
         kind: "store",
         col: 3,
@@ -311,19 +318,19 @@ public class OrderService {
 
   directory: {
     tree: [
-      { path: "src/", depth: 0, kind: "dir" },
-      { path: "features/", depth: 1, kind: "dir", note: "기능별 슬라이스" },
-      { path: "createOrder/", depth: 2, kind: "dir" },
+      { path: "src", depth: 0, kind: "dir" },
+      { path: "features", depth: 1, kind: "dir", note: "기능별 슬라이스" },
+      { path: "createOrder", depth: 2, kind: "dir" },
       { path: "CreateOrderRequest.java", depth: 3, kind: "file" },
       { path: "CreateOrderHandler.java", depth: 3, kind: "file" },
       { path: "CreateOrderResponse.java", depth: 3, kind: "file" },
       { path: "OrderWriteStore.java", depth: 3, kind: "file", note: "이 슬라이스 전용 저장" },
-      { path: "cancelOrder/", depth: 2, kind: "dir" },
+      { path: "cancelOrder", depth: 2, kind: "dir" },
       { path: "CancelOrderHandler.java", depth: 3, kind: "file", note: "짧아도 괜찮음" },
-      { path: "listOrders/", depth: 2, kind: "dir" },
+      { path: "listOrders", depth: 2, kind: "dir" },
       { path: "ListOrdersHandler.java", depth: 3, kind: "file", note: "쿼리를 직접 가짐" },
       { path: "OrderSummary.java", depth: 3, kind: "file" },
-      { path: "shared/", depth: 1, kind: "dir", note: "작게 유지해야 함" },
+      { path: "shared", depth: 1, kind: "dir", note: "작게 유지해야 함" },
       { path: "domain/Order.java", depth: 2, kind: "file" },
       { path: "domain/Product.java", depth: 2, kind: "file" },
       { path: "db/Database.java", depth: 2, kind: "file" },
@@ -454,6 +461,7 @@ public record CreateOrderResponse(String orderId, long totalAmount, String statu
       },
       {
         path: "features/listOrders/ListOrdersHandler.java",
+        treePaths: ["features/listOrders/ListOrdersHandler.java", "features/listOrders/OrderSummary.java"],
         lang: "java",
         does:
           "주문 목록 조회 슬라이스입니다. 도메인 모델을 거치지 않고 필요한 컬럼만 읽습니다.",
@@ -463,7 +471,7 @@ public record CreateOrderResponse(String orderId, long totalAmount, String statu
           "같은 애플리케이션 안에서 createOrder와 완전히 다른 방식으로 구현되어 있다는 점이 핵심입니다. 레이어드라면 둘 다 Controller → Service → Repository를 지나야 했습니다. Bogard가 \"each of our vertical slices can decide for itself\"라고 한 자유가 이것입니다. 대신 이 슬라이스는 Order 도메인의 규칙을 전혀 적용하지 않으므로, 상태를 바꾸는 작업을 여기 넣으면 안 됩니다.",
         production:
           "페이징과 정렬이 없습니다. 또 조회 전용 모델이 쓰기 모델과 어긋날 수 있다는 점을 팀이 알고 있어야 합니다. 이 분리가 더 커지면 CQRS로 가는 길목입니다.",
-        highlightLines: [10, 11, 12, 35, 36],
+        highlightLines: [20, 21, 22, 24, 36, 37],
         highlightNote:
           "도메인 모델도 리포지토리도 거치지 않고, 화면이 필요로 하는 모양으로 바로 읽는 부분입니다.",
         code: `package com.example.oms.features.listOrders;

@@ -206,6 +206,7 @@ function OrderListPage() {
       {
         id: "page",
         label: "OrderListPage",
+        shortLabel: "주문 목록",
         sublabel: "상태 보유 · 데이터 수집",
         kind: "core",
         col: 1,
@@ -217,6 +218,7 @@ function OrderListPage() {
       {
         id: "api",
         label: "/api/orders",
+        shortLabel: "주문 API",
         sublabel: "서버",
         kind: "external",
         col: 3,
@@ -227,6 +229,7 @@ function OrderListPage() {
       {
         id: "filters",
         label: "OrderFilters",
+        shortLabel: "필터",
         sublabel: "값 + 콜백",
         kind: "inbound",
         col: 0,
@@ -237,6 +240,7 @@ function OrderListPage() {
       {
         id: "table",
         label: "OrderTable",
+        shortLabel: "주문 표",
         sublabel: "orders 배열",
         kind: "domain",
         col: 1,
@@ -248,6 +252,7 @@ function OrderListPage() {
       {
         id: "pager",
         label: "Pagination",
+        shortLabel: "쪽 이동",
         sublabel: "현재 쪽 + 콜백",
         kind: "inbound",
         col: 3,
@@ -258,6 +263,7 @@ function OrderListPage() {
       {
         id: "row",
         label: "OrderRow",
+        shortLabel: "주문 행",
         sublabel: "order 하나",
         kind: "domain",
         col: 1,
@@ -269,6 +275,7 @@ function OrderListPage() {
       {
         id: "badge",
         label: "StockBadge",
+        shortLabel: "재고 배지",
         sublabel: "boolean",
         kind: "store",
         col: 0,
@@ -279,6 +286,7 @@ function OrderListPage() {
       {
         id: "tag",
         label: "StatusTag",
+        shortLabel: "상태 태그",
         sublabel: "status 문자열",
         kind: "store",
         col: 1,
@@ -289,6 +297,7 @@ function OrderListPage() {
       {
         id: "money",
         label: "Money",
+        shortLabel: "금액",
         sublabel: "number",
         kind: "store",
         col: 2,
@@ -418,9 +427,9 @@ function OrderListPage() {
 
   directory: {
     tree: [
-      { path: "src/", depth: 0, kind: "dir" },
+      { path: "src", depth: 0, kind: "dir" },
       {
-        path: "pages/",
+        path: "pages",
         depth: 1,
         kind: "dir",
         note: "라우트 하나에 파일 하나. 데이터를 모으고 배치를 정합니다.",
@@ -428,13 +437,13 @@ function OrderListPage() {
       { path: "OrderListPage.jsx", depth: 2, kind: "file" },
       { path: "OrderDetailPage.jsx", depth: 2, kind: "file" },
       {
-        path: "components/",
+        path: "components",
         depth: 1,
         kind: "dir",
         note: "화면 조각. 아래로 갈수록 작고 많이 쓰입니다.",
       },
       {
-        path: "order/",
+        path: "order",
         depth: 2,
         kind: "dir",
         note: "주문이라는 개념을 아는 조각들.",
@@ -443,7 +452,7 @@ function OrderListPage() {
       { path: "OrderRow.jsx", depth: 3, kind: "file" },
       { path: "OrderFilters.jsx", depth: 3, kind: "file" },
       {
-        path: "ui/",
+        path: "ui",
         depth: 2,
         kind: "dir",
         note: "업무 개념을 모르는 조각들. 주문을 몰라도 동작합니다.",
@@ -453,7 +462,7 @@ function OrderListPage() {
       { path: "Money.jsx", depth: 3, kind: "file" },
       { path: "Pagination.jsx", depth: 3, kind: "file" },
       {
-        path: "api/",
+        path: "api",
         depth: 1,
         kind: "dir",
         note: "서버와 말하는 코드. 컴포넌트 밖에 둡니다.",
@@ -487,7 +496,7 @@ function OrderListPage() {
     intro:
       "같은 화면 — 판매자 주문 목록 — 을 React와 Vue로 만듭니다. 두 예제는 쪼갠 단위와 값이 흐르는 방향이 같고, 부모에게 신호를 보내는 문법만 다릅니다. React는 함수를 props로 내려보내고, Vue는 emit으로 이벤트를 올려 보냅니다. 어느 쪽이든 '값은 아래로, 신호는 위로'는 같습니다.",
     howToRun:
-      "React 예제는 OrderListPage가 최상위이고, OrderFilters·OrderTable·Pagination을 자식으로 둡니다. Vue 예제도 같은 구성이며 OrderListPage.vue가 최상위입니다. 두 예제 모두 /api/orders 를 부르므로, 서버 없이 보려면 그 호출을 고정된 배열을 돌려주는 함수로 바꾸면 됩니다. 상태 관리 라이브러리는 쓰지 않습니다 — 이 페이지의 주제가 아니기 때문입니다.",
+      "React 예제는 OrderListPage가 최상위이고, OrderFilters·OrderTable·Pagination을 자식으로 둡니다. Vue 예제도 같은 구성이며 OrderListPage.vue가 최상위입니다. 두 예제 모두 /api/orders 를 부르므로, 서버 없이 보려면 그 호출을 { orders, totalPages } 객체를 반환하는 비동기 함수로 바꾸면 됩니다. 상태 관리 라이브러리는 쓰지 않습니다 — 이 페이지의 주제가 아니기 때문입니다.",
     tracks: [
       {
         id: "react",
@@ -496,8 +505,8 @@ function OrderListPage() {
         files: [
           {
             path: "pages/OrderListPage.jsx",
-            lang: "javascript",
-            highlightLines: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20],
+            lang: "jsx",
+            highlightLines: [12, 13, 14, 15, 16, 18, 19, 44, 45],
             highlightNote:
               "이 화면에서 '지금 무엇이 보이는가'를 정하는 값이 전부 이 한 곳에 있다는 점입니다. 자식들은 이 값을 받아서 그리기만 합니다.",
             code: `import { useEffect, useState } from 'react';
@@ -518,17 +527,22 @@ export function OrderListPage() {
     totalPages: 1,     // 자식에서 orders.map 이 터지지 않도록.
   });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setError(null);
 
     fetchOrders({ ...filters, page }).then((data) => {
       // 느린 응답이 나중에 도착해 새 결과를 덮는 것을 막습니다.
       // 컴포넌트를 나눈다고 이 문제가 사라지지는 않습니다.
       if (cancelled) return;
       setResult(data);
-      setLoading(false);
+    }).catch((err) => {
+      if (!cancelled) setError(err);
+    }).finally(() => {
+      if (!cancelled) setLoading(false);
     });
 
     return () => {
@@ -548,7 +562,8 @@ export function OrderListPage() {
 
       <OrderFilters value={filters} onChange={handleFilterChange} />
 
-      <OrderTable orders={result.orders} loading={loading} />
+      {error ? <p role="alert">주문을 불러오지 못했습니다.</p>
+        : <OrderTable orders={result.orders} loading={loading} />}
 
       <Pagination
         page={page}
@@ -569,8 +584,9 @@ export function OrderListPage() {
           },
           {
             path: "components/order/OrderTable.jsx + OrderRow.jsx",
-            lang: "javascript",
-            highlightLines: [11, 12, 13, 29, 30, 31, 32, 33],
+            treePaths: ["components/order/OrderTable.jsx", "components/order/OrderRow.jsx"],
+            lang: "jsx",
+            highlightLines: [23, 24, 36, 38, 46, 52],
             highlightNote:
               "표는 줄이 어떻게 생겼는지 모르고, 줄은 자기가 몇 번째인지 모릅니다. 각자 자기 책임만 아는 지점입니다.",
             code: `// ── components/order/OrderTable.jsx ───────────────────
@@ -640,8 +656,13 @@ export function OrderRow({ order }) {
           },
           {
             path: "components/ui/StockBadge.jsx + StatusTag.jsx",
-            lang: "javascript",
-            highlightLines: [4, 5, 6, 7, 8, 9, 10, 25, 26],
+            treePaths: [
+              "components/ui/StockBadge.jsx",
+              "components/ui/StatusTag.jsx",
+              "components/ui/Money.jsx",
+            ],
+            lang: "jsx",
+            highlightLines: [8, 13, 14, 15, 16, 20, 24, 28],
             highlightNote:
               "색만으로 뜻을 전하지 않고 글자를 함께 두는 부분, 그리고 상태 코드와 한국어 라벨의 대응이 프로젝트에서 한 곳에만 있는 부분입니다.",
             code: `// ── components/ui/StockBadge.jsx ──────────────────────
@@ -696,8 +717,8 @@ export function Money({ amount }) {
         files: [
           {
             path: "pages/OrderListPage.vue",
-            lang: "javascript",
-            highlightLines: [9, 10, 11, 12, 13, 14, 15, 36, 37, 38],
+            lang: "vue",
+            highlightLines: [10, 11, 12, 13, 34, 35, 36, 46, 54],
             highlightNote:
               "React 예제와 같은 자리에 같은 상태가 있다는 점, 그리고 자식의 신호를 받아 값을 바꾸는 쪽도 똑같이 부모라는 점입니다.",
             code: `<script setup>
@@ -713,6 +734,7 @@ const filters = reactive({ mallId: 'all', status: 'all', keyword: '' });
 const page = ref(1);
 const result = ref({ orders: [], totalPages: 1 });
 const loading = ref(true);
+const error = ref(null);
 
 watchEffect((onCleanup) => {
   let cancelled = false;
@@ -721,10 +743,14 @@ watchEffect((onCleanup) => {
   });
 
   loading.value = true;
+  error.value = null;
   fetchOrders({ ...filters, page: page.value }).then((data) => {
     if (cancelled) return;
     result.value = data;
-    loading.value = false;
+  }).catch((err) => {
+    if (!cancelled) error.value = err;
+  }).finally(() => {
+    if (!cancelled) loading.value = false;
   });
 });
 
@@ -742,7 +768,8 @@ function handleFilterChange(patch) {
          React 의 props/콜백과 같은 방향입니다. -->
     <OrderFilters :value="filters" @change="handleFilterChange" />
 
-    <OrderTable :orders="result.orders" :loading="loading" />
+    <p v-if="error" role="alert">주문을 불러오지 못했습니다.</p>
+    <OrderTable v-else :orders="result.orders" :loading="loading" />
 
     <Pagination
       :page="page"
@@ -762,8 +789,8 @@ function handleFilterChange(patch) {
           },
           {
             path: "components/order/OrderRow.vue + ui/StatusTag.vue",
-            lang: "javascript",
-            highlightLines: [5, 6, 7, 8, 30, 31, 32],
+            lang: "vue",
+            highlightLines: [10, 34, 35, 36, 37, 40, 45],
             highlightNote:
               "자식이 받는 값의 모양을 defineProps 로 못 박는 부분과, 상태 코드 대응표가 역시 한 파일에만 있는 부분입니다.",
             code: `<!-- ── components/order/OrderRow.vue ────────────────── -->

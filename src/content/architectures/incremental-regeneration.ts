@@ -185,6 +185,7 @@ $ npm run build
       {
         id: "fresh",
         label: "아직 신선하면",
+        shortLabel: "신선함",
         sublabel: "그대로 제공",
         kind: "outbound",
         col: 0,
@@ -195,6 +196,7 @@ $ npm run build
       {
         id: "stale",
         label: "낡았으면",
+        shortLabel: "만료",
         sublabel: "옛 것을 먼저 제공",
         kind: "domain",
         col: 1,
@@ -205,6 +207,7 @@ $ npm run build
       {
         id: "regen",
         label: "뒤에서 다시 만들기",
+        shortLabel: "백그라운드 재생성",
         sublabel: "응답과 무관하게",
         kind: "core",
         col: 2,
@@ -216,6 +219,7 @@ $ npm run build
       {
         id: "miss",
         label: "아예 없으면",
+        shortLabel: "캐시 없음",
         sublabel: "그 자리에서 만들어 제공",
         kind: "inbound",
         col: 0,
@@ -360,22 +364,22 @@ $ npm run build
 
   directory: {
     tree: [
-      { path: "app/", depth: 0, kind: "dir" },
-      { path: "guides/[slug]/", depth: 1, kind: "dir" },
+      { path: "app", depth: 0, kind: "dir" },
+      { path: "guides/[slug]", depth: 1, kind: "dir" },
       {
         path: "page.tsx",
         depth: 2,
         kind: "file",
         note: "유효 기간과 미리 만들 목록이 여기 있습니다.",
       },
-      { path: "api/revalidate/", depth: 1, kind: "dir" },
+      { path: "api/revalidate", depth: 1, kind: "dir" },
       {
         path: "route.ts",
         depth: 2,
         kind: "file",
         note: "직접 무효화 입구. 인증이 반드시 필요합니다.",
       },
-      { path: "lib/", depth: 0, kind: "dir" },
+      { path: "lib", depth: 0, kind: "dir" },
       {
         path: "cache-tags.ts",
         depth: 1,
@@ -426,7 +430,7 @@ $ npm run build
           {
             path: "lib/isrCache.js",
             lang: "javascript",
-            highlightLines: [16, 17, 18, 19, 20, 21, 22],
+            highlightLines: [11, 12, 13, 14, 17, 22, 23, 24, 36],
             highlightNote:
               "'낡음'을 '없음'과 다르게 다루는 지점입니다. 이 몇 줄이 이 방식의 전부이고, 나머지는 운영상의 세부입니다.",
             code: `'use strict';
@@ -490,7 +494,7 @@ module.exports = { createIsrCache };`,
           {
             path: "server.js",
             lang: "javascript",
-            highlightLines: [20, 21, 22, 23, 24],
+            highlightLines: [17, 23, 24, 25, 26, 30],
             highlightNote:
               "무효화 입구에 인증이 필요한 이유가 드러나는 부분입니다. 열려 있으면 누구나 재생성을 유발할 수 있습니다.",
             code: `import { createServer } from 'node:http';
@@ -515,7 +519,8 @@ createServer(async (req, res) => {
     // 그러면 미리 만들어 두는 이점이 사라집니다.
     // 토큰 비교는 길이가 같을 때 시간이 일정한 방식으로
     // 해야 하지만, 여기서는 단순화했습니다.
-    if (req.headers['x-revalidate-token'] !== process.env.REVALIDATE_TOKEN) {
+    const token = process.env.REVALIDATE_TOKEN;
+    if (!token || req.headers['x-revalidate-token'] !== token) {
       res.statusCode = 401;
       return res.end('unauthorized');
     }
@@ -547,7 +552,7 @@ createServer(async (req, res) => {
           {
             path: "app/guides/[slug]/page.tsx",
             lang: "tsx",
-            highlightLines: [4, 5, 6, 7, 8, 14, 15, 16, 17],
+            highlightLines: [9, 11, 17, 18],
             highlightNote:
               "유효 기간을 정하는 한 줄과, 미리 만들 목록을 '전부'에서 '일부'로 줄이는 부분입니다. 두 번째를 빠뜨리면 빌드 시간 문제가 그대로 남습니다.",
             code: `import { getGuide, getPopularSlugs } from "@/lib/guides";
@@ -597,17 +602,17 @@ export default async function GuidePage({
           },
           {
             path: "app/api/revalidate/route.ts",
-            lang: "tsx",
-            highlightLines: [11, 12, 13, 14, 15, 16],
+            lang: "typescript",
+            highlightLines: [17, 18, 20],
             highlightNote:
-              "시간을 기다리지 않고 즉시 반영하는 지점입니다. 태그를 쓰면 경로를 일일이 알 필요가 없어집니다.",
+              "태그나 경로를 무효화하면 다음 요청에서 해당 데이터를 다시 가져옵니다.",
             code: `import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { guideTags } from "@/lib/cache-tags";
 
 export async function POST(request: Request) {
   const token = request.headers.get("x-revalidate-token");
-  if (token !== process.env.REVALIDATE_TOKEN) {
+  if (!token || token !== process.env.REVALIDATE_TOKEN) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
@@ -618,7 +623,7 @@ export async function POST(request: Request) {
   // 공통 머리말처럼 모든 가이드에 걸친 변경도
   // 한 번에 처리됩니다 — 경로 4,000개를 나열할 필요가 없습니다.
   if (scope === "all") {
-    revalidateTag(guideTags.all);
+    revalidateTag(guideTags.all, { expire: 0 });
   } else {
     revalidatePath(\`/guides/\${slug}\`);
   }

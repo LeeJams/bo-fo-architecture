@@ -157,6 +157,7 @@ export const progressiveEnhancement: Architecture = {
       {
         id: "html",
         label: "① 기준선",
+        shortLabel: "기준선",
         sublabel: "HTML · 링크 · form",
         kind: "domain",
         col: 0,
@@ -168,6 +169,7 @@ export const progressiveEnhancement: Architecture = {
       {
         id: "css",
         label: "② 표현",
+        shortLabel: "표현 CSS",
         sublabel: "CSS · 레이아웃",
         kind: "outbound",
         col: 0,
@@ -189,6 +191,7 @@ export const progressiveEnhancement: Architecture = {
       {
         id: "js",
         label: "③ 향상",
+        shortLabel: "향상 JS",
         sublabel: "기본 동작을 가로채 대신",
         kind: "core",
         col: 1,
@@ -200,6 +203,7 @@ export const progressiveEnhancement: Architecture = {
       {
         id: "fallback",
         label: "안 되면",
+        shortLabel: "대체 동작",
         sublabel: "①②가 그대로 남음",
         kind: "store",
         col: 3,
@@ -210,6 +214,7 @@ export const progressiveEnhancement: Architecture = {
       {
         id: "note",
         label: "위에서 아래로 무너져도 바닥이 있습니다",
+        shortLabel: "기능이 실패해도 남는 기준선",
         sublabel: "③이 없으면 ②까지, ②가 없으면 ①까지",
         kind: "external",
         col: 0,
@@ -319,15 +324,15 @@ export const progressiveEnhancement: Architecture = {
 
   directory: {
     tree: [
-      { path: "app/", depth: 0, kind: "dir" },
-      { path: "orders/", depth: 1, kind: "dir" },
+      { path: "app", depth: 0, kind: "dir" },
+      { path: "orders", depth: 1, kind: "dir" },
       {
         path: "page.tsx",
         depth: 2,
         kind: "file",
         note: "기준선. form 과 링크로 완결됩니다.",
       },
-      { path: "src/enhance/", depth: 0, kind: "dir", note: "향상 계층." },
+      { path: "src/enhance", depth: 0, kind: "dir", note: "향상 계층." },
       {
         path: "filters.js",
         depth: 1,
@@ -347,7 +352,7 @@ export const progressiveEnhancement: Architecture = {
         note: "기능 탐지를 한곳에.",
       },
       {
-        path: "src/components/",
+        path: "src/components",
         depth: 0,
         kind: "dir",
         note: "기준선 마크업을 만드는 쪽.",
@@ -391,7 +396,7 @@ export const progressiveEnhancement: Architecture = {
           {
             path: "app/orders/page.tsx",
             lang: "tsx",
-            highlightLines: [8, 9, 10, 26],
+            highlightLines: [8, 9, 10, 26, 28, 50, 53],
             highlightNote:
               "상태가 주소에 담긴다는 점입니다. 이 하나로 공유·뒤로 가기·새로고침이 저절로 동작하고, 향상 계층도 같은 곳을 보게 됩니다.",
             code: `import { findOrders } from "@/lib/orders";
@@ -471,7 +476,7 @@ export default async function OrdersPage({
           {
             path: "src/enhance/filters.js",
             lang: "javascript",
-            highlightLines: [7, 8, 9, 10, 11, 25, 26, 27, 28],
+            highlightLines: [12, 23, 29, 30, 34, 35, 36, 37, 49],
             highlightNote:
               "없으면 조용히 물러난다는 점과, 가로챈 뒤에도 주소를 갱신한다는 점입니다. 두 번째를 빠뜨리면 향상이 오히려 기능을 빼앗습니다.",
             code: `// 이 파일이 통째로 없어도 필터는 동작합니다.
@@ -485,7 +490,7 @@ const list = document.getElementById('order-list');
 // 마크업이 바뀌었거나 다른 페이지이거나
 // 그냥 없을 수도 있습니다. 어느 경우든
 // 기준선이 이미 동작하고 있으므로 조용히 끝냅니다.
-if (form && list && 'fetch' in window) {
+if (form && list && 'fetch' in window && typeof form.requestSubmit === 'function') {
   const select = form.querySelector('select[name="status"]');
 
   // 이제 제출 버튼이 필요 없으므로 숨깁니다.
@@ -507,9 +512,11 @@ if (form && list && 'fetch' in window) {
   });
 
   // 뒤로 가기에도 반응해야 합니다.
-  addEventListener('popstate', () =>
-    load(new URLSearchParams(location.search))
-  );
+  addEventListener('popstate', () => {
+    const params = new URLSearchParams(location.search);
+    select.value = params.get('status') ?? 'all';
+    load(params);
+  });
 }
 
 async function load(params) {
@@ -537,7 +544,7 @@ async function load(params) {
           {
             path: "src/enhance/supports.js",
             lang: "javascript",
-            highlightLines: [4, 5, 6, 7, 8],
+            highlightLines: [8, 9, 10, 19, 20, 22],
             highlightNote:
               "이름이 아니라 능력을 본다는 점입니다. 이 구분이 시간이 지나도 틀리지 않는 코드를 만듭니다.",
             code: `// 지원 여부를 한곳에서 판단합니다.

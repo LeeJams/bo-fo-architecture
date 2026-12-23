@@ -142,6 +142,7 @@ export const modularMonolith: Architecture = {
       {
         id: "web",
         label: "Web / API",
+        shortLabel: "웹 API",
         sublabel: "단일 진입점",
         kind: "inbound",
         col: 0,
@@ -152,6 +153,7 @@ export const modularMonolith: Architecture = {
       {
         id: "order",
         label: "order 모듈",
+        shortLabel: "주문 모듈",
         sublabel: "api · internal",
         kind: "core",
         col: 1,
@@ -162,6 +164,7 @@ export const modularMonolith: Architecture = {
       {
         id: "inv",
         label: "inventory 모듈",
+        shortLabel: "재고 모듈",
         sublabel: "api · internal",
         kind: "core",
         col: 1,
@@ -172,6 +175,7 @@ export const modularMonolith: Architecture = {
       {
         id: "ship",
         label: "shipping 모듈",
+        shortLabel: "배송 모듈",
         sublabel: "api · internal",
         kind: "core",
         col: 1,
@@ -182,6 +186,7 @@ export const modularMonolith: Architecture = {
       {
         id: "bus",
         label: "인프로세스 이벤트 버스",
+        shortLabel: "이벤트 버스",
         sublabel: "느슨한 연결",
         kind: "outbound",
         col: 2,
@@ -192,6 +197,7 @@ export const modularMonolith: Architecture = {
       {
         id: "sch-order",
         label: "orders · order_lines",
+        shortLabel: "주문 표",
         sublabel: "order 소유",
         kind: "store",
         col: 3,
@@ -202,6 +208,7 @@ export const modularMonolith: Architecture = {
       {
         id: "sch-inv",
         label: "stocks",
+        shortLabel: "재고 표",
         sublabel: "inventory 소유",
         kind: "store",
         col: 3,
@@ -212,6 +219,7 @@ export const modularMonolith: Architecture = {
       {
         id: "sch-ship",
         label: "shipments",
+        shortLabel: "배송 표",
         sublabel: "shipping 소유",
         kind: "store",
         col: 3,
@@ -316,22 +324,23 @@ export const modularMonolith: Architecture = {
 
   directory: {
     tree: [
-      { path: "oms/", depth: 0, kind: "dir", note: "빌드 산출물은 하나" },
-      { path: "modules/", depth: 1, kind: "dir" },
-      { path: "order/", depth: 2, kind: "dir" },
+      { path: "oms", depth: 0, kind: "dir", note: "빌드 산출물은 하나" },
+      { path: "modules", depth: 1, kind: "dir" },
+      { path: "order", depth: 2, kind: "dir" },
       { path: "api/OrderService.java", depth: 3, kind: "file", note: "공개" },
       { path: "api/OrderPlaced.java", depth: 3, kind: "file", note: "이벤트 계약" },
-      { path: "internal/", depth: 3, kind: "dir", note: "비공개" },
-      { path: "db/migration/", depth: 3, kind: "dir", note: "이 모듈의 테이블만" },
+      { path: "internal", depth: 3, kind: "dir", note: "비공개" },
+      { path: "OrderListQuery.java", depth: 4, kind: "file" },
+      { path: "db/migration", depth: 3, kind: "dir", note: "이 모듈의 테이블만" },
       { path: "build.gradle.kts", depth: 3, kind: "file" },
-      { path: "inventory/", depth: 2, kind: "dir" },
+      { path: "inventory", depth: 2, kind: "dir" },
       { path: "api/StockService.java", depth: 3, kind: "file" },
-      { path: "internal/", depth: 3, kind: "dir" },
-      { path: "db/migration/", depth: 3, kind: "dir" },
-      { path: "shipping/", depth: 2, kind: "dir" },
-      { path: "shared/", depth: 1, kind: "dir", note: "최소한만" },
+      { path: "internal", depth: 3, kind: "dir" },
+      { path: "db/migration", depth: 3, kind: "dir" },
+      { path: "shipping", depth: 2, kind: "dir" },
+      { path: "shared", depth: 1, kind: "dir", note: "최소한만" },
       { path: "events/EventBus.java", depth: 2, kind: "file" },
-      { path: "app/", depth: 1, kind: "dir", note: "조립과 단일 진입점" },
+      { path: "app", depth: 1, kind: "dir", note: "조립과 단일 진입점" },
       { path: "OmsApplication.java", depth: 2, kind: "file" },
       { path: "ModuleBoundaryTest.java", depth: 2, kind: "file", note: "코드 경계 검사" },
       { path: "SchemaOwnershipTest.java", depth: 2, kind: "file", note: "데이터 경계 검사" },
@@ -453,6 +462,7 @@ public interface ShipmentQuery {
       },
       {
         path: "app/SchemaOwnershipTest.java + modules/order/db/migration",
+        treePaths: ["app/SchemaOwnershipTest.java"],
         lang: "java",
         does:
           "데이터 경계를 검사합니다. 모듈의 SQL에 다른 모듈 소유 테이블이 등장하면 실패합니다.",
@@ -462,7 +472,7 @@ public interface ShipmentQuery {
           "이 테스트가 모듈형 모놀리스와 평범한 모듈형 아키텍처를 가르는 지점입니다. import 검사만으로는 'SELECT ... JOIN shipments'를 막을 수 없고, 그 조인 하나가 쌓이기 시작하면 데이터 경계는 사라집니다. 소유 테이블 목록을 명시적으로 선언해 두는 것도 중요합니다 — 새 테이블을 만들 때 누구 것인지 정하게 강제하기 때문입니다.",
         production:
           "정규식 검사는 완벽하지 않습니다. 동적으로 조립한 SQL이나 ORM이 생성하는 쿼리는 놓칠 수 있습니다. 더 확실한 방법은 모듈별 DB 계정에 스키마 권한을 제한해 런타임에 막는 것인데, 커넥션 풀이 모듈 수만큼 늘고 모듈 간 트랜잭션이 어려워집니다. 많은 팀이 CI 검사로 시작하고, 분리가 임박했을 때 권한 분리로 올립니다.",
-        highlightLines: [10, 11, 12, 13],
+        highlightLines: [13, 14, 15, 16, 17, 18, 19, 32, 37, 38],
         highlightNote:
           "테이블마다 소유 모듈을 적어 두고 테스트로 강제하는 부분입니다.",
         code: `package com.example.oms.app;
@@ -624,7 +634,7 @@ module.exports = { createOrderModule };`,
           "두 검사가 모두 있어야 모듈형 모놀리스입니다. 첫 번째만 있으면 모듈형 아키텍처이고, 조인으로 데이터가 묶여 있는 상태입니다. 두 번째 검사의 소유 테이블 선언이 중요한 부수 효과를 냅니다 — 새 테이블을 만들 때마다 '누구 것인가'를 결정하게 만듭니다.",
         production:
           "정규식 기반 검사는 ORM이 생성하는 쿼리나 동적 SQL을 놓칠 수 있습니다. 더 확실한 방법은 모듈별 DB 사용자를 만들고 스키마 권한을 제한하는 것이지만, 그러면 모듈 간 트랜잭션이 어려워집니다. 분리 시점이 가까워지면 그 전환을 검토하게 됩니다.",
-        highlightLines: [23, 24, 25],
+        highlightLines: [7, 9, 10, 24, 25, 26, 27, 39, 41, 51],
         highlightNote:
           "경계를 규칙 파일로 적어 두고 빌드에서 검사하는 부분입니다.",
         code: `// ── .dependency-cruiser.js (코드 경계) ────────────────

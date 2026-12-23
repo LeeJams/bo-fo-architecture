@@ -200,6 +200,7 @@ export function SellerNotice({ orderId }) {
       {
         id: "heavy",
         label: "무거운 라이브러리",
+        shortLabel: "외부 모듈",
         sublabel: "묶음에 들어가지 않음",
         kind: "store",
         col: 1,
@@ -210,6 +211,7 @@ export function SellerNotice({ orderId }) {
       {
         id: "boundary",
         label: "경계 'use client'",
+        shortLabel: "클라이언트 경계",
         sublabel: "여기서부터 아래가 브라우저로",
         kind: "inbound",
         col: 2,
@@ -362,8 +364,8 @@ export function SellerNotice({ orderId }) {
 
   directory: {
     tree: [
-      { path: "app/", depth: 0, kind: "dir" },
-      { path: "orders/[id]/", depth: 1, kind: "dir" },
+      { path: "app", depth: 0, kind: "dir" },
+      { path: "orders/[id]", depth: 1, kind: "dir" },
       {
         path: "page.tsx",
         depth: 2,
@@ -376,7 +378,7 @@ export function SellerNotice({ orderId }) {
         kind: "file",
         note: "'use server'. 네트워크 입구입니다.",
       },
-      { path: "src/components/", depth: 0, kind: "dir" },
+      { path: "src/components", depth: 0, kind: "dir" },
       {
         path: "server/SellerNotice.tsx",
         depth: 1,
@@ -397,7 +399,7 @@ export function SellerNotice({ orderId }) {
       },
       {
         path: "src/lib/server-only.ts",
-        depth: 1,
+        depth: 0,
         kind: "file",
         note: "실수로 내려가면 빌드가 막히도록.",
       },
@@ -439,7 +441,7 @@ export function SellerNotice({ orderId }) {
           {
             path: "app/orders/[id]/page.tsx",
             lang: "tsx",
-            highlightLines: [1, 2, 3, 4, 5, 6, 7, 8],
+            highlightLines: [6, 7, 8, 25, 36],
             highlightNote:
               "import 한 무거운 라이브러리가 브라우저로 가지 않는다는 점과, API 없이 데이터를 직접 읽는다는 점입니다. 이 두 가지가 이 방식이 주는 것의 전부입니다.",
             code: `// 이 파일에는 'use client' 가 없습니다.
@@ -498,7 +500,7 @@ export default async function OrderPage({
           {
             path: "components/client/Collapsible.tsx",
             lang: "tsx",
-            highlightLines: [1, 2, 3, 4, 5, 6, 7, 8, 9],
+            highlightLines: [1, 15, 18, 20, 31],
             highlightNote:
               "경계를 잎 쪽으로 내리는 방법입니다. children 으로 받으면 동작만 브라우저로 가고 내용은 서버에 남습니다.",
             code: `"use client";
@@ -554,7 +556,7 @@ export function Collapsible({
           {
             path: "components/client/ConfirmButton.tsx",
             lang: "tsx",
-            highlightLines: [1, 2, 3, 4, 5, 6],
+            highlightLines: [1, 9, 21, 25],
             highlightNote:
               "'use server' 를 import 해서 부르는 부분입니다. 이 지시어가 컴포넌트를 서버용으로 만드는 것이 아니라는 점이 여기서 분명해집니다.",
             code: `"use client";
@@ -603,8 +605,8 @@ export function ConfirmButton({ orderId }: { orderId: string }) {
           },
           {
             path: "app/actions.ts",
-            lang: "tsx",
-            highlightLines: [1, 2, 3, 4, 5, 6, 7, 11, 12, 13],
+            lang: "typescript",
+            highlightLines: [1, 16, 17, 18, 21, 22, 24, 25, 26],
             highlightNote:
               "서버 함수가 네트워크 입구라는 점과, 그래서 인자를 믿으면 안 된다는 점입니다. 평범한 함수처럼 보이기 때문에 가장 놓치기 쉬운 자리입니다.",
             code: `"use server";
@@ -627,8 +629,11 @@ export async function confirmOrder(orderId: string) {
     return { ok: false, message: "로그인이 필요합니다." };
   }
 
+  if (typeof orderId !== "string" || !orderId.trim()) {
+    return { ok: false, message: "주문 번호를 확인해 주세요." };
+  }
   const order = await db.orders.get(orderId);
-  if (order.sellerId !== session.sellerId) {
+  if (!order || order.sellerId !== session.sellerId) {
     return { ok: false, message: "권한이 없습니다." };
   }
 

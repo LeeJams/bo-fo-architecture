@@ -122,6 +122,7 @@ export const microkernel: Architecture = {
       {
         id: "api",
         label: "주문 수신 API",
+        shortLabel: "주문 API",
         sublabel: "진입점",
         kind: "inbound",
         col: 0,
@@ -132,6 +133,7 @@ export const microkernel: Architecture = {
       {
         id: "core",
         label: "핵심 시스템",
+        shortLabel: "주문 코어",
         sublabel: "주문 접수 · 검증 · 저장 · 상태 전이",
         kind: "core",
         col: 1,
@@ -143,6 +145,7 @@ export const microkernel: Architecture = {
       {
         id: "registry",
         label: "레지스트리",
+        shortLabel: "등록소",
         sublabel: "몰 코드 → 플러그인",
         kind: "core",
         col: 1,
@@ -153,6 +156,7 @@ export const microkernel: Architecture = {
       {
         id: "contract",
         label: "MallAdapter 계약",
+        shortLabel: "몰 계약",
         sublabel: "인터페이스",
         kind: "domain",
         col: 2,
@@ -163,6 +167,7 @@ export const microkernel: Architecture = {
       {
         id: "plug-a",
         label: "A몰 플러그인",
+        shortLabel: "A몰 확장",
         sublabel: "독립",
         kind: "outbound",
         col: 3,
@@ -173,6 +178,7 @@ export const microkernel: Architecture = {
       {
         id: "plug-b",
         label: "B몰 플러그인",
+        shortLabel: "B몰 확장",
         sublabel: "독립",
         kind: "outbound",
         col: 3,
@@ -183,6 +189,7 @@ export const microkernel: Architecture = {
       {
         id: "plug-c",
         label: "C몰 플러그인",
+        shortLabel: "C몰 확장",
         sublabel: "나중에 추가됨",
         kind: "outbound",
         col: 3,
@@ -193,6 +200,7 @@ export const microkernel: Architecture = {
       {
         id: "db",
         label: "주문 저장소",
+        shortLabel: "주문 DB",
         sublabel: "핵심 소유",
         kind: "store",
         col: 1,
@@ -293,19 +301,19 @@ export const microkernel: Architecture = {
 
   directory: {
     tree: [
-      { path: "core/", depth: 0, kind: "dir", note: "최소 기능" },
-      { path: "order/", depth: 1, kind: "dir" },
+      { path: "core", depth: 0, kind: "dir", note: "최소 기능" },
+      { path: "order", depth: 1, kind: "dir" },
       { path: "OrderService.java", depth: 2, kind: "file" },
       { path: "OrderStateMachine.java", depth: 2, kind: "file" },
-      { path: "plugin/", depth: 1, kind: "dir" },
+      { path: "plugin", depth: 1, kind: "dir" },
       { path: "MallAdapterRegistry.java", depth: 2, kind: "file" },
-      { path: "contract/", depth: 0, kind: "dir", note: "핵심과 플러그인의 약속" },
+      { path: "contract", depth: 0, kind: "dir", note: "핵심과 플러그인의 약속" },
       { path: "MallAdapter.java", depth: 1, kind: "file" },
       { path: "ExternalOrder.java", depth: 1, kind: "file" },
-      { path: "plugins/", depth: 0, kind: "dir", note: "독립 모듈들" },
-      { path: "amall/", depth: 1, kind: "dir" },
+      { path: "plugins", depth: 0, kind: "dir", note: "독립 모듈들" },
+      { path: "amall", depth: 1, kind: "dir" },
       { path: "AMallAdapter.java", depth: 2, kind: "file" },
-      { path: "bmall/", depth: 1, kind: "dir" },
+      { path: "bmall", depth: 1, kind: "dir" },
       { path: "BMallAdapter.java", depth: 2, kind: "file" },
     ],
     rationale: [
@@ -365,7 +373,7 @@ export const microkernel: Architecture = {
           "계약 설계가 이 패턴의 전부라고 해도 과장이 아닙니다. 두 가지를 보세요. ① `supports(mallCode)`로 플러그인이 스스로 '내가 처리할 수 있다'고 말합니다 — 핵심이 몰 코드와 플러그인의 매핑을 알 필요가 없어집니다. ② `capabilities()`로 몰마다 다른 지원 범위를 표현합니다. 이것이 없으면 핵심에 `if (mall == \"B\") 부분취소 불가`가 생깁니다. 즉 계약은 '무엇을 하는가'뿐 아니라 '무엇을 할 수 있는가'도 표현해야 합니다. 다만 여기에 함정이 있습니다 — capabilities를 늘리다 보면 결국 플래그 모음이 되고, 핵심이 그 플래그로 분기하게 됩니다. 분기가 사라진 게 아니라 옮겨 간 것입니다. 그래서 가능하면 능력을 묻는 대신 플러그인이 직접 처리하게 넘기는 쪽이 낫습니다.",
         production:
           "계약이 바뀌면 모든 플러그인이 깨집니다. 메서드를 추가할 때는 기본 구현(default method)을 주어 기존 플러그인이 계속 동작하게 하고, 제거할 때는 유예 기간을 두어야 합니다. 플러그인이 많아질수록 계약 변경 비용이 커지므로, 처음에 좁게 시작하는 편이 안전합니다.",
-        highlightLines: [14, 28],
+        highlightLines: [14, 17, 20, 28],
         highlightNote:
           "플러그인이 스스로 처리 가능 여부를 답하는 계약입니다. 핵심에 몰별 분기가 생기지 않게 합니다.",
         code: `package com.example.oms.contract;
@@ -402,6 +410,7 @@ public interface MallAdapter {
       },
       {
         path: "core/plugin/MallAdapterRegistry.java + core/order/OrderService.java",
+        treePaths: ["core/plugin/MallAdapterRegistry.java", "core/order/OrderService.java"],
         lang: "java",
         does:
           "레지스트리가 플러그인을 모으고, 핵심 서비스가 그것을 통해 주문을 처리합니다.",
@@ -411,7 +420,7 @@ public interface MallAdapter {
           "생성자가 `List<MallAdapter>`를 받는 부분이 핵심입니다. 프레임워크가 구현체들을 모아 넣어 주므로, 핵심 코드 어디에도 `AMallAdapter`라는 이름이 없습니다. 그래서 C몰 플러그인을 추가해도 이 파일은 바뀌지 않습니다. OrderService를 보면 몰 이름이 한 번도 등장하지 않고, 주문 처리의 본질적인 흐름만 읽힙니다 — 이것이 '핵심에는 최소 기능만'의 실제 모습입니다. 반대로 말하면, 이 파일에 몰 이름이 하나라도 생기면 구조가 샌 것이고, 그 순간부터 새 몰마다 이 파일을 고치게 됩니다.",
         production:
           "플러그인의 예외가 핵심을 멈추지 않게 격리해야 합니다. 한 몰 플러그인의 버그로 전체 주문 처리가 중단되면 플러그인으로 나눈 의미가 줄어듭니다. 그리고 플러그인 호출에 타임아웃을 두어야 합니다 — 외부 API를 부르는 플러그인이 있으면 특히 그렇습니다.",
-        highlightLines: [15, 16, 17, 38, 39, 40],
+        highlightLines: [9, 16, 17, 21, 22, 23],
         highlightNote:
           "핵심이 플러그인 목록을 주입받을 뿐, 어떤 플러그인이 들어오는지 모르는 부분입니다.",
         code: `package com.example.oms.core.plugin;
@@ -505,7 +514,7 @@ public class OrderService {
           "import 구문을 보세요. 핵심 모듈도, 다른 플러그인도 없습니다. 이 파일은 B몰의 데이터 형식과 규칙만 압니다. 그래서 B몰 담당자가 다른 몰을 깨뜨릴 걱정 없이 작업할 수 있고, B몰과의 계약이 끝나면 이 폴더를 지우는 것으로 끝납니다. capabilities에서 PARTIAL_CANCEL을 빼 둔 부분도 중요합니다 — '이 몰은 부분 취소가 안 된다'는 사실을 핵심이 아니라 플러그인이 압니다.",
         production:
           "수수료율 같은 값이 코드에 박혀 있습니다. 실제로는 설정이나 DB에서 읽어야 하고, 변경 이력도 남겨야 합니다. 그리고 외부 API를 호출하는 플러그인이라면 타임아웃과 재시도가 필요합니다.",
-        highlightLines: [3, 4, 5, 30, 31],
+        highlightLines: [8, 9, 27, 29, 30, 31],
         highlightNote:
           "플러그인이 핵심도 다른 플러그인도 참조하지 않고 자기 몰의 규칙만 아는 부분입니다.",
         code: `'use strict';
@@ -563,7 +572,7 @@ module.exports = { createBMallAdapter };`,
           "핵심이 플러그인을 '배열로 받는다'는 것이 전부입니다. 배열을 누가 어떻게 채우는지는 핵심의 관심사가 아니고, 그래서 플러그인을 추가해도 이 파일들은 바뀌지 않습니다. receive 함수에 몰 이름이 하나도 없다는 점을 확인하세요 — 이것이 구조가 살아 있다는 가장 단순한 증거입니다. 그리고 미지원 몰 코드를 조용히 넘기지 않고 예외로 알린다는 점도 의도적입니다. 주문이 소리 없이 사라지는 것보다 실패가 보이는 편이 낫습니다.",
         production:
           "플러그인 호출을 try/catch로 감싸고 타임아웃을 두어야 합니다. 한 플러그인의 예외가 전체 주문 처리를 멈추면 나눈 의미가 줄어듭니다.",
-        highlightLines: [6, 7, 8, 28, 29],
+        highlightLines: [8, 9, 23, 24, 25],
         highlightNote:
           "핵심 코드에 몰 이름이 하나도 등장하지 않는다는 점입니다.",
         code: `'use strict';

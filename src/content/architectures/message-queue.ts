@@ -137,6 +137,7 @@ export const messageQueue: Architecture = {
       {
         id: "api",
         label: "보고서 요청 API",
+        shortLabel: "보고서 API",
         sublabel: "생산자",
         kind: "inbound",
         col: 0,
@@ -187,6 +188,7 @@ export const messageQueue: Architecture = {
       {
         id: "dlq",
         label: "실패 보관함",
+        shortLabel: "실패 보관",
         sublabel: "dead-letter",
         kind: "store",
         col: 2,
@@ -197,6 +199,7 @@ export const messageQueue: Architecture = {
       {
         id: "store",
         label: "작업 결과 저장소",
+        shortLabel: "작업 결과",
         sublabel: "상태 + 결과물",
         kind: "store",
         col: 3,
@@ -227,10 +230,11 @@ export const messageQueue: Architecture = {
     ],
     runtimeEdges: [
       { from: "api", to: "queue", kind: "async", label: "① 작업 적재" },
-      { from: "queue", to: "w1", kind: "async", label: "② 꺼내기" },
-      { from: "queue", to: "w2", kind: "async" },
+      { from: "queue", to: "w1", kind: "async" },
+      { from: "queue", to: "w2", kind: "async", label: "② 꺼내기" },
       { from: "queue", to: "w3", kind: "async" },
       { from: "w2", to: "store", kind: "runtime", label: "③ 결과 저장" },
+      { from: "w2", to: "queue", kind: "runtime", label: "완료 확인" },
       { from: "queue", to: "dlq", kind: "async", label: "반복 실패 시" },
       { from: "client", to: "store", kind: "runtime", label: "④ 상태 조회" },
     ],
@@ -238,6 +242,7 @@ export const messageQueue: Architecture = {
       { from: "api", to: "queue", kind: "dependency", label: "메시지 형식에 의존" },
       { from: "w1", to: "queue", kind: "dependency" },
       { from: "w2", to: "queue", kind: "dependency" },
+      { from: "w3", to: "queue", kind: "dependency" },
     ],
     runtimeNote:
       "요청이 들어오면 메시지만 큐에 넣고 즉시 응답합니다. 처리는 그 뒤에 워커의 속도로 일어나고, 결과는 저장소에 남습니다. 사용자는 작업 번호로 상태를 조회합니다. 주목할 점은 큐에서 워커로 가는 선이 셋인데 한 메시지는 그중 하나만 받는다는 것입니다 — 일을 나누어 처리하는 구성이고, 모두에게 복사해 보내는 발행-구독과는 다릅니다. 이 둘을 섞어 쓰면 '왜 한 워커만 처리하지?' 또는 '왜 세 번 처리됐지?' 같은 혼란이 생깁니다.",
@@ -329,15 +334,15 @@ export const messageQueue: Architecture = {
 
   directory: {
     tree: [
-      { path: "api/", depth: 0, kind: "dir", note: "접수와 조회" },
+      { path: "api", depth: 0, kind: "dir", note: "접수와 조회" },
       { path: "ReportController.java", depth: 1, kind: "file" },
       { path: "JobStatusController.java", depth: 1, kind: "file", note: "빠뜨리기 쉬움" },
-      { path: "messages/", depth: 0, kind: "dir", note: "공유 계약" },
+      { path: "messages", depth: 0, kind: "dir", note: "공유 계약" },
       { path: "GenerateReportJob.java", depth: 1, kind: "file" },
-      { path: "worker/", depth: 0, kind: "dir", note: "별도 배포 단위" },
+      { path: "worker", depth: 0, kind: "dir", note: "별도 배포 단위" },
       { path: "ReportWorker.java", depth: 1, kind: "file" },
       { path: "JobStateStore.java", depth: 1, kind: "file", note: "진행 상태" },
-      { path: "report/", depth: 0, kind: "dir", note: "실제 업무 로직" },
+      { path: "report", depth: 0, kind: "dir", note: "실제 업무 로직" },
       { path: "SettlementReportService.java", depth: 1, kind: "file" },
     ],
     rationale: [
@@ -388,6 +393,7 @@ export const messageQueue: Architecture = {
         files: [
       {
         path: "api/ReportController.java",
+        treePaths: ["api/ReportController.java", "api/JobStatusController.java"],
         lang: "java",
         does:
           "보고서 생성을 접수하고 즉시 작업 번호를 돌려줍니다. 상태 조회 경로도 함께 제공합니다.",
@@ -397,7 +403,7 @@ export const messageQueue: Architecture = {
           "202 Accepted와 Location 헤더가 핵심입니다. '처리했다'가 아니라 '접수했고 여기서 확인하라'는 응답이고, Microsoft의 비동기 요청-응답 패턴이 설명하는 형태입니다. 그리고 작업 기록을 먼저 저장한 뒤 큐에 넣는 순서를 보세요 — 반대면 워커가 기록보다 먼저 처리를 시작해 '존재하지 않는 작업'을 갱신하려 할 수 있습니다. 다만 이 순서로도 기록만 남고 메시지가 안 들어가는 경우는 남으므로, 실제로는 아웃박스가 필요합니다.",
         production:
           "같은 사용자가 같은 조건으로 여러 번 요청하면 큐가 중복 작업으로 채워집니다. 진행 중인 동일 작업이 있으면 새로 만들지 않고 기존 작업 번호를 돌려주는 처리가 필요합니다.",
-        highlightLines: [22, 23, 24, 25, 26],
+        highlightLines: [21, 23, 24, 27, 28, 29],
         highlightNote:
           "작업을 큐에 넣고 바로 접수 응답을 돌려주는 자리입니다. 처리 완료가 아닙니다.",
         code: `package com.example.oms.api;
@@ -465,9 +471,9 @@ class JobStatusController {
           "세 가지를 보세요. ① 중복 검사 — 완료 확인 전에 죽는 틈은 없앨 수 없으므로 같은 작업이 두 번 올 수 있습니다. 이미 완료된 작업이면 바로 확인하고 넘어갑니다. ② 완료 확인의 위치 — 처리가 다 끝난 뒤에만 ack합니다. 먼저 ack하면 빠르지만 처리 중 죽었을 때 작업이 사라집니다. ③ 재시도 한도 — 일정 횟수를 넘으면 실패 보관함으로 보냅니다. 이것이 없으면 처리할 수 없는 메시지 하나가 무한 재시도되며 큐를 막습니다. 그리고 워커 자체는 얇습니다 — 집계 로직은 report/에 있어서 큐 없이도 테스트할 수 있습니다.",
         production:
           "오래 걸리는 작업은 처리 중에 메시지가 되살아날 수 있으므로, 처리 시간이 긴 경우 가시성 시간을 연장하는 처리가 필요합니다. 그리고 진행률을 주기적으로 갱신해야 사용자가 멈춘 것인지 진행 중인지 알 수 있습니다.",
-        highlightLines: [17, 18, 19, 20, 39, 40, 41],
+        highlightLines: [19, 20, 21, 42, 43, 44, 45, 48],
         highlightNote:
-          "같은 메시지가 두 번 와도 다시 처리하지 않는 부분과, 실패한 메시지 하나가 큐 전체를 막지 않게 하는 부분입니다.",
+          "완료된 작업은 건너뛰고, 반복해서 실패한 메시지는 별도 큐로 옮깁니다.",
         code: `package com.example.oms.worker;
 
 import com.example.oms.messages.GenerateReportJob;
@@ -539,7 +545,7 @@ public class ReportWorker {
           "진행 중인 동일 작업을 찾아 재사용하는 부분을 보세요. 비동기로 바꾸면 사용자가 '아직 안 끝났나?' 하며 버튼을 다시 누르는 일이 흔하고, 그때마다 새 작업을 만들면 큐가 같은 작업으로 채워집니다. 이것은 멱등성과는 조금 다른 문제입니다 — 중복 메시지를 거르는 것이 아니라 중복 작업이 생기지 않게 막는 것이고, 접수 단계에서 처리해야 합니다.",
         production:
           "작업 기록 저장과 큐 적재가 한 트랜잭션이 아니므로 아웃박스가 필요합니다. 그리고 동일 작업 검사와 생성 사이의 경쟁 조건을 유니크 제약으로 막아야 합니다.",
-        highlightLines: [10, 11, 12, 13],
+        highlightLines: [13, 14, 15],
         highlightNote:
           "같은 작업이 이미 돌고 있으면 새로 만들지 않는 부분입니다.",
         code: `'use strict';
@@ -597,7 +603,7 @@ module.exports = { createReportRoutes };`,
           "루프 안에서 한 번에 하나씩 처리하고, 실패하면 재시도 횟수에 따라 다르게 다룹니다. 지수 백오프에 무작위 값을 섞는 부분을 보세요 — 여러 워커가 동시에 실패했다가 같은 시각에 재시도하면 하류 시스템을 다시 쓰러뜨립니다. 그리고 큐가 비었을 때 잠깐 기다리는 것도 의도적입니다. 쉬지 않고 조회하면 브로커에 불필요한 부하를 줍니다.",
         production:
           "워커를 여러 개 띄우면 같은 작업을 동시에 꺼내지 않도록 큐가 보장해 주어야 합니다. 그리고 종료 신호를 받았을 때 처리 중인 작업을 마치고 나가는 처리(graceful shutdown)가 없으면, 배포 때마다 작업이 중간에 끊겨 재처리됩니다.",
-        highlightLines: [27, 28, 29, 30],
+        highlightLines: [29, 30, 31, 32],
         highlightNote:
           "작업 상태를 진행 중으로 바꾸고 진척을 남기는 부분입니다.",
         code: `'use strict';

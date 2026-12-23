@@ -149,6 +149,7 @@ export const soa: Architecture = {
       {
         id: "registry",
         label: "서비스 레지스트리",
+        shortLabel: "서비스 목록",
         sublabel: "가시성의 수단",
         kind: "outbound",
         col: 1,
@@ -169,6 +170,7 @@ export const soa: Architecture = {
       {
         id: "svc-inv",
         label: "재고 서비스",
+        shortLabel: "재고",
         sublabel: "물류팀 소유",
         kind: "domain",
         col: 2,
@@ -179,6 +181,7 @@ export const soa: Architecture = {
       {
         id: "svc-erp",
         label: "ERP 서비스",
+        shortLabel: "ERP",
         sublabel: "재무팀 소유",
         kind: "domain",
         col: 2,
@@ -189,6 +192,7 @@ export const soa: Architecture = {
       {
         id: "svc-ext",
         label: "물류 파트너 서비스",
+        shortLabel: "물류 제휴",
         sublabel: "외부 회사 소유",
         kind: "external",
         col: 2,
@@ -199,6 +203,7 @@ export const soa: Architecture = {
       {
         id: "legacy",
         label: "메인프레임 · 레거시",
+        shortLabel: "레거시",
         sublabel: "서비스 뒤에 숨음",
         kind: "store",
         col: 3,
@@ -299,18 +304,18 @@ export const soa: Architecture = {
 
   directory: {
     tree: [
-      { path: "oms/", depth: 0, kind: "dir", note: "서비스 소비자" },
-      { path: "src/main/java/.../oms/", depth: 1, kind: "dir" },
-      { path: "order/", depth: 2, kind: "dir" },
-      { path: "integration/", depth: 2, kind: "dir", note: "외부 서비스 연동" },
+      { path: "oms", depth: 0, kind: "dir", note: "서비스 소비자" },
+      { path: "src/main/java/.../oms", depth: 1, kind: "dir" },
+      { path: "order", depth: 2, kind: "dir" },
+      { path: "integration", depth: 2, kind: "dir", note: "외부 서비스 연동" },
       { path: "inventory/InventoryServiceClient.java", depth: 3, kind: "file" },
       { path: "inventory/InventoryDto.java", depth: 3, kind: "file", note: "우리 쪽 모델" },
       { path: "inventory/InventoryTranslator.java", depth: 3, kind: "file", note: "번역" },
       { path: "erp/ErpServiceClient.java", depth: 3, kind: "file" },
-      { path: "contracts/", depth: 1, kind: "dir", note: "받은 서비스 설명" },
+      { path: "contracts", depth: 1, kind: "dir", note: "받은 서비스 설명" },
       { path: "inventory-service-v2.yaml", depth: 2, kind: "file" },
       { path: "erp-service.wsdl", depth: 2, kind: "file" },
-      { path: "docs/integration/", depth: 1, kind: "dir", note: "설명에 없는 운영 조건" },
+      { path: "docs/integration", depth: 1, kind: "dir", note: "설명에 없는 운영 조건" },
       { path: "inventory-service.md", depth: 2, kind: "file", note: "한도·지연·장애 시 동작" },
     ],
     rationale: [
@@ -370,7 +375,7 @@ export const soa: Architecture = {
           "두 가지가 SOA의 성격을 보여 줍니다. ① 이 클라이언트는 상대의 DB도 테이블도 모릅니다 — 서비스의 불투명성입니다. ② reservationId를 멱등성 키로 보내고, 응답을 못 받았을 때 확인할 수 있는 조회 경로를 따로 둡니다. 조직 경계를 넘으면 '효과는 발생했는데 응답만 못 받은' 상태를 상대의 DB를 열어 확인할 수 없기 때문에, 그 확인 수단 자체가 서비스 계약의 일부여야 합니다. OASIS가 실제 효과(real world effect)를 핵심 개념으로 둔 이유가 여기서 실감됩니다 — 중요한 것은 응답이 아니라 세상에 생긴 변화입니다.",
         production:
           "서킷 브레이커와 사용량 한도 대응이 필요합니다. 그리고 조직 경계를 넘는 호출은 보통 감사 기록 의무가 있어, 요청·응답을 (민감 정보를 가린 채) 남겨야 합니다. 인증 토큰의 만료와 갱신도 실제로는 큰 비중을 차지합니다.",
-        highlightLines: [19, 20, 21, 22, 43, 44],
+        highlightLines: [20, 35, 42, 43, 44, 45, 46, 48],
         highlightNote:
           "다른 조직의 서비스를 부를 때 두는 번역기와, 응답 코드마다 다른 업무 의미를 가르는 부분입니다.",
         code: `package com.example.oms.integration.inventory;
@@ -454,7 +459,7 @@ public class InventoryServiceClient {
           "소유 주체가 다르다는 전제에서 이 계층이 왜 필요한지가 분명해집니다. 상대 팀은 우리 사정과 무관하게 필드 이름을 바꾸고 코드 값을 추가합니다. 번역 계층이 없으면 그 변경이 우리 코드 전체로 번지고, 있으면 이 파일 하나에서 멈춥니다. 그리고 알 수 없는 코드 값을 만났을 때 어떻게 할지(예외를 던질지, 기본값으로 둘지)를 명시적으로 결정하게 만드는 것도 이 계층의 역할입니다.",
         production:
           "계약 버전이 올라가면 번역 규칙이 둘이 됩니다. 보통은 버전별 Translator를 두고 설정으로 고릅니다. 그리고 상대의 명세 사본과 실제 응답이 어긋나는 일이 자주 있으므로, 알 수 없는 필드와 값을 로그로 남겨 두면 변경을 일찍 발견할 수 있습니다.",
-        highlightLines: [12, 13, 14],
+        highlightLines: [13, 14, 15, 16, 17, 21],
         highlightNote:
           "상대의 코드값을 우리 언어로 바꾸는 자리입니다. 상대의 어휘가 안으로 새지 않게 합니다.",
         code: `package com.example.oms.integration.inventory;
@@ -507,7 +512,7 @@ public class InventoryTranslator {
           "모듈 하나가 '하나의 외부 서비스와의 관계 전부'를 담습니다. 호출, 번역, 타임아웃, 멱등성 키, 확인 경로가 모두 여기 있어서, 상대가 계약을 바꿨을 때 고칠 파일이 하나입니다. 그리고 반환 값이 상대 응답의 변형이 아니라 우리 개념으로 만들어진다는 점을 보세요 — sufficient, shortages 같은 이름은 우리 도메인의 말입니다.",
         production:
           "인증 토큰 관리가 빠져 있습니다. 조직 간 연동에서는 토큰 만료와 갱신, 그리고 갱신 실패 시의 동작이 실제로 가장 자주 문제를 일으킵니다. 그리고 상대의 점검 시간을 알고 있다면 그 시간대의 실패를 다르게 처리하는 것이 운영에 도움이 됩니다.",
-        highlightLines: [13, 14, 15],
+        highlightLines: [15, 29, 34, 45, 47],
         highlightNote:
           "조직 경계를 넘으면 상대 DB를 열어 확인할 수 없으므로, 계약에 반드시 있어야 하는 요소입니다.",
         code: `'use strict';
@@ -586,7 +591,7 @@ module.exports = { createInventoryService };`,
       },
       {
         path: "contracts/inventory-service-v2.yaml",
-        lang: "text",
+        lang: "yaml",
         does:
           "서비스 설명의 예입니다. 형식뿐 아니라 운영 조건을 함께 적습니다.",
         connects:
@@ -595,7 +600,7 @@ module.exports = { createInventoryService };`,
           "OASIS의 서비스 설명은 \"the information necessary to interact with the service\"입니다. '필요한 정보'에는 요청·응답 형식만 들어가지 않습니다. 실행 맥락이 \"technical and business elements\"를 모두 포함하듯, 사용량 한도와 점검 시간과 데이터 기준 시점도 상호작용에 필요한 정보입니다. 이 부분이 빠진 명세가 매우 흔하고, 그러면 소비자가 운영 장애를 통해 배우게 됩니다.",
         production:
           "명세가 실제 동작과 어긋나는 일이 흔합니다. 계약 테스트를 양쪽에서 돌리거나, 최소한 소비자 쪽에서 명세 기반 검증을 해 두면 어긋남을 일찍 발견할 수 있습니다.",
-        highlightLines: [22, 23, 24, 25, 26, 27],
+        highlightLines: [26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38],
         highlightNote:
           "명세에서 보통 빠지는 운영 조건입니다. 이게 없으면 소비자는 장애를 통해 배우게 됩니다.",
         code: `openapi: 3.0.3

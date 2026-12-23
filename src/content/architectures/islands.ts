@@ -194,6 +194,7 @@ createRoot(document.getElementById('root')).render(<App />);
       {
         id: "isolated",
         label: "서로 독립",
+        shortLabel: "독립 실행",
         sublabel: "실패도 지연도 전파되지 않음",
         kind: "store",
         col: 3,
@@ -244,6 +245,7 @@ createRoot(document.getElementById('root')).render(<App />);
       {
         id: "note",
         label: "기본값이 뒤집혔습니다",
+        shortLabel: "문서 중심의 설계",
         sublabel: "'앱에서 덜어 내기'가 아니라 '문서에 더하기'",
         kind: "external",
         col: 0,
@@ -357,11 +359,11 @@ createRoot(document.getElementById('root')).render(<App />);
 
   directory: {
     tree: [
-      { path: "src/", depth: 0, kind: "dir" },
-      { path: "pages/", depth: 1, kind: "dir", note: "정적 HTML 을 만드는 쪽." },
+      { path: "src", depth: 0, kind: "dir" },
+      { path: "pages", depth: 1, kind: "dir", note: "정적 HTML 을 만드는 쪽." },
       { path: "guides/[slug].astro", depth: 2, kind: "file" },
       {
-        path: "components/static/",
+        path: "components/static",
         depth: 1,
         kind: "dir",
         note: "JavaScript 가 내려가지 않습니다.",
@@ -369,7 +371,7 @@ createRoot(document.getElementById('root')).render(<App />);
       { path: "Article.astro", depth: 2, kind: "file" },
       { path: "TableOfContents.astro", depth: 2, kind: "file" },
       {
-        path: "components/islands/",
+        path: "components/islands",
         depth: 1,
         kind: "dir",
         note: "섬. 각각이 독립된 단위입니다.",
@@ -421,7 +423,7 @@ createRoot(document.getElementById('root')).render(<App />);
           {
             path: "guides/webhook.html (빌드 결과)",
             lang: "html",
-            highlightLines: [11, 12, 13, 14, 15, 16, 17, 18, 19],
+            highlightLines: [20, 21, 22, 23, 24, 25],
             highlightNote:
               "섬 자리에 이미 동작하는 HTML 이 들어 있다는 점입니다. 빈 div 를 두는 것과 이것의 차이가 이 방식의 절반입니다.",
             code: `<!DOCTYPE html>
@@ -472,7 +474,7 @@ createRoot(document.getElementById('root')).render(<App />);
           {
             path: "islands/boot.js",
             lang: "javascript",
-            highlightLines: [8, 9, 10, 11, 12, 22, 23, 24, 25],
+            highlightLines: [7, 12, 13, 26, 27, 29, 30],
             highlightNote:
               "섬마다 따로 시작한다는 점과, 한 섬의 실패가 다른 섬에 닿지 않는다는 점입니다. 이 두 가지가 격리의 실체입니다.",
             code: `// 이 파일이 유일한 공통 코드입니다. 1KB 남짓.
@@ -542,8 +544,8 @@ const whenIdle = () =>
         files: [
           {
             path: "src/pages/guides/[slug].astro",
-            lang: "html",
-            highlightLines: [14, 15, 16, 17, 18, 19, 20],
+            lang: "astro",
+            highlightLines: [12, 20, 22, 25, 29],
             highlightNote:
               "같은 컴포넌트라도 지시어가 붙은 것만 브라우저로 내려간다는 점입니다. 지시어가 곧 '이것은 섬이다'라는 선언입니다.",
             code: `---
@@ -586,8 +588,8 @@ const guide = await loadGuide(slug);
           },
           {
             path: "src/components/islands/SearchBox.jsx",
-            lang: "javascript",
-            highlightLines: [14, 20, 23, 24],
+            lang: "jsx",
+            highlightLines: [14, 20, 21, 22, 23, 24, 27],
             highlightNote:
               "섬이 기본 HTML 을 대체하지 않고 개선한다는 점입니다. 이 자세가 아일랜드와 '그냥 작은 앱'을 가릅니다.",
             code: `import { useState } from 'react';

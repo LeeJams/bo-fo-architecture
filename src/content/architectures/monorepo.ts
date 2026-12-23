@@ -154,6 +154,7 @@ cd ../admin-web
       {
         id: "repo",
         label: "하나의 저장소",
+        shortLabel: "단일 저장소",
         sublabel: "하나의 커밋 · 하나의 PR",
         kind: "external",
         col: 0,
@@ -165,6 +166,7 @@ cd ../admin-web
       {
         id: "app-a",
         label: "apps/seller-web",
+        shortLabel: "판매자 웹",
         sublabel: "독립 배포",
         kind: "inbound",
         col: 0,
@@ -175,6 +177,7 @@ cd ../admin-web
       {
         id: "app-b",
         label: "apps/admin-web",
+        shortLabel: "관리자 웹",
         sublabel: "독립 배포",
         kind: "inbound",
         col: 1,
@@ -196,6 +199,7 @@ cd ../admin-web
       {
         id: "pkg-ds",
         label: "packages/design-system",
+        shortLabel: "디자인 체계",
         sublabel: "버전 없이 공유",
         kind: "domain",
         col: 0,
@@ -206,6 +210,7 @@ cd ../admin-web
       {
         id: "pkg-types",
         label: "packages/types",
+        shortLabel: "공유 타입",
         sublabel: "버전 없이 공유",
         kind: "domain",
         col: 1,
@@ -338,22 +343,24 @@ cd ../admin-web
 
   directory: {
     tree: [
-      { path: "apps/", depth: 0, kind: "dir", note: "배포되는 것들." },
-      { path: "seller-web/", depth: 1, kind: "dir" },
+      { path: "apps", depth: 0, kind: "dir", note: "배포되는 것들." },
+      { path: "seller-web", depth: 1, kind: "dir" },
       { path: "package.json", depth: 2, kind: "file", note: "의존 선언." },
-      { path: "admin-web/", depth: 1, kind: "dir" },
-      { path: "packages/", depth: 0, kind: "dir", note: "공유되는 것들." },
-      { path: "design-system/", depth: 1, kind: "dir" },
-      { path: "types/", depth: 1, kind: "dir" },
-      { path: "eslint-config/", depth: 1, kind: "dir", note: "설정도 패키지로." },
+      { path: "admin-web", depth: 1, kind: "dir" },
+      { path: "packages", depth: 0, kind: "dir", note: "공유되는 것들." },
+      { path: "design-system", depth: 1, kind: "dir" },
+      { path: "package.json", depth: 2, kind: "file" },
+      { path: "types", depth: 1, kind: "dir" },
+      { path: "eslint-config", depth: 1, kind: "dir", note: "설정도 패키지로." },
       {
         path: "turbo.json",
         depth: 0,
         kind: "file",
         note: "태스크 관계와 캐시 입력.",
       },
+      { path: ".github/workflows/ci.yml", depth: 0, kind: "file" },
       {
-        path: "package.json",
+        path: "pnpm-workspace.yaml",
         depth: 0,
         kind: "file",
         note: "워크스페이스 목록.",
@@ -386,7 +393,7 @@ cd ../admin-web
     intro:
       "네 개의 저장소를 하나로 합친 뒤의 구성입니다. 첫 번째 탭은 워크스페이스와 의존 선언 — 관계를 명시하는 부분 — 이고, 두 번째 탭은 그 관계를 쓰는 태스크 설정과 CI 입니다. 핵심은 선언이 실제와 일치해야 도구가 쓸모 있어진다는 점입니다.",
     howToRun:
-      "pnpm 이나 npm 의 워크스페이스 기능만으로도 설치와 연결은 됩니다. 태스크 실행과 캐시는 도구가 필요하며, 같은 명령을 두 번 돌려 보면 두 번째가 즉시 끝나는 것으로 캐시가 동작하는지 확인할 수 있습니다. 영향 분석은 일부러 한 패키지만 고친 뒤 무엇이 실행되는지 보면 됩니다.",
+      "예제는 pnpm 기준입니다. 주석으로 표시한 워크스페이스 목록은 pnpm-workspace.yaml에, 두 JSON 객체는 각각의 package.json에 넣으세요. 태스크 실행과 캐시는 도구가 필요하며, 같은 명령을 두 번 돌려 보면 두 번째가 즉시 끝나는 것으로 캐시가 동작하는지 확인할 수 있습니다. 영향 분석은 일부러 한 패키지만 고친 뒤 무엇이 실행되는지 보면 됩니다.",
     tracks: [
       {
         id: "workspace",
@@ -395,8 +402,13 @@ cd ../admin-web
         files: [
           {
             path: "package.json + pnpm-workspace.yaml",
-            lang: "json",
-            highlightLines: [12, 13, 14, 15, 16, 17],
+            treePaths: [
+              "apps/seller-web/package.json",
+              "packages/design-system/package.json",
+              "pnpm-workspace.yaml",
+            ],
+            lang: "jsonc",
+            highlightLines: [10, 11, 12, 32, 33],
             highlightNote:
               "버전 대신 workspace 참조를 쓴다는 점입니다. 이 한 줄이 '배포하고 설치하는' 절차를 없앱니다.",
             code: `// ── pnpm-workspace.yaml ────────────────────────────
@@ -446,9 +458,9 @@ cd ../admin-web
           {
             path: "경계를 지키는 린트 규칙",
             lang: "javascript",
-            highlightLines: [11, 18, 19, 20],
+            highlightLines: [11, 14, 18, 19, 20],
             highlightNote:
-              "선언하지 않은 import 를 막는 부분입니다. 이것이 없으면 그래프가 조용히 틀어집니다.",
+              "다른 앱이나 패키지로 넘어가는 특정 상대 경로를 막고 패키지 이름을 쓰도록 안내합니다.",
             code: `// 모노레포에서 가장 조용히 무너지는 지점이
 // "선언하지 않은 의존"입니다.
 // 다른 워크스페이스의 파일을 상대 경로로 직접 import 해도
@@ -494,8 +506,8 @@ export default [
         files: [
           {
             path: "turbo.json",
-            lang: "json",
-            highlightLines: [6, 7, 8, 9, 10, 20, 21, 22, 23],
+            lang: "jsonc",
+            highlightLines: [9, 10, 14, 23],
             highlightNote:
               "태스크 사이의 순서와, 캐시 키에 들어가는 입력입니다. 두 번째를 빠뜨리는 것이 가장 흔하고 위험한 실수입니다.",
             code: `{
@@ -535,8 +547,8 @@ export default [
           },
           {
             path: ".github/workflows/ci.yml",
-            lang: "bash",
-            highlightLines: [10, 11, 12, 13, 14],
+            lang: "yaml",
+            highlightLines: [4, 5, 6, 15],
             highlightNote:
               "영향받은 것만 돌리는 부분과, 기준 커밋을 잡는 부분입니다. 기준이 틀리면 검증 없이 통과합니다.",
             code: `# 전체 이력을 받아야 비교 기준을 잡을 수 있습니다.

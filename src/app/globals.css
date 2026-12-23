@@ -431,6 +431,44 @@
  * 주석에 설명을 담으므로(① 하는 일 … ④ 보완할 부분) 한 단계 진하게 바꿉니다.
  */
 .shiki span[style*="--shiki-light:#6E7781"] {
-  --shiki-light: #5f6672;
-  --shiki-dark: #9aa4af;
+  --shiki-light: #5f6672 !important;
+  --shiki-dark: #aab4bf !important;
+}
+
+/* 줄 번호는 복사되는 소스와 분리하고, 접힌 줄은 첫 행에만 번호를 표시합니다. */
+.code-source .shiki code {
+  counter-reset: source-line;
+}
+.code-source .line {
+  position: relative;
+  counter-increment: source-line;
+  padding-inline: 3.2rem .8rem;
+}
+.code-source .line::before {
+  position: absolute;
+  left: 0;
+  width: 2.55rem;
+  color: var(--fg-subtle);
+  text-align: right;
+  font-size: .82em;
+  line-height: 1.75rem;
+  user-select: none;
+  content: counter(source-line) / "";
+}
+.code-source .highlighted::before {
+  color: var(--accent);
+  font-weight: 700;
+}
+.code-source[data-wrap="true"] .shiki code {
+  width: 100%;
+}
+.code-source[data-wrap="true"] .line {
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .code-source .shiki { font-size: .8rem; }
+  .code-source .line { padding-inline: 2.4rem .55rem; }
+  .code-source .line::before { width: 1.95rem; line-height: 1.4rem; }
 }

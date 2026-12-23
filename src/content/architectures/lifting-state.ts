@@ -175,6 +175,7 @@ function QuickPaidButton() {
       {
         id: "page",
         label: "OrderListPage",
+        shortLabel: "주문 목록",
         sublabel: "status · keyword(확정)",
         kind: "core",
         col: 1,
@@ -186,6 +187,7 @@ function QuickPaidButton() {
       {
         id: "select",
         label: "StatusSelect",
+        shortLabel: "상태 선택",
         sublabel: "controlled",
         kind: "inbound",
         col: 0,
@@ -196,6 +198,7 @@ function QuickPaidButton() {
       {
         id: "quick",
         label: "QuickPaidButton",
+        shortLabel: "빠른 결제",
         sublabel: "controlled",
         kind: "inbound",
         col: 1,
@@ -206,6 +209,7 @@ function QuickPaidButton() {
       {
         id: "table",
         label: "OrderTable",
+        shortLabel: "주문 표",
         sublabel: "걸러진 목록",
         kind: "domain",
         col: 2,
@@ -217,6 +221,7 @@ function QuickPaidButton() {
       {
         id: "search",
         label: "SearchField",
+        shortLabel: "검색 필드",
         sublabel: "uncontrolled",
         kind: "store",
         col: 0,
@@ -227,6 +232,7 @@ function QuickPaidButton() {
       {
         id: "draft",
         label: "draft (지역 상태)",
+        shortLabel: "입력 초안",
         sublabel: "이 안에서만",
         kind: "store",
         col: 0,
@@ -248,6 +254,7 @@ function QuickPaidButton() {
       {
         id: "too-high",
         label: "더 위로 올리면",
+        shortLabel: "상위 이동",
         sublabel: "앱 전체가 다시 그려짐",
         kind: "external",
         col: 3,
@@ -369,10 +376,10 @@ function QuickPaidButton() {
 
   directory: {
     tree: [
-      { path: "src/", depth: 0, kind: "dir" },
-      { path: "pages/", depth: 1, kind: "dir", note: "끌어올린 값이 사는 자리." },
+      { path: "src", depth: 0, kind: "dir" },
+      { path: "pages", depth: 1, kind: "dir", note: "끌어올린 값이 사는 자리." },
       { path: "OrderListPage.jsx", depth: 2, kind: "file" },
-      { path: "components/order/", depth: 1, kind: "dir" },
+      { path: "components/order", depth: 1, kind: "dir" },
       {
         path: "StatusSelect.jsx",
         depth: 2,
@@ -393,7 +400,7 @@ function QuickPaidButton() {
       },
       { path: "OrderTable.jsx", depth: 2, kind: "file" },
       {
-        path: "hooks/",
+        path: "hooks",
         depth: 1,
         kind: "dir",
         note: "여러 값을 한 묶음으로 다루는 로직을 떼어 두는 자리.",
@@ -436,8 +443,8 @@ function QuickPaidButton() {
         files: [
           {
             path: "pages/OrderListPage.jsx",
-            lang: "javascript",
-            highlightLines: [7, 8, 9, 10, 11, 17, 18, 19, 20, 21, 22, 23],
+            lang: "jsx",
+            highlightLines: [12, 16, 20, 21, 22, 23, 32, 33],
             highlightNote:
               "끌어올린 값이 한 곳에만 선언된 부분과, 계산할 수 있는 값은 상태로 두지 않고 그릴 때 계산하는 부분입니다.",
             code: `import { useState } from 'react';
@@ -494,8 +501,9 @@ export function OrderListPage({ allOrders }) {
           },
           {
             path: "components/order/StatusSelect.jsx + QuickPaidButton.jsx",
-            lang: "javascript",
-            highlightLines: [1, 2, 3, 4, 5, 6],
+            treePaths: ["components/order/StatusSelect.jsx", "components/order/QuickPaidButton.jsx"],
+            lang: "jsx",
+            highlightLines: [6, 10, 21, 25],
             highlightNote:
               "자식에서 useState 가 사라졌다는 점입니다. 지우지 않고 props 와 함께 두면 진실이 둘 남아, 가장 찾기 어려운 종류의 버그가 됩니다.",
             code: `// useState 가 "없다"는 것이 핵심입니다.
@@ -538,8 +546,8 @@ export function QuickPaidButton({ onPick }) {
           },
           {
             path: "components/order/SearchField.jsx",
-            lang: "javascript",
-            highlightLines: [4, 5, 6, 7, 8, 9],
+            lang: "jsx",
+            highlightLines: [6, 7, 9, 16, 21],
             highlightNote:
               "올리지 않기로 한 판단의 근거가 주석으로 남아 있는 부분입니다. 올렸다면 한 글자마다 표가 다시 그려집니다.",
             code: `import { useState } from 'react';
@@ -586,8 +594,8 @@ export function SearchField({ onSearch }) {
         files: [
           {
             path: "pages/OrderListPage.vue + components/StatusSelect.vue",
-            lang: "javascript",
-            highlightLines: [8, 9, 10, 11, 40, 41, 42],
+            lang: "vue",
+            highlightLines: [11, 12, 18, 21, 22, 31, 32, 44, 45, 51],
             highlightNote:
               "같은 판단이 다른 문법에서도 그대로라는 점입니다. 값은 한 곳에, 바꾸는 입구는 여럿, 자식에는 상태가 없습니다.",
             code: `<!-- ── pages/OrderListPage.vue ──────────────────────── -->

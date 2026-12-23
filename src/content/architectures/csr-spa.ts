@@ -166,6 +166,7 @@ export const csrSpa: Architecture = {
       {
         id: "shell",
         label: "껍데기 문서",
+        shortLabel: "첫 문서",
         sublabel: "빈 div + script",
         kind: "inbound",
         col: 1,
@@ -176,6 +177,7 @@ export const csrSpa: Architecture = {
       {
         id: "bundle",
         label: "자바스크립트 묶음",
+        shortLabel: "JS 묶음",
         sublabel: "받고 · 해석하고 · 실행",
         kind: "inbound",
         col: 2,
@@ -198,6 +200,7 @@ export const csrSpa: Architecture = {
       {
         id: "screen",
         label: "화면 컴포넌트",
+        shortLabel: "화면 구성",
         sublabel: "목록 · 상세",
         kind: "domain",
         col: 2,
@@ -209,6 +212,7 @@ export const csrSpa: Architecture = {
       {
         id: "kept",
         label: "유지되는 것",
+        shortLabel: "유지 상태",
         sublabel: "필터 · 스크롤 · 캐시",
         kind: "store",
         col: 0,
@@ -231,6 +235,7 @@ export const csrSpa: Architecture = {
       {
         id: "own",
         label: "직접 만들게 되는 것",
+        shortLabel: "직접 구현하는 기능",
         sublabel: "제목 갱신 · 포커스 이동 · 전환 알림 · 오류 화면",
         kind: "external",
         col: 0,
@@ -352,15 +357,15 @@ export const csrSpa: Architecture = {
 
   directory: {
     tree: [
-      { path: "public/", depth: 0, kind: "dir" },
+      { path: "public", depth: 0, kind: "dir" },
       {
         path: "index.html",
         depth: 1,
         kind: "file",
         note: "모든 경로가 이 하나로 옵니다.",
       },
-      { path: "src/", depth: 0, kind: "dir" },
-      { path: "app/", depth: 1, kind: "dir" },
+      { path: "src", depth: 0, kind: "dir" },
+      { path: "app", depth: 1, kind: "dir" },
       { path: "router.jsx", depth: 2, kind: "file", note: "주소 → 화면." },
       {
         path: "useRouteAnnounce.js",
@@ -369,16 +374,16 @@ export const csrSpa: Architecture = {
         note: "제목·포커스·알림. 빠뜨리기 쉬운 자리.",
       },
       {
-        path: "routes/",
+        path: "routes",
         depth: 1,
         kind: "dir",
         note: "화면 단위. 여기 경계가 곧 코드 분할 경계가 됩니다.",
       },
       { path: "OrderListRoute.jsx", depth: 2, kind: "file" },
       { path: "OrderDetailRoute.jsx", depth: 2, kind: "file" },
-      { path: "features/", depth: 1, kind: "dir" },
+      { path: "features", depth: 1, kind: "dir" },
       { path: "orders/useOrders.js", depth: 2, kind: "file" },
-      { path: "server/", depth: 0, kind: "dir" },
+      { path: "server", depth: 0, kind: "dir" },
       {
         path: "spa-fallback.conf",
         depth: 1,
@@ -422,8 +427,10 @@ export const csrSpa: Architecture = {
         files: [
           {
             path: "index.html + app/router.js",
-            lang: "javascript",
-            highlightLines: [6, 7, 8, 9, 29, 30, 31, 32],
+            treePaths: ["public/index.html"],
+            langLabel: "HTML + JS",
+            lang: "html",
+            highlightLines: [9, 10, 27, 36, 37, 42, 45],
             highlightNote:
               "문서가 거의 비어 있다는 점과, 링크의 기본 동작을 막고 직접 처리하는 지점입니다. 이 한 줄이 '문서를 바꾸지 않는다'의 전부입니다.",
             code: `<!-- ── index.html ────────────────────────────────── -->
@@ -454,7 +461,9 @@ function routeOf(pathname) {
 
 document.addEventListener('click', (e) => {
   const link = e.target.closest('a[data-link]');
-  if (!link) return;
+  if (!link || e.defaultPrevented || e.button !== 0) return;
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  if (link.origin !== location.origin || link.target || link.hasAttribute('download')) return;
   // 브라우저가 문서를 바꾸려는 것을 막습니다.
   // 이 한 줄이 단일 페이지 앱의 출발점이고,
   // 동시에 브라우저가 공짜로 해 주던 일 전부를
@@ -490,7 +499,7 @@ render();`,
           {
             path: "app/announce.js",
             lang: "javascript",
-            highlightLines: [4, 5, 6, 7, 8, 9],
+            highlightLines: [6, 11, 12, 16, 17],
             highlightNote:
               "문서가 바뀌지 않기 때문에 직접 해야 하는 일들입니다. 빠뜨려도 오류가 나지 않아 가장 자주 누락되는 코드입니다.",
             code: `// 브라우저가 문서를 바꿀 때 공짜로 해 주던 일을
@@ -532,9 +541,9 @@ export function announceRoute({ title, headingEl }) {
         stack: "React 19 · react-router v7 · JavaScript (JSX)",
         files: [
           {
-            path: "app/routes.jsx",
-            lang: "javascript",
-            highlightLines: [4, 5, 26, 27],
+            path: "app/router.jsx",
+            lang: "jsx",
+            highlightLines: [4, 5, 18, 19, 26],
             highlightNote:
               "화면별로 코드를 나눠 필요할 때 받아오는 부분입니다. 이것 없이는 모든 화면의 코드를 첫 방문자가 전부 받습니다.",
             code: `import { lazy, Suspense } from 'react';
@@ -579,7 +588,7 @@ export function App() {
           {
             path: "app/useRouteAnnounce.js",
             lang: "javascript",
-            highlightLines: [8, 9, 10, 11, 12],
+            highlightLines: [8, 13, 14, 15],
             highlightNote:
               "라이브러리를 써도 이 처리는 저절로 따라오지 않는다는 점입니다. 어떤 라우터를 쓰든 직접 확인해야 하는 항목입니다.",
             code: `import { useEffect, useRef } from 'react';

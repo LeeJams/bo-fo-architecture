@@ -337,7 +337,7 @@ async function saveTracking(orderId, code) {
 
   directory: {
     tree: [
-      { path: "public/", depth: 0, kind: "dir" },
+      { path: "public", depth: 0, kind: "dir" },
       {
         path: "sw.js",
         depth: 1,
@@ -350,7 +350,7 @@ async function saveTracking(orderId, code) {
         kind: "file",
         note: "마지막 대비 화면.",
       },
-      { path: "src/", depth: 0, kind: "dir" },
+      { path: "src", depth: 0, kind: "dir" },
       {
         path: "registerSW.ts",
         depth: 1,
@@ -369,6 +369,7 @@ async function saveTracking(orderId, code) {
         kind: "file",
         note: "연결 상태 표시.",
       },
+      { path: "offline/OfflineBanner.tsx", depth: 1, kind: "file" },
     ],
     rationale: [
       {
@@ -397,7 +398,7 @@ async function saveTracking(orderId, code) {
     intro:
       "창고에서 쓰는 주문 관리 화면을 오프라인에서도 동작하게 만듭니다. 첫 번째 탭은 서비스 워커 자체 — 설치, 정리, 요청별 전략 — 이고, 두 번째 탭은 쓰기 보관과 사용자에게 상태를 알리는 부분입니다. 라이브러리 없이 표준 API 만 씁니다.",
     howToRun:
-      "localhost 에서 그대로 동작합니다. 브라우저 개발자 도구의 네트워크 탭에서 오프라인을 켠 뒤 새로고침하면 화면이 뜨는지 확인할 수 있고, 애플리케이션 탭에서 캐시 내용과 서비스 워커 상태를 볼 수 있습니다. 코드를 고쳤는데 반영되지 않는다면 옛 워커가 아직 활성 상태인 것이므로, 그 탭에서 강제 업데이트를 눌러야 합니다.",
+      "localhost에서 서비스 워커를 등록하고 정적 파일과 오프라인 페이지를 준비합니다. 쓰기 예제에는 요청 보관소 구현도 필요합니다. 브라우저 개발자 도구의 네트워크 탭에서 오프라인을 켠 뒤 새로고침하면 화면이 뜨는지 확인할 수 있고, 애플리케이션 탭에서 캐시 내용과 서비스 워커 상태를 볼 수 있습니다. 코드를 고쳤는데 반영되지 않는다면 옛 워커가 아직 활성 상태인 것이므로, 그 탭에서 강제 업데이트를 눌러야 합니다.",
     tracks: [
       {
         id: "sw",
@@ -406,10 +407,11 @@ async function saveTracking(orderId, code) {
         files: [
           {
             path: "public/sw.js — 설치와 정리",
+            treePaths: ["public/sw.js"],
             lang: "javascript",
-            highlightLines: [1, 2, 3, 4, 24, 25, 26, 27],
+            highlightLines: [5, 18, 29, 30, 31, 32],
             highlightNote:
-              "캐시 이름에 버전을 붙이는 이유와, 옛 캐시를 반드시 치워야 하는 이유입니다.",
+              "버전을 붙여 새 캐시를 만들고, 활성화할 때 이 앱의 이전 캐시만 삭제합니다.",
             code: `// 캐시 이름에 버전을 붙입니다.
 // 이 이름이 바뀌면 새 캐시가 만들어지고,
 // 아래 activate 에서 옛 것을 지웁니다.
@@ -440,7 +442,8 @@ self.addEventListener('activate', (event) => {
       // 캐시는 저장 공간이 제한되어 있습니다.
       const names = await caches.keys();
       await Promise.all(
-        names.filter((n) => n !== CACHE).map((n) => caches.delete(n))
+        names.filter((n) => n.startsWith('oms-') && n !== CACHE)
+          .map((n) => caches.delete(n))
       );
       // 열려 있는 탭들을 이 워커가 맡습니다.
       await self.clients.claim();
@@ -458,8 +461,9 @@ self.addEventListener('activate', (event) => {
           },
           {
             path: "public/sw.js — 요청별 전략",
+            treePaths: ["public/sw.js"],
             lang: "javascript",
-            highlightLines: [3, 4, 5, 6, 7, 8, 9, 10],
+            highlightLines: [14, 19, 20, 21, 22],
             highlightNote:
               "이 표가 설계의 핵심입니다. 어떤 요청에 어떤 전략을 쓸지가 오프라인 동작의 거의 전부를 결정합니다.",
             code: `// ── 전략 표 ────────────────────────────────────────
@@ -478,6 +482,7 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
 
   if (url.pathname.startsWith('/api/')) {
     event.respondWith(networkFirst(request));
@@ -496,7 +501,7 @@ async function cacheFirst(request) {
   try {
     const res = await fetch(request);
     const cache = await caches.open(CACHE);
-    cache.put(request, res.clone());   // clone 필수: 본문은 한 번만 읽힘
+    if (res.ok) await cache.put(request, res.clone());
     return res;
   } catch {
     return caches.match('/offline.html');
@@ -510,7 +515,7 @@ async function networkFirst(request) {
   try {
     const res = await fetch(request);
     const cache = await caches.open(CACHE);
-    cache.put(request, res.clone());
+    if (res.ok) await cache.put(request, res.clone());
     return res;
   } catch {
     const cached = await caches.match(request);
@@ -545,8 +550,8 @@ async function networkFirst(request) {
         files: [
           {
             path: "src/offline/outbox.ts",
-            lang: "javascript",
-            highlightLines: [8, 13, 16, 17, 19, 22],
+            lang: "typescript",
+            highlightLines: [18, 19, 22, 38, 43],
             highlightNote:
               "실패를 버리지 않고 남기는 부분과, 그 사실을 사용자에게 알리는 부분입니다.",
             code: `// 쓰기는 캐시로 대신할 수 없습니다.
@@ -609,7 +614,7 @@ async function flushOutbox() {
           {
             path: "src/offline/OfflineBanner.tsx",
             lang: "tsx",
-            highlightLines: [16, 17, 18, 19, 20],
+            highlightLines: [12, 16, 17, 18, 20, 23, 26, 27],
             highlightNote:
               "지금 보고 있는 것이 언제 것인지 알리는 부분입니다. 오프라인 동작의 절반은 이 정직함입니다.",
             code: `// 오프라인에서 "잘 동작하는 것처럼 보이는" 화면이

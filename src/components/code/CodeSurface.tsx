@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { Check, Copy, Highlighter } from "lucide-react";
+import { Check, Copy, Highlighter, WrapText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { FilePath } from "./FilePath";
 
 interface CodeSurfaceProps {
   /** Pre-highlighted HTML from lib/shiki. */
@@ -12,10 +13,7 @@ interface CodeSurfaceProps {
   raw: string;
   filename?: string;
   langLabel?: string;
-  /**
-   * 강조한 줄이 무엇인지 한 줄로 설명합니다. 색이 칠해진 줄이 있는데 이 값이
-   * 없으면, 읽는 사람은 왜 거기가 칠해졌는지 알 수 없습니다.
-   */
+  /** 강조한 줄이 어떤 원리를 보여 주는지 설명합니다. */
   highlightNote?: string;
   className?: string;
 }
@@ -24,7 +22,7 @@ interface CodeSurfaceProps {
  * Renders already-highlighted code with a copy button.
  *
  * Highlighting happens on the server so no highlighter ships to the browser;
- * this component only handles copying and horizontal scroll.
+ * this component handles copying and line wrapping.
  */
 export function CodeSurface({
   html,
@@ -34,9 +32,8 @@ export function CodeSurface({
   highlightNote,
   className,
 }: CodeSurfaceProps) {
-  const [status, setStatus] = React.useState<"idle" | "copied" | "failed">(
-    "idle",
-  );
+  const [wrap, setWrap] = React.useState(true);
+  const [status, setStatus] = React.useState<"idle" | "copied" | "failed">("idle");
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const copied = status === "copied";
 
@@ -58,6 +55,7 @@ export function CodeSurface({
     area.style.position = "fixed";
     area.style.top = "-1000px";
     area.style.opacity = "0";
+    const previous = document.activeElement;
     document.body.appendChild(area);
     area.select();
     let ok = false;
@@ -66,7 +64,8 @@ export function CodeSurface({
     } catch {
       ok = false;
     }
-    document.body.removeChild(area);
+    area.remove();
+    if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
     return ok;
   }
 
@@ -94,32 +93,40 @@ export function CodeSurface({
         className,
       )}
     >
-      <figcaption className="flex items-center gap-2 border-b border-[var(--border)] bg-[var(--bg-elevated)] px-3 py-2">
-        {filename ? (
-          <code className="min-w-0 flex-1 truncate font-mono text-xs text-[var(--fg-muted)]">
-            {filename}
+      <figcaption className="flex flex-wrap items-center gap-2 border-b border-border bg-bg-elevated px-3 py-2.5">
+        {filename && (
+          <code className="min-w-0 flex-[1_1_18rem] font-mono text-xs font-semibold leading-relaxed text-fg [word-break:normal]">
+            <FilePath path={filename} />
           </code>
-        ) : (
-          <span className="flex-1" />
         )}
-        {langLabel ? (
-          <span className="shrink-0 rounded border border-[var(--border)] px-1.5 py-0.5 font-mono text-[0.75rem] uppercase tracking-wide text-[var(--fg-subtle)]">
-            {langLabel}
-          </span>
-        ) : null}
-        <Button
-          variant="secondary"
-          size="sm"
-          onClick={copy}
-          className="shrink-0 border-[var(--border)] text-[var(--fg-muted)] hover:text-[var(--fg)]"
-        >
-          {copied ? (
-            <Check className="text-[var(--good)]" aria-hidden />
-          ) : (
-            <Copy aria-hidden />
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5 max-sm:w-full">
+          {langLabel && (
+            <span className="mr-auto font-mono text-[0.74rem] uppercase text-fg-muted sm:mr-1">
+              {langLabel}
+            </span>
           )}
-          {copied ? "복사됨" : "복사"}
-        </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            aria-pressed={wrap}
+            onClick={() => setWrap(!wrap)}
+            className="gap-1.5 px-2 text-xs aria-pressed:bg-accent-subtle aria-pressed:text-accent"
+          >
+            <WrapText aria-hidden />
+            줄바꿈
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={copy}
+            className="gap-1.5 border-border px-2 text-xs text-fg-muted hover:text-fg"
+          >
+            {copied ? <Check className="text-good" aria-hidden /> : <Copy aria-hidden />}
+            <span aria-live="polite">{copied ? "복사됨" : "복사"}</span>
+          </Button>
+        </div>
       </figcaption>
 
       {status === "failed" ? (
@@ -127,8 +134,7 @@ export function CodeSurface({
           role="status"
           className="border-b border-[var(--warn-border)] bg-[var(--warn-subtle)] px-3 py-1.5 text-xs text-[var(--fg-muted)]"
         >
-          브라우저가 클립보드 접근을 막았습니다. 코드를 직접 선택해
-          복사해 주세요.
+          브라우저가 클립보드 접근을 막았습니다. 코드를 직접 선택해 복사해 주세요.
         </p>
       ) : null}
 
@@ -138,23 +144,19 @@ export function CodeSurface({
          * 무엇을 보라는 것인지 먼저 읽게 합니다.
          */
         <p className="flex gap-2 border-b border-[var(--border)] bg-[var(--accent-subtle)] px-3 py-2 text-xs leading-relaxed shadow-[inset_3px_0_0_var(--accent)]">
-          <Highlighter
-            className="mt-0.5 size-3.5 shrink-0 text-[var(--accent)]"
-            aria-hidden
-          />
+          <Highlighter className="mt-0.5 size-3.5 shrink-0 text-[var(--accent)]" aria-hidden />
           <span>
-            <span className="font-semibold text-[var(--accent)]">
-              색이 칠해진 줄
-            </span>
+            <span className="font-semibold text-[var(--accent)]">핵심 코드</span>
             <span className="text-[var(--fg-muted)]"> — {highlightNote}</span>
           </span>
         </p>
       ) : null}
 
       <div
-        className="scrollbar-thin overflow-x-auto py-3"
+        className="code-source scrollbar-thin overflow-x-auto py-2"
+        data-wrap={wrap}
         /* Keyboard users need to be able to scroll the code region. */
-        tabIndex={0}
+        tabIndex={wrap ? undefined : 0}
         role="region"
         aria-label={filename ? `${filename} 코드` : "코드"}
         dangerouslySetInnerHTML={{ __html: html }}

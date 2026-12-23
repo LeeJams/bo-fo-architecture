@@ -156,12 +156,13 @@ public class Order {
   ],
 
   diagram: {
-    cols: 4,
+    cols: 3,
     rows: 4,
     nodes: [
       {
         id: "web",
         label: "Spring / Express",
+        shortLabel: "웹 환경",
         sublabel: "Frameworks & Drivers",
         kind: "external",
         col: 0,
@@ -172,6 +173,7 @@ public class Order {
       {
         id: "controller",
         label: "Controller",
+        shortLabel: "컨트롤러",
         sublabel: "Interface Adapters",
         kind: "inbound",
         col: 1,
@@ -182,6 +184,7 @@ public class Order {
       {
         id: "inport",
         label: "Input Boundary",
+        shortLabel: "입력 경계",
         sublabel: "유스케이스 입력 포트",
         kind: "core",
         col: 2,
@@ -192,6 +195,7 @@ public class Order {
       {
         id: "usecase",
         label: "CreateOrderUseCase",
+        shortLabel: "유스케이스",
         sublabel: "Use Cases",
         kind: "core",
         col: 2,
@@ -202,6 +206,7 @@ public class Order {
       {
         id: "entity",
         label: "Order · OrderLine",
+        shortLabel: "주문 모델",
         sublabel: "Entities",
         kind: "domain",
         col: 2,
@@ -212,6 +217,7 @@ public class Order {
       {
         id: "outport",
         label: "Output Boundary",
+        shortLabel: "출력 경계",
         sublabel: "출력 포트 (게이트웨이)",
         kind: "core",
         col: 2,
@@ -222,6 +228,7 @@ public class Order {
       {
         id: "gateway",
         label: "OrderGateway 구현",
+        shortLabel: "저장 구현",
         sublabel: "Interface Adapters",
         kind: "outbound",
         col: 1,
@@ -232,6 +239,7 @@ public class Order {
       {
         id: "presenter",
         label: "Presenter",
+        shortLabel: "표현 변환",
         sublabel: "Interface Adapters",
         kind: "outbound",
         col: 1,
@@ -242,6 +250,7 @@ public class Order {
       {
         id: "db",
         label: "PostgreSQL",
+        shortLabel: "DB",
         sublabel: "Frameworks & Drivers",
         kind: "store",
         col: 0,
@@ -436,6 +445,7 @@ public class Order {
         files: [
       {
         path: "entity/Order.java",
+        treePaths: ["entity/Order.java", "entity/Product.java"],
         lang: "java",
         does: "전사적 업무 규칙을 담습니다. 가장 안쪽 원입니다.",
         connects:
@@ -444,7 +454,7 @@ public class Order {
           "import 문을 보세요. java.time, java.util, java.util.UUID뿐입니다. 스프링도 JPA도 없습니다. 이 클래스는 빌드 도구만 있으면 컴파일되고, 테스트는 new Order(...)로 끝납니다. Martin이 말한 '프레임워크로부터 독립'과 '테스트 가능'이 코드 수준에서 어떤 모습인지가 여기 있습니다.",
         production:
           "실무에서는 이 클래스를 JPA 엔티티로도 쓰고 싶은 유혹이 큽니다. 그러면 매핑이 사라지는 대신 jakarta.persistence가 가장 안쪽 원으로 들어옵니다. 그 순간 이 문단에서 말한 보장이 전부 사라지므로, 적어도 '우리는 이걸 포기했다'는 사실은 팀이 알고 있어야 합니다.",
-        highlightLines: [3, 4, 5],
+        highlightLines: [4, 5, 6],
         highlightNote:
           "가장 안쪽 원의 import 목록입니다. JDK 표준뿐이고 프레임워크가 없습니다.",
         code: `package com.example.oms.entity;
@@ -500,6 +510,12 @@ public record Product(String id, long price, int stock) {
       },
       {
         path: "usecase/port/*.java (경계 인터페이스)",
+        treePaths: [
+          "usecase/port/CreateOrderInputBoundary.java",
+          "usecase/port/CreateOrderOutputBoundary.java",
+          "usecase/port/SaveOrderGateway.java",
+          "usecase/model/CreateOrderRequestModel.java",
+        ],
         lang: "java",
         does:
           "원을 가로지르는 통로를 선언합니다. 입력 경계, 출력 경계(Presenter용), 게이트웨이(저장용)입니다.",
@@ -571,7 +587,7 @@ public record CreateOrderRequestModel(
           "이 클래스에는 스프링 어노테이션이 없습니다. 조립은 framework/SpringConfig가 합니다. 그래서 entity와 usecase 패키지를 별도 Gradle 모듈로 떼어 내면 스프링 의존성 없이 컴파일됩니다. 그게 '프레임워크로부터 독립'의 검증 방법이고, 모듈을 나누지 않으면 말로만 남습니다.",
         production:
           "트랜잭션이 보이지 않는 게 이 구조의 미해결 지점입니다. @Transactional을 여기 붙이면 안쪽 원이 스프링을 알게 되고, Controller에 붙이면 표현 계층이 원자성 경계를 정하게 되며, 게이트웨이에 붙이면 유스케이스 전체를 감쌀 수 없습니다. 많은 팀이 '@Transactional 정도는 허용'으로 타협하는데, 어느 쪽이든 선택이고 공짜 답은 없습니다.",
-        highlightLines: [3, 4, 5, 6, 7, 8, 9],
+        highlightLines: [4, 5, 6, 7, 8],
         highlightNote:
           "import가 entity와 usecase 안쪽뿐이라는 점입니다. 의존성 규칙이 지켜졌는지는 이 목록으로 확인합니다.",
         code: `package com.example.oms.usecase;
@@ -638,6 +654,7 @@ public class CreateOrderInteractor implements CreateOrderInputBoundary {
       },
       {
         path: "adapter/presenter/OrderJsonPresenter.java + adapter/controller/OrderController.java",
+        treePaths: ["adapter/presenter/OrderJsonPresenter.java", "adapter/controller/OrderController.java"],
         lang: "java",
         does:
           "유스케이스의 결과를 HTTP 응답으로 바꾸고(Presenter), HTTP 요청을 Request Model로 바꿉니다(Controller).",

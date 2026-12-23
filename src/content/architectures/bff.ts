@@ -148,6 +148,7 @@ public OrderResponse get(@PathVariable String id,
       {
         id: "mobile",
         label: "판매자 모바일 앱",
+        shortLabel: "판매자 앱",
         sublabel: "요약만",
         kind: "inbound",
         col: 0,
@@ -168,6 +169,7 @@ public OrderResponse get(@PathVariable String id,
       {
         id: "webBff",
         label: "Web BFF",
+        shortLabel: "웹 BFF",
         sublabel: "웹 팀이 소유",
         kind: "core",
         col: 1,
@@ -178,6 +180,7 @@ public OrderResponse get(@PathVariable String id,
       {
         id: "mobileBff",
         label: "Mobile BFF",
+        shortLabel: "앱 BFF",
         sublabel: "모바일 팀이 소유",
         kind: "core",
         col: 1,
@@ -188,6 +191,7 @@ public OrderResponse get(@PathVariable String id,
       {
         id: "partnerBff",
         label: "Partner BFF",
+        shortLabel: "제휴 BFF",
         sublabel: "연동 팀이 소유",
         kind: "core",
         col: 1,
@@ -347,19 +351,22 @@ public OrderResponse get(@PathVariable String id,
 
   directory: {
     tree: [
-      { path: "web-bff/", depth: 0, kind: "dir", note: "독립 배포 단위" },
-      { path: "routes/", depth: 1, kind: "dir" },
-      { path: "assemblers/", depth: 1, kind: "dir", note: "웹 화면 모양" },
-      { path: "clients/", depth: 1, kind: "dir", note: "서비스 호출" },
-      { path: "mobile-bff/", depth: 0, kind: "dir", note: "독립 배포 단위" },
-      { path: "routes/", depth: 1, kind: "dir" },
-      { path: "assemblers/", depth: 1, kind: "dir", note: "모바일 화면 모양" },
-      { path: "clients/", depth: 1, kind: "dir" },
-      { path: "partner-bff/", depth: 0, kind: "dir" },
-      { path: "services/", depth: 0, kind: "dir", note: "공통 — 클라이언트를 모름" },
-      { path: "order-service/", depth: 1, kind: "dir" },
-      { path: "product-service/", depth: 1, kind: "dir" },
-      { path: "shipping-service/", depth: 1, kind: "dir" },
+      { path: "web-bff", depth: 0, kind: "dir", note: "독립 배포 단위" },
+      { path: "WebOrderController.java", depth: 1, kind: "file" },
+      { path: "routes", depth: 1, kind: "dir" },
+      { path: "assemblers", depth: 1, kind: "dir", note: "웹 화면 모양" },
+      { path: "clients", depth: 1, kind: "dir", note: "서비스 호출" },
+      { path: "mobile-bff", depth: 0, kind: "dir", note: "독립 배포 단위" },
+      { path: "MobileOrderController.java", depth: 1, kind: "file" },
+      { path: "routes", depth: 1, kind: "dir" },
+      { path: "assemblers", depth: 1, kind: "dir", note: "모바일 화면 모양" },
+      { path: "clients", depth: 1, kind: "dir" },
+      { path: "partner-bff", depth: 0, kind: "dir" },
+      { path: "services", depth: 0, kind: "dir", note: "공통 — 클라이언트를 모름" },
+      { path: "order-service", depth: 1, kind: "dir" },
+      { path: "OrderApiController.java", depth: 2, kind: "file" },
+      { path: "product-service", depth: 1, kind: "dir" },
+      { path: "shipping-service", depth: 1, kind: "dir" },
     ],
     rationale: [
       {
@@ -418,7 +425,7 @@ public OrderResponse get(@PathVariable String id,
           "세 가지를 보세요. ① 서로 의존하지 않는 호출을 동시에 보냅니다 — 순서대로 기다리면 응답 시간이 합산되고, 모바일에서 그 차이가 큽니다. ② 상품 조회가 실패해도 화면을 포기하지 않습니다. 주문 번호와 상태는 없으면 안 되지만 상품명은 없어도 화면이 성립한다는 판단을 BFF가 합니다 — 화면을 아는 쪽만 할 수 있는 판단이고, 공통 서비스는 이것을 알 수 없습니다. ③ 응답 클래스가 모바일 전용입니다. 웹이 쓰는 필드가 들어 있지 않고, 그래서 웹의 변경이 이 파일에 닿지 않습니다. 반대도 마찬가지입니다.",
         production:
           "타임아웃과 서킷 브레이커가 필요합니다. 한 서비스가 느려질 때 BFF의 스레드가 모두 묶이면 그 경험 전체가 멈춥니다. 그리고 부분 실패를 로그와 지표로 남겨야 합니다 — 화면은 멀쩡해 보이지만 상품명이 계속 비어 있는 상태를 아무도 모르게 되는 것이 이 구조의 전형적인 함정입니다.",
-        highlightLines: [19, 20, 21, 22, 23, 31, 32, 33, 34, 35],
+        highlightLines: [25, 27, 29, 34, 35, 36, 38],
         highlightNote:
           "화면을 아는 쪽만 내릴 수 있는 판단입니다. 무엇을 동시에 부를지, 무엇이 없어도 화면이 성립하는지.",
         code: `package com.example.oms.mobilebff;
@@ -489,6 +496,7 @@ public record MobileOrderDetail(
       },
       {
         path: "web-bff/WebOrderController.java + services/order-service/OrderApiController.java",
+        treePaths: ["web-bff/WebOrderController.java", "services/order-service/OrderApiController.java"],
         lang: "java",
         does:
           "같은 주문을 웹용으로 조립하는 BFF와, 두 BFF가 함께 쓰는 공통 서비스입니다.",
@@ -498,7 +506,7 @@ public record MobileOrderDetail(
           "두 파일을 나란히 보는 것이 이 페이지의 핵심입니다. 위쪽 웹 BFF는 배송 이력 전체와 결제 내역, 내부 메모까지 담습니다 — 모바일 BFF와 완전히 다른 응답입니다. 아래쪽 주문 서비스를 보세요. 클라이언트 종류에 대한 조건문이 한 줄도 없고, `X-Client` 같은 헤더도 읽지 않습니다. 이것이 BFF를 두는 이유입니다. 클라이언트가 네 번째, 다섯 번째로 늘어도 이 파일은 그대로입니다. 범용 API였다면 그때마다 여기에 분기가 하나씩 붙었을 것입니다. 그리고 두 BFF의 주문 서비스 호출 코드가 비슷하게 생긴다는 점도 그대로 두었습니다 — 성급히 공통으로 묶으면 다시 함께 배포해야 하는 관계로 돌아갑니다.",
         production:
           "서비스 응답 DTO를 BFF들이 공유할지는 신중히 정해야 합니다. 공유하면 서비스의 필드 변경이 모든 BFF를 동시에 깨뜨릴 수 있습니다. 각 BFF가 자기 쪽 모델로 변환해 두면 서비스 변경의 충격이 한 파일에 갇힙니다.",
-        highlightLines: [39, 40, 41, 42, 43],
+        highlightLines: [40, 47, 48, 49],
         highlightNote:
           "공통 주문 서비스에 클라이언트 종류를 가르는 조건문이 한 줄도 없다는 점입니다.",
         code: `package com.example.oms.webbff;
@@ -570,7 +578,7 @@ public class OrderApiController {
           "`Promise.all`로 독립적인 호출을 동시에 보냅니다. 그리고 `allSettled`가 아니라 필수/선택을 나눠 처리하는 점을 보세요 — 주문 조회가 실패하면 화면이 성립하지 않으므로 오류를 그대로 내보내고, 상품과 배송은 실패해도 `null`로 두고 진행합니다. 이 구분이 BFF가 하는 가장 중요한 판단입니다. 공통 서비스는 '이 호출이 어떤 화면에서 얼마나 중요한지'를 알 수 없고, 알아서도 안 됩니다. 응답을 만드는 일은 assembler로 분리했는데, 그래야 '이 화면이 무엇을 보여 주는가'가 한 파일에 모입니다.",
         production:
           "타임아웃이 없으면 `Promise.all`이 영원히 끝나지 않을 수 있습니다. 각 클라이언트에 타임아웃을 두고, 반복 실패하는 서비스는 일정 시간 호출을 멈추는 장치가 필요합니다.",
-        highlightLines: [12, 13, 14, 15, 16, 17, 18],
+        highlightLines: [13, 16, 17, 19, 20],
         highlightNote:
           "어떤 호출이 이 화면에 치명적이고 어떤 호출은 없어도 되는지를 가르는 곳입니다.",
         code: `'use strict';
@@ -616,7 +624,7 @@ module.exports = { createOrderRoutes };`,
           "두 조립 함수에 분기가 하나도 없는 점을 보세요. 모바일 조립 함수는 모바일만 알고, 파트너 조립 함수는 파트너만 압니다. 범용 API에서 `if (client === 'mobile')`로 갈라지던 것이 파일 분리로 바뀐 것입니다. 파트너 쪽이 특히 중요합니다 — '전체를 만들고 민감 필드를 지운다'가 아니라 '보여도 되는 필드만 새로 담는다'입니다. 주문 서비스에 새 필드가 추가돼도 이 함수는 그것을 모르므로 자동으로 새어 나가지 않습니다. 실수했을 때 데이터가 새는 쪽이 아니라 안 보이는 쪽으로 틀리게 만드는 설계입니다.",
         production:
           "응답 모양을 스키마로 고정하고 테스트로 지키면 좋습니다. BFF는 화면 변경에 따라 자주 바뀌므로, 어떤 필드가 나가는지가 명시적으로 검증되지 않으면 민감 필드가 조용히 추가될 수 있습니다.",
-        highlightLines: [28, 29, 30, 31, 32],
+        highlightLines: [7, 8, 9, 10, 11, 12, 13, 26, 27, 28],
         highlightNote:
           "필요한 필드만 쌓아 올리는 방식입니다. 주문 서비스에 필드가 늘어도 저절로 새어 나가지 않습니다.",
         code: `'use strict';

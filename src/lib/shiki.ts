@@ -22,6 +22,12 @@ function getHighlighter() {
     langs: [
       import("shiki/langs/java.mjs"),
       import("shiki/langs/javascript.mjs"),
+      import("shiki/langs/typescript.mjs"),
+      import("shiki/langs/jsx.mjs"),
+      import("shiki/langs/vue.mjs"),
+      import("shiki/langs/astro.mjs"),
+      import("shiki/langs/yaml.mjs"),
+      import("shiki/langs/jsonc.mjs"),
       import("shiki/langs/sql.mjs"),
       import("shiki/langs/json.mjs"),
       import("shiki/langs/bash.mjs"),
@@ -37,6 +43,12 @@ function getHighlighter() {
 const SUPPORTED = new Set([
   "java",
   "javascript",
+  "typescript",
+  "jsx",
+  "vue",
+  "astro",
+  "yaml",
+  "jsonc",
   "tsx",
   "html",
   "css",
@@ -58,18 +70,21 @@ export async function highlight(
   highlightLines: number[] = [],
 ): Promise<string> {
   const trimmed = code.replace(/\n+$/, "");
+  const marked = new Set(highlightLines);
 
   if (!SUPPORTED.has(lang)) {
     // Plain text still gets the same line markup so the layout matches.
     const lines = trimmed
       .split("\n")
-      .map((line) => `<span class="line">${escapeHtml(line) || " "}</span>`)
+      .map((line, i) => {
+        const cls = marked.has(i + 1) ? "line highlighted" : "line";
+        return `<span class="${cls}">${escapeHtml(line)}</span>`;
+      })
       .join("\n");
     return `<pre class="shiki"><code>${lines}</code></pre>`;
   }
 
   const highlighter = await getHighlighter();
-  const marked = new Set(highlightLines);
 
   return highlighter.codeToHtml(trimmed, {
     lang,
@@ -78,6 +93,10 @@ export async function highlight(
     cssVariablePrefix: "--shiki-",
     transformers: [
       {
+        pre(node) {
+          // The labelled, scrollable region is the keyboard stop.
+          delete node.properties.tabindex;
+        },
         line(node, lineNumber) {
           node.properties.class = marked.has(lineNumber)
             ? "line highlighted"

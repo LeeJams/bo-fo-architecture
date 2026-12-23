@@ -158,6 +158,7 @@ public class SettlementService {
       {
         id: "web",
         label: "Web / API 계층",
+        shortLabel: "웹 API",
         sublabel: "진입점",
         kind: "inbound",
         col: 0,
@@ -168,6 +169,7 @@ public class SettlementService {
       {
         id: "order-api",
         label: "order.api",
+        shortLabel: "주문 API",
         sublabel: "공개 API",
         kind: "core",
         col: 1,
@@ -178,6 +180,7 @@ public class SettlementService {
       {
         id: "order-int",
         label: "order.internal",
+        shortLabel: "주문 내부",
         sublabel: "내부 구현",
         kind: "domain",
         col: 2,
@@ -188,6 +191,7 @@ public class SettlementService {
       {
         id: "inv-api",
         label: "inventory.api",
+        shortLabel: "재고 API",
         sublabel: "공개 API",
         kind: "core",
         col: 1,
@@ -198,6 +202,7 @@ public class SettlementService {
       {
         id: "inv-int",
         label: "inventory.internal",
+        shortLabel: "재고 내부",
         sublabel: "내부 구현",
         kind: "domain",
         col: 2,
@@ -208,6 +213,7 @@ public class SettlementService {
       {
         id: "shared",
         label: "shared",
+        shortLabel: "공통 코드",
         sublabel: "공통 최소",
         kind: "outbound",
         col: 3,
@@ -218,6 +224,7 @@ public class SettlementService {
       {
         id: "db",
         label: "PostgreSQL",
+        shortLabel: "DB",
         sublabel: "외부",
         kind: "store",
         col: 3,
@@ -328,9 +335,9 @@ public class SettlementService {
 
   directory: {
     tree: [
-      { path: "oms/", depth: 0, kind: "dir" },
-      { path: "modules/", depth: 1, kind: "dir" },
-      { path: "order/", depth: 2, kind: "dir", note: "빌드 모듈 하나" },
+      { path: "oms", depth: 0, kind: "dir" },
+      { path: "modules", depth: 1, kind: "dir" },
+      { path: "order", depth: 2, kind: "dir", note: "빌드 모듈 하나" },
       { path: "api/OrderService.java", depth: 3, kind: "file", note: "공개" },
       { path: "api/PlaceOrderCommand.java", depth: 3, kind: "file" },
       { path: "api/OrderPlaced.java", depth: 3, kind: "file", note: "이벤트 계약" },
@@ -338,12 +345,13 @@ public class SettlementService {
       { path: "internal/OrderServiceImpl.java", depth: 3, kind: "file" },
       { path: "internal/OrderJpaRepository.java", depth: 3, kind: "file" },
       { path: "build.gradle.kts", depth: 3, kind: "file", note: "의존성 선언" },
-      { path: "inventory/", depth: 2, kind: "dir" },
+      { path: "inventory", depth: 2, kind: "dir" },
       { path: "api/StockService.java", depth: 3, kind: "file" },
       { path: "internal/StockEntity.java", depth: 3, kind: "file" },
-      { path: "shared/", depth: 1, kind: "dir", note: "최소한만" },
+      { path: "internal/StockServiceImpl.java", depth: 3, kind: "file" },
+      { path: "shared", depth: 1, kind: "dir", note: "최소한만" },
       { path: "events/EventBus.java", depth: 2, kind: "file" },
-      { path: "app/", depth: 1, kind: "dir", note: "모든 모듈을 아는 유일한 곳" },
+      { path: "app", depth: 1, kind: "dir", note: "모든 모듈을 아는 유일한 곳" },
       { path: "OmsApplication.java", depth: 2, kind: "file" },
       { path: "ModuleBoundaryTest.java", depth: 2, kind: "file", note: "경계 검증" },
     ],
@@ -395,6 +403,10 @@ public class SettlementService {
         files: [
       {
         path: "modules/inventory/api/StockService.java + internal/StockServiceImpl.java",
+        treePaths: [
+          "modules/inventory/api/StockService.java",
+          "modules/inventory/internal/StockServiceImpl.java",
+        ],
         lang: "java",
         does:
           "재고 모듈의 공개 계약과 그 구현입니다. 바깥은 인터페이스만 보고, 구현과 엔티티는 보지 못합니다.",
@@ -473,6 +485,7 @@ class StockServiceImpl implements StockService {
       },
       {
         path: "app/ModuleBoundaryTest.java + modules/order/build.gradle.kts",
+        treePaths: ["app/ModuleBoundaryTest.java", "modules/order/build.gradle.kts"],
         lang: "java",
         does:
           "경계를 실제로 강제하는 두 가지 장치입니다. 빌드 설정과 아키텍처 테스트.",
@@ -482,7 +495,7 @@ class StockServiceImpl implements StockService {
           "이 파일이 이 페이지에서 가장 중요합니다. 모듈형 아키텍처와 '패키지를 나눈 코드'의 차이가 정확히 여기에 있습니다. Gradle의 implementation 선언은 전이 의존을 막고, ArchUnit 규칙은 같은 모듈 안에서도 internal 접근을 검사합니다. 둘 중 하나라도 CI에서 돌지 않으면 경계는 6개월 안에 뚫립니다. Fowler가 모놀리스의 모듈 경계에 대해 \"but it requires discipline\"이라고 한 것을, 규율에서 자동 검사로 옮기는 작업입니다.",
         production:
           "규칙이 실패했을 때 '일단 예외 추가'로 넘어가는 문화가 생기면 의미가 없어집니다. 예외를 추가할 때는 만료일과 담당자를 주석으로 남기고 정기적으로 정리하는 팀이 많습니다. 또 기존 코드베이스에 처음 도입하면 위반이 수백 개 나오므로, 현재 위반 목록을 기준선으로 고정하고 '늘어나지 않게' 하는 방식부터 시작합니다.",
-        highlightLines: [13, 14, 15, 16, 17, 18],
+        highlightLines: [15, 16, 17, 18, 19, 21],
         highlightNote:
           "다른 모듈의 internal 패키지에 닿으면 실패하는 테스트입니다.",
         code: `// ── app/src/test/java/ModuleBoundaryTest.java ─────────
@@ -495,7 +508,7 @@ import org.junit.jupiter.api.Test;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 class ModuleBoundaryTest {
-    private final var classes =
+    private final com.tngtech.archunit.core.domain.JavaClasses classes =
             new ClassFileImporter().importPackages("com.example.oms");
 
     @Test
@@ -630,7 +643,7 @@ module.exports = { createStockRepository };`,
           "regex 두 줄이 이 아키텍처의 실체입니다. 첫 번째 규칙은 '자기 모듈이 아닌 곳에서 internal을 require할 수 없다'를 막고, 두 번째는 모듈 간 순환을 막습니다. 이 파일이 없으면 위의 index.js 구조는 그저 관습이고, 관습은 Fowler의 표현처럼 규율에 기대는 것이라 결국 무너집니다.",
         production:
           "기존 코드베이스에 넣으면 위반이 쏟아집니다. 그때는 모든 위반을 고치려 하지 말고 현재 상태를 known-violations로 고정한 뒤 '새 위반만 실패'하게 설정하는 것이 현실적입니다. dependency-cruiser는 이 기준선 기능을 지원합니다.",
-        highlightLines: [7, 8, 9, 10, 11],
+        highlightLines: [7, 8, 9, 10, 12],
         highlightNote:
           "다른 모듈의 internal 경로를 참조하면 오류로 떨어지는 규칙입니다.",
         code: `// ── .dependency-cruiser.js ────────────────────────────

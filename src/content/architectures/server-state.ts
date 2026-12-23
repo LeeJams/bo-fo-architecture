@@ -184,6 +184,7 @@ export const serverState: Architecture = {
       {
         id: "queryfn",
         label: "가져오는 함수",
+        shortLabel: "요청 함수",
         sublabel: "fetchOrders(filters)",
         kind: "outbound",
         col: 2,
@@ -255,6 +256,7 @@ export const serverState: Architecture = {
       {
         id: "clientstate",
         label: "화면이 만든 값",
+        shortLabel: "화면 상태",
         sublabel: "필터 · 선택한 행 · 열린 모달",
         kind: "store",
         col: 0,
@@ -380,15 +382,15 @@ export const serverState: Architecture = {
 
   directory: {
     tree: [
-      { path: "src/", depth: 0, kind: "dir" },
+      { path: "src", depth: 0, kind: "dir" },
       {
-        path: "api/",
+        path: "api",
         depth: 1,
         kind: "dir",
         note: "서버를 부르는 방법. 캐시도 화면도 모릅니다.",
       },
       { path: "orders.js", depth: 2, kind: "file" },
-      { path: "features/orders/", depth: 1, kind: "dir" },
+      { path: "features/orders", depth: 1, kind: "dir" },
       {
         path: "queryKeys.js",
         depth: 2,
@@ -409,7 +411,7 @@ export const serverState: Architecture = {
       },
       { path: "OrderListPage.jsx", depth: 2, kind: "file" },
       {
-        path: "store/",
+        path: "store",
         depth: 1,
         kind: "dir",
         note: "화면이 만든 값만. 서버 데이터는 여기 없습니다.",
@@ -453,7 +455,7 @@ export const serverState: Architecture = {
           {
             path: "lib/queryCache.js",
             lang: "javascript",
-            highlightLines: [14, 15, 16, 17, 18, 28, 29, 30, 31],
+            highlightLines: [19, 21, 22, 23, 26, 33, 38],
             highlightNote:
               "같은 키의 동시 요청을 하나로 합치는 부분과, 데이터와 함께 '가져온 시각'을 기록하는 부분입니다. 직접 만들 때 가장 자주 빠뜨리는 두 가지입니다.",
             code: `'use strict';
@@ -501,9 +503,12 @@ function createQueryCache({ staleTime = 30_000 } = {}) {
   }
 
   function invalidate(prefix) {
-    const p = keyOf(prefix).slice(0, -1); // 접두사 비교
+    // 문자열의 앞부분이 아닌 키 배열의 항목 단위로 비교한다.
     for (const [k, entry] of entries) {
-      if (k.startsWith(p)) entry.fetchedAt = undefined; // 낡음으로 표시
+      const key = JSON.parse(k);
+      if (prefix.every((part, i) => keyOf(part) === keyOf(key[i]))) {
+        entry.fetchedAt = undefined;
+      }
     }
   }
 
@@ -530,8 +535,9 @@ module.exports = { createQueryCache };`,
           },
           {
             path: "features/orders/queryKeys.js + api/orders.js",
+            treePaths: ["features/orders/queryKeys.js", "api/orders.js"],
             lang: "javascript",
-            highlightLines: [5, 6, 7, 8, 9, 10],
+            highlightLines: [11, 22, 23],
             highlightNote:
               "필터가 키에 포함되는 부분입니다. 여기서 빠뜨리면 조건을 바꿔도 이전 조건의 결과가 그대로 보입니다.",
             code: `// ── features/orders/queryKeys.js ─────────────────────
@@ -553,12 +559,12 @@ module.exports = { orderKeys };
 // ── api/orders.js ────────────────────────────────────
 'use strict';
 
-async function fetchOrders(filters) {
+async function fetchOrders(filters, { signal } = {}) {
   const params = new URLSearchParams({
     status: filters.status,
     page: String(filters.page),
   });
-  const res = await fetch('/api/orders?' + params);
+  const res = await fetch('/api/orders?' + params, { signal });
   if (!res.ok) throw new Error('주문 목록을 불러오지 못했습니다');
   return res.json();
 }
@@ -590,8 +596,9 @@ module.exports = { fetchOrders, confirmOrder };`,
         files: [
           {
             path: "features/orders/useOrders.js + OrderListPage.jsx",
-            lang: "javascript",
-            highlightLines: [7, 14, 15, 16],
+            treePaths: ["features/orders/useOrders.js", "features/orders/OrderListPage.jsx"],
+            lang: "jsx",
+            highlightLines: [14, 15, 16],
             highlightNote:
               "필터를 캐시 키에 넣고 재조회 기준을 지정합니다. 실제 네트워크 요청을 취소하려면 전달받은 signal을 요청 함수에 연결해야 합니다.",
             code: `// ── features/orders/useOrders.js ─────────────────────
@@ -608,7 +615,7 @@ export function useOrders(filters) {
     // 공식 문서는 실패한 질의가 기본적으로
     // 조용히 3번까지 재시도된다고 적습니다.
     queryKey: orderKeys.list(filters),
-    queryFn: () => fetchOrders(filters),
+    queryFn: ({ signal }) => fetchOrders(filters, { signal }),
     staleTime: 30_000, // 주문 목록은 30초면 낡은 것으로 봅니다
   });
 }
@@ -642,7 +649,7 @@ export function OrderListPage() {
           {
             path: "features/orders/useConfirmOrder.js",
             lang: "javascript",
-            highlightLines: [10, 11, 12, 13, 14, 15],
+            highlightLines: [10, 16],
             highlightNote:
               "'어떤 화면을 갱신하라'가 아니라 '이 키가 낡았다'고만 알리는 부분입니다. 보내는 쪽이 받는 쪽을 모른다는 점이 핵심입니다.",
             code: `import { useMutation, useQueryClient } from '@tanstack/react-query';

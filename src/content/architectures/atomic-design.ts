@@ -222,6 +222,7 @@ export function Button({
       {
         id: "whole",
         label: "전체로 보기",
+        shortLabel: "전체 보기",
         sublabel: "사용자가 보는 것",
         kind: "external",
         col: 3,
@@ -233,6 +234,7 @@ export function Button({
       {
         id: "parts",
         label: "부분으로 보기",
+        shortLabel: "부분 보기",
         sublabel: "만드는 사람이 보는 것",
         kind: "external",
         col: 0,
@@ -244,6 +246,7 @@ export function Button({
       {
         id: "feedback",
         label: "실제 데이터가 설계를 되돌립니다",
+        shortLabel: "실제 데이터로 설계 검토",
         sublabel: "페이지 → 원자",
         kind: "store",
         col: 0,
@@ -368,9 +371,9 @@ export function Button({
 
   directory: {
     tree: [
-      { path: "src/components/", depth: 0, kind: "dir" },
+      { path: "src/components", depth: 0, kind: "dir" },
       {
-        path: "atoms/",
+        path: "atoms",
         depth: 1,
         kind: "dir",
         note: "업무를 모르는 조각. 아무것도 import 하지 않습니다.",
@@ -379,7 +382,7 @@ export function Button({
       { path: "Tag.jsx", depth: 2, kind: "file" },
       { path: "Money.jsx", depth: 2, kind: "file" },
       {
-        path: "molecules/",
+        path: "molecules",
         depth: 1,
         kind: "dir",
         note: "원자 몇 개가 한 가지 일을 하는 단위.",
@@ -387,7 +390,7 @@ export function Button({
       { path: "SearchField.jsx", depth: 2, kind: "file" },
       { path: "FilterSelect.jsx", depth: 2, kind: "file" },
       {
-        path: "organisms/",
+        path: "organisms",
         depth: 1,
         kind: "dir",
         note: "화면의 한 구역. 업무 개념이 여기서 등장합니다.",
@@ -395,19 +398,19 @@ export function Button({
       { path: "OrderFilters.jsx", depth: 2, kind: "file" },
       { path: "OrderTable.jsx", depth: 2, kind: "file" },
       {
-        path: "templates/",
+        path: "templates",
         depth: 1,
         kind: "dir",
         note: "배치만. 데이터를 가정하지 않습니다.",
       },
       { path: "OrderListTemplate.jsx", depth: 2, kind: "file" },
       {
-        path: "../pages/",
-        depth: 1,
+        path: "src/pages",
+        depth: 0,
         kind: "dir",
         note: "템플릿에 실제 데이터를 넣는 자리.",
       },
-      { path: "OrderListPage.jsx", depth: 2, kind: "file" },
+      { path: "OrderListPage.jsx", depth: 1, kind: "file" },
     ],
     rationale: [
       {
@@ -445,8 +448,9 @@ export function Button({
         files: [
           {
             path: "components/atoms/Button.jsx + Tag.jsx",
-            lang: "javascript",
-            highlightLines: [3, 4, 5, 6, 7, 8, 9],
+            treePaths: ["components/atoms/Button.jsx", "components/atoms/Tag.jsx"],
+            lang: "jsx",
+            highlightLines: [8, 9, 13, 14, 19],
             highlightNote:
               "변형의 이름이 '어디에 쓰이는지'가 아니라 '무엇인지'를 가리킨다는 점입니다. 이 규칙 하나가 화면별 플래그가 쌓이는 것을 막습니다.",
             code: `// ── components/atoms/Button.jsx ──────────────────────
@@ -490,8 +494,8 @@ export function Tag({ tone = 'neutral', children }) {
           },
           {
             path: "components/molecules/SearchField.jsx",
-            lang: "javascript",
-            highlightLines: [6, 7, 8, 9, 22, 23],
+            lang: "jsx",
+            highlightLines: [16, 19, 22, 25],
             highlightNote:
               "원자 셋을 묶어 '한 가지 일'을 만드는 부분과, 그 일의 결과를 바깥에 콜백으로만 알리는 부분입니다.",
             code: `import { useState } from 'react';
@@ -534,9 +538,10 @@ export function SearchField({ label, defaultValue = '', onSearch }) {
               "검색 입력은 보통 디바운스와 조합 중인 한글 입력(IME) 처리가 필요합니다. 또 결과 수가 바뀌었음을 스크린리더에 알리는 라이브 영역도 있어야 합니다.",
           },
           {
-            path: "templates/OrderListTemplate.jsx + pages/OrderListPage.jsx",
-            lang: "javascript",
-            highlightLines: [5, 6, 7, 8, 9, 28, 29, 30],
+            path: "components/templates/OrderListTemplate.jsx + pages/OrderListPage.jsx",
+            treePaths: ["components/templates/OrderListTemplate.jsx", "pages/OrderListPage.jsx"],
+            lang: "jsx",
+            highlightLines: [2, 10, 11, 12, 13, 30, 33, 34, 35, 36, 37],
             highlightNote:
               "템플릿이 데이터를 전혀 가정하지 않는 부분과, 실제 데이터를 넣는 책임이 페이지 하나에만 있는 부분입니다.",
             code: `// ── templates/OrderListTemplate.jsx ──────────────────
@@ -558,7 +563,7 @@ export function OrderListTemplate({ header, filters, table, pagination }) {
 
 // ── pages/OrderListPage.jsx ──────────────────────────
 import { useOrders } from '../hooks/useOrders';
-import { OrderListTemplate } from '../templates/OrderListTemplate';
+import { OrderListTemplate } from '../components/templates/OrderListTemplate';
 import { OrderFilters } from '../components/organisms/OrderFilters';
 import { OrderTable } from '../components/organisms/OrderTable';
 import { Pagination } from '../components/molecules/Pagination';
@@ -599,8 +604,8 @@ export function OrderListPage() {
         files: [
           {
             path: "components/atoms/Button.vue + organisms/OrderFilters.vue",
-            lang: "javascript",
-            highlightLines: [3, 4, 5, 22, 23, 24],
+            lang: "vue",
+            highlightLines: [5, 6, 7, 8, 26, 27, 29, 34, 45, 51],
             highlightNote:
               "같은 파일 두 개를 나란히 두어, 단계가 올라갈수록 아는 것이 늘어나는 모습을 바로 비교할 수 있게 했습니다.",
             code: `<!-- ── components/atoms/Button.vue ─────────────────── -->

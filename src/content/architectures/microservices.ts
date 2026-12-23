@@ -152,6 +152,7 @@ export const microservices: Architecture = {
       {
         id: "client",
         label: "클라이언트",
+        shortLabel: "요청자",
         sublabel: "웹 · 모바일 · 외부 몰",
         kind: "external",
         col: 0,
@@ -162,6 +163,7 @@ export const microservices: Architecture = {
       {
         id: "gw",
         label: "API 게이트웨이",
+        shortLabel: "게이트웨이",
         sublabel: "단일 진입점",
         kind: "inbound",
         col: 1,
@@ -202,6 +204,7 @@ export const microservices: Architecture = {
       {
         id: "broker",
         label: "메시지 브로커",
+        shortLabel: "브로커",
         sublabel: "비동기 전달",
         kind: "outbound",
         col: 3,
@@ -336,20 +339,21 @@ export const microservices: Architecture = {
 
   directory: {
     tree: [
-      { path: "oms-order-service/", depth: 0, kind: "dir", note: "독립 저장소 또는 모노레포 하위" },
-      { path: "src/main/java/.../order/", depth: 1, kind: "dir" },
+      { path: "oms-order-service", depth: 0, kind: "dir", note: "독립 저장소 또는 모노레포 하위" },
+      { path: "src/main/java/.../order", depth: 1, kind: "dir" },
       { path: "api/OrderController.java", depth: 2, kind: "file", note: "이 서비스의 HTTP API" },
-      { path: "domain/", depth: 2, kind: "dir" },
+      { path: "application/PlaceOrderService.java", depth: 2, kind: "file" },
+      { path: "domain", depth: 2, kind: "dir" },
       { path: "client/InventoryClient.java", depth: 2, kind: "file", note: "남의 서비스 호출" },
       { path: "messaging/OrderEventPublisher.java", depth: 2, kind: "file" },
       { path: "repository/OutboxRepository.java", depth: 2, kind: "file", note: "아웃박스" },
-      { path: "db/migration/", depth: 1, kind: "dir", note: "이 서비스의 DB만" },
+      { path: "db/migration", depth: 1, kind: "dir", note: "이 서비스의 DB만" },
       { path: "Dockerfile", depth: 1, kind: "file", note: "서비스마다 하나" },
       { path: ".github/workflows/deploy.yml", depth: 1, kind: "file", note: "파이프라인도 하나씩" },
       { path: "contracts/order-api.yaml", depth: 1, kind: "file", note: "공개 계약 명세" },
-      { path: "oms-inventory-service/", depth: 0, kind: "dir", note: "완전히 별개" },
-      { path: "oms-shipping-service/", depth: 0, kind: "dir" },
-      { path: "oms-gateway/", depth: 0, kind: "dir" },
+      { path: "oms-inventory-service", depth: 0, kind: "dir", note: "완전히 별개" },
+      { path: "oms-shipping-service", depth: 0, kind: "dir" },
+      { path: "oms-gateway", depth: 0, kind: "dir" },
     ],
     rationale: [
       {
@@ -400,6 +404,7 @@ export const microservices: Architecture = {
         files: [
       {
         path: "order-service/application/PlaceOrderService.java",
+        treePaths: ["application/PlaceOrderService.java"],
         lang: "java",
         does:
           "모놀리스의 OrderService와 같은 일을 합니다. 다만 트랜잭션이 하나가 아니므로 실패 처리가 전부 명시적입니다.",
@@ -409,16 +414,16 @@ export const microservices: Architecture = {
           "모놀리스 코드와 나란히 보세요. 거기서는 @Transactional 한 줄이 세 모듈의 작업을 묶었습니다. 여기서는 ① 멱등성 키를 만들어 넘기고, ② 재고 호출 실패를 명시적으로 처리하고, ③ 주문 저장이 실패하면 재고를 되돌리는 보상 작업을 하고, ④ 이벤트를 아웃박스에 남깁니다. 네 가지 모두 모놀리스에는 없던 코드입니다. 특히 catch 블록의 보상 작업을 보세요 — microservices.io의 표현으로 \"rather than relying on the automatic rollback feature of ACID transactions\" 직접 되돌리는 것이고, 그 보상 자체도 실패할 수 있어서 완전하지 않습니다.",
         production:
           "보상 작업이 실패하면 재고가 묶인 채 남습니다. 실무에서는 보상 실패를 기록하고 재시도하는 별도 경로나, 주기적으로 불일치를 찾아 정리하는 배치를 둡니다. 그리고 이 흐름은 격리가 없습니다 — microservices.io의 표현으로 \"Lack of isolation (the 'I' in ACID)\"이고, 재고를 차감한 시점과 주문을 확정한 시점 사이에 다른 사가가 그 데이터를 볼 수 있습니다.",
-        highlightLines: [18, 19, 20, 35, 36, 37],
+        highlightLines: [21, 26, 39, 48, 49, 52, 56],
         highlightNote:
-          "모놀리스에는 없던 두 가지입니다. 재시도용 멱등성 키, 그리고 재고 DB를 포함하지 못하는 트랜잭션 경계.",
+          "한 주문의 재고 호출을 재시도할 때는 같은 키를 씁니다. 주문과 아웃박스는 한 트랜잭션에 저장하고 재고는 별도 서비스가 관리합니다.",
         code: `package com.example.oms.order.application;
 
 import com.example.oms.order.client.InventoryClient;
 import com.example.oms.order.domain.*;
 import com.example.oms.order.repository.*;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.UUID;
 
@@ -427,10 +432,11 @@ public class PlaceOrderService {
     private final OrderRepository orders;
     private final OutboxRepository outbox;
     private final InventoryClient inventory;   // HTTP 클라이언트. 실패할 수 있다.
+    private final TransactionTemplate transaction;  // 생성자 주입은 생략
 
     public Order place(PlaceOrderCommand command) {
-        // 1) 멱등성 키. 재시도가 중복 차감이 되지 않게 한다.
-        //    모놀리스에는 없던 개념이다.
+        // 한 번의 주문 요청 안에서 재고 호출을 재시도해도 같은 키를 쓴다.
+        // 주문 요청 자체의 재시도에는 외부에서 받은 키를 별도로 보관한다.
         String reservationId = UUID.randomUUID().toString();
 
         // 2) 재고 서비스 호출. 네트워크를 건넌다.
@@ -449,7 +455,7 @@ public class PlaceOrderService {
         try {
             // 3) 주문 저장과 아웃박스 기록은 같은 트랜잭션.
             //    재고 DB는 여기 포함되지 않는다.
-            return saveWithOutbox(command, reservationId);
+            return transaction.execute(status -> saveWithOutbox(command, reservationId));
         } catch (RuntimeException e) {
             // 4) 보상 작업. ACID 롤백이 아니라 직접 되돌린다.
             //    이 호출 자체도 실패할 수 있어서 완전하지 않다.
@@ -458,13 +464,13 @@ public class PlaceOrderService {
         }
     }
 
-    @Transactional
-    protected Order saveWithOutbox(PlaceOrderCommand command, String reservationId) {
+    // 트랜잭션 범위는 위의 execute 콜백으로 정한다.
+    private Order saveWithOutbox(PlaceOrderCommand command, String reservationId) {
         Order order = Order.place(command.mallId(), command.customerId(),
                 command.items(), reservationId);
         orders.save(order);
 
-        // 커밋과 발행을 원자적으로 만들기 위해 메시지를 DB에 먼저 쓴다.
+        // 주문과 발행할 메시지를 같은 DB에 먼저 저장한다.
         // 별도 릴레이 프로세스가 이것을 읽어 브로커로 보낸다.
         outbox.append("OrderPlaced", order.id(),
                 OrderPlacedPayload.from(order, command.shippingAddress()));
@@ -475,6 +481,7 @@ public class PlaceOrderService {
       },
       {
         path: "order-service/client/InventoryClient.java",
+        treePaths: ["client/InventoryClient.java"],
         lang: "java",
         does:
           "재고 서비스를 HTTP로 호출합니다. 모놀리스에는 존재하지 않던 파일입니다.",
@@ -484,7 +491,7 @@ public class PlaceOrderService {
           "이 파일 전체가 '분산의 비용'입니다. 모놀리스에서는 stockService.check(items) 한 줄이었습니다. 여기에는 타임아웃, 재시도, 멱등성 키 전파, 상태 코드 해석, 직렬화가 들어 있고, 그래도 아직 서킷 브레이커와 분산 추적은 빠져 있습니다. Fowler가 \"Distributed systems are harder to program, since remote calls are slow and always at risk of failure\"라고 한 것이 코드로는 이렇게 보입니다. 또 재시도가 멱등성 키와 짝을 이룬다는 점을 보세요 — 키 없이 재시도만 넣으면 중복 차감이 생겨 더 나빠집니다.",
         production:
           "서킷 브레이커가 필요합니다. 재고 서비스가 완전히 죽었을 때 재시도만 하면 요청이 쌓이고 주문 서비스의 스레드가 고갈되어 장애가 번집니다. 그리고 타임아웃 값은 상대의 지연 분포를 보고 정해야 하며, 너무 짧으면 멀쩡한 요청을 실패시키고 너무 길면 장애를 늦게 감지합니다.",
-        highlightLines: [21, 22, 23, 24, 25],
+        highlightLines: [30, 35, 38],
         highlightNote:
           "멱등성 키를 헤더로 보내는 부분입니다. 이게 없으면 재시도가 이중 차감이 됩니다.",
         code: `package com.example.oms.order.client;
@@ -494,6 +501,7 @@ import java.net.http.*;
 import java.net.URI;
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 모놀리스에는 없던 파일이다.
@@ -516,7 +524,7 @@ public class InventoryClient {
                 .timeout(TIMEOUT)
                 .header("Content-Type", "application/json")
                 .header("Idempotency-Key", reservationId)
-                .POST(HttpRequest.BodyPublishers.ofString(toJson(items)))
+                .POST(HttpRequest.BodyPublishers.ofString(toJson(Map.of("items", items))))
                 .build();
 
         RuntimeException last = null;
@@ -535,10 +543,13 @@ public class InventoryClient {
                             + response.statusCode());
                 }
                 last = new Unavailable("재고 서비스 오류: " + response.statusCode());
-            } catch (java.io.IOException | InterruptedException e) {
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw new Unavailable("재고 요청 중단", e);
+            } catch (java.io.IOException e) {
                 last = new Unavailable("재고 서비스 연결 실패", e);
             }
-            sleepBackoff(attempt);   // 지수 백오프
+            if (attempt < MAX_ATTEMPTS) sleepBackoff(attempt);
         }
         throw last;
     }
@@ -548,7 +559,10 @@ public class InventoryClient {
         // 실패하면 재고가 묶인 채 남으므로 기록하고 재시도해야 한다.
     }
 
-    public static class Unavailable extends RuntimeException { /* ... */ }
+    public static class Unavailable extends RuntimeException {
+        Unavailable(String message) { super(message); }
+        Unavailable(String message, Throwable cause) { super(message, cause); }
+    }
     public record ReserveResult(boolean success, List<Shortage> shortages) {
         public record Shortage(String productId, int requested, int available) {}
         static ReserveResult insufficient(List<Shortage> s) {
@@ -576,9 +590,9 @@ public class InventoryClient {
           "호출하는 쪽이 재시도하면 같은 요청이 두 번 옵니다. 그래서 받는 쪽이 멱등해야 합니다 — 같은 키의 요청을 두 번째 받으면 처리하지 않고 첫 번째 결과를 그대로 돌려줍니다. 이 짝이 맞지 않으면 재시도가 중복 차감을 만들고, 그것은 재시도를 아예 안 하는 것보다 나쁩니다. 아웃박스 문서의 표현 \"a message consumer must be idempotent\"가 메시지뿐 아니라 HTTP 호출에도 그대로 적용되는 이유입니다.",
         production:
           "멱등성 기록에는 만료가 필요합니다. 무한정 쌓이면 테이블이 커지고, 너무 짧으면 늦은 재시도를 중복 처리합니다. 보통 24시간 정도를 둡니다. 그리고 조건부 UPDATE(WHERE available >= ?)로 동시 요청에서 음수 재고가 되지 않게 해야 합니다.",
-        highlightLines: [11, 12, 13, 14],
+        highlightLines: [10, 15, 16, 17, 18, 48, 49, 51, 52],
         highlightNote:
-          "같은 키의 두 번째 요청을 다시 처리하지 않고 첫 결과를 그대로 돌려주는 부분입니다.",
+          "같은 키의 요청을 순서대로 처리하고, 첫 요청의 결과를 재고 변경과 함께 저장합니다.",
         code: `'use strict';
 
 const express = require('express');
@@ -592,11 +606,13 @@ function createReservationRouter({ db }) {
       if (!key) return res.status(400).json({ code: 'MISSING_IDEMPOTENCY_KEY' });
 
       // 호출하는 쪽이 재시도하면 같은 요청이 두 번 온다.
-      // 두 번째는 처리하지 않고 첫 번째 결과를 그대로 준다.
-      const previous = await db.findReservation(key);
-      if (previous) return res.status(previous.status).json(previous.body);
-
+      // 같은 키의 요청은 DB에서 직렬화하고, 첫 응답과 재고를 함께 커밋한다.
       const result = await db.transaction(async (tx) => {
+        await tx.lockIdempotencyKey(key);
+        const previous = await tx.findIdempotent(key);
+        if (previous) return previous;
+
+        await tx.query('SAVEPOINT before_reservation');
         const shortages = [];
         for (const item of req.body.items) {
           // 조건부 UPDATE. 동시 요청에서 음수 재고를 막는다.
@@ -618,22 +634,21 @@ function createReservationRouter({ db }) {
           }
         }
 
-        if (shortages.length > 0) throw Object.assign(
-          new Error('INSUFFICIENT'), { shortages });
+        let reply;
+        if (shortages.length > 0) {
+          await tx.query('ROLLBACK TO SAVEPOINT before_reservation');
+          reply = { status: 409, body: { success: false, shortages } };
+        } else {
 
-        await tx.insertReservation(key, req.body.items);
-        return { status: 200, body: { success: true } };
+          await tx.insertReservation(key, req.body.items);
+          reply = { status: 200, body: { success: true } };
+        }
+        await tx.rememberIdempotent(key, reply);
+        return reply;
       });
 
-      await db.rememberIdempotent(key, result);   // 다음 재시도를 위해
       res.status(result.status).json(result.body);
     } catch (err) {
-      if (err.message === 'INSUFFICIENT') {
-        const body = { success: false, shortages: err.shortages };
-        await db.rememberIdempotent(req.get('Idempotency-Key'),
-          { status: 409, body });
-        return res.status(409).json(body);
-      }
       next(err);
     }
   });
@@ -654,7 +669,7 @@ module.exports = { createReservationRouter };`,
           "이 프로세스가 존재하는 이유는 하나입니다 — DB 커밋과 메시지 발행을 원자적으로 할 방법이 없기 때문입니다. microservices.io의 표현으로 \"If the database transaction commits then the messages must be sent\"이고 \"if the database rolls back, the messages must not be sent\"인데, 둘을 직접 묶을 수 없으니 메시지를 DB에 먼저 쓰는 것입니다. 그리고 보장은 '정확히 한 번'이 아닙니다 — 보낸 뒤 표시하기 전에 죽으면 다시 보내므로, 받는 쪽이 멱등해야 합니다. 모놀리스에서는 이 파일도, 이 테이블도, 이 고민도 없었습니다.",
         production:
           "폴링 간격이 지연과 DB 부하의 트레이드오프입니다. 더 나은 방법으로 DB의 변경 로그를 읽는 방식(트랜잭션 로그 테일링)이 있고, microservices.io도 관련 패턴으로 \"Transaction log tailing\"과 \"Polling publisher\"를 듭니다. 그리고 이 릴레이가 죽으면 이벤트가 멈추므로 모니터링 대상입니다.",
-        highlightLines: [12, 13, 14],
+        highlightLines: [17, 18, 23, 24, 43, 44, 53],
         highlightNote:
           "보낸 뒤 표시하기 전에 죽으면 같은 메시지를 다시 보냅니다. 받는 쪽이 멱등해야 하는 이유입니다.",
         code: `'use strict';

@@ -125,6 +125,7 @@ export const threeTier: Architecture = {
       {
         id: "client",
         label: "브라우저 / 앱",
+        shortLabel: "웹 · 앱",
         kind: "inbound",
         col: 0,
         row: 1,
@@ -133,6 +134,7 @@ export const threeTier: Architecture = {
       {
         id: "waf",
         label: "WAF · 로드 밸런서",
+        shortLabel: "보호 · 분산",
         sublabel: "인터넷과 프론트엔드 사이",
         kind: "inbound",
         col: 1,
@@ -153,6 +155,7 @@ export const threeTier: Architecture = {
       {
         id: "biz",
         label: "비즈니스 티어",
+        shortLabel: "업무 티어",
         sublabel: "미들 티어 · 선택적",
         kind: "domain",
         col: 2,
@@ -193,6 +196,7 @@ export const threeTier: Architecture = {
       {
         id: "subnet",
         label: "각 티어는 자기 서브넷",
+        shortLabel: "티어별 서브넷",
         sublabel: "서브넷이 보안 경계",
         kind: "external",
         col: 2,
@@ -317,16 +321,17 @@ export const threeTier: Architecture = {
 
   directory: {
     tree: [
-      { path: "web-tier/", depth: 0, kind: "dir", note: "별도 배포 단위" },
+      { path: "web-tier", depth: 0, kind: "dir", note: "별도 배포 단위" },
       { path: "OrderPageController.java", depth: 1, kind: "file" },
-      { path: "clients/", depth: 1, kind: "dir", note: "비즈니스 티어 호출" },
+      { path: "clients", depth: 1, kind: "dir", note: "비즈니스 티어 호출" },
+      { path: "OrderServiceClient.java", depth: 2, kind: "file" },
       { path: "SessionConfig.java", depth: 1, kind: "file", note: "상태를 밖에 둔다" },
-      { path: "business-tier/", depth: 0, kind: "dir", note: "별도 배포 단위" },
+      { path: "business-tier", depth: 0, kind: "dir", note: "별도 배포 단위" },
       { path: "OrderService.java", depth: 1, kind: "file", note: "업무 규칙" },
       { path: "OrderRepository.java", depth: 1, kind: "file" },
-      { path: "shared-contract/", depth: 0, kind: "dir", note: "티어 간 주고받는 형식" },
+      { path: "shared-contract", depth: 0, kind: "dir", note: "티어 간 주고받는 형식" },
       { path: "CreateOrderRequest.java", depth: 1, kind: "file" },
-      { path: "infra/", depth: 0, kind: "dir", note: "티어를 나누는 것은 여기서 일어난다" },
+      { path: "infra", depth: 0, kind: "dir", note: "티어를 나누는 것은 여기서 일어난다" },
       { path: "network.tf", depth: 1, kind: "file", note: "서브넷, 접근 제한" },
       { path: "web-tier.tf", depth: 1, kind: "file", note: "VM 풀, 자동 확장" },
     ],
@@ -387,7 +392,7 @@ export const threeTier: Architecture = {
           "메서드 호출이었다면 이 코드는 `orderService.create(req)` 한 줄이었을 것입니다. 티어를 넘으면서 무엇이 생겼는지 보세요. ① 타임아웃 — 응답이 오지 않는 경우가 생겼습니다. ② 멱등성 키 — 타임아웃은 실패가 아니라 '모르는 상태'라서, 재시도하면 주문이 두 건 생길 수 있습니다. ③ 실패의 종류 구분 — 업무 거절(재고 부족)과 통신 실패를 다르게 다뤄야 합니다. 같은 프로세스에서는 예외 하나로 끝나던 것이 세 갈래가 됩니다. 이것이 티어를 나누는 비용의 구체적인 모습입니다. '네트워크는 믿을 수 없다'는 말이 추상적으로 들린다면, 이 파일이 그 말의 번역입니다.",
         production:
           "서킷 브레이커가 필요합니다. 비즈니스 티어가 느려지면 웹 티어의 스레드가 전부 거기 묶여, 정적 페이지조차 응답하지 못하게 됩니다. 그리고 '모르는 상태'를 사용자에게 어떻게 보여 줄지 업무와 정해야 합니다 — '주문이 접수되었을 수 있습니다'는 좋은 안내가 아니므로, 보통은 상태 조회 경로를 함께 제공합니다.",
-        highlightLines: [16, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35],
+        highlightLines: [16, 21, 23, 25, 35],
         highlightNote:
           "티어를 넘으면서 생긴 것들입니다. 멱등성 키, 그리고 업무 거절과 모르는 상태를 다르게 다루는 두 갈래.",
         code: `package com.example.oms.webtier.clients;
@@ -431,6 +436,7 @@ public class OrderServiceClient {
       },
       {
         path: "web-tier/SessionConfig.java + business-tier/OrderService.java",
+        treePaths: ["web-tier/SessionConfig.java", "business-tier/OrderService.java"],
         lang: "java",
         does:
           "웹 티어가 상태를 갖지 않도록 세션을 밖에 두고, 비즈니스 티어가 실제 업무 규칙을 담습니다.",
@@ -440,7 +446,7 @@ public class OrderServiceClient {
           "두 파일이 각각 하나의 전제를 지킵니다. 위쪽은 '웹 티어는 상태를 갖지 않는다'입니다. Microsoft Learn이 적은 '어떤 VM이든 어떤 요청이든 처리할 수 있다'는 상태를 밖에 두어야 성립하고, 세션을 메모리에 두면 그 순간 수평 확장이 막힙니다. 아래쪽은 '미들 티어가 실제로 할 일을 한다'입니다. 재고 확인, 중복 검사, 상태 결정이 여기 있습니다 — 이런 것 없이 요청을 데이터 티어로 넘기기만 한다면, Microsoft Learn이 과제로 든 대로 의미 있는 가치 없이 지연과 복잡성만 더하는 티어가 됩니다. 티어를 나눌 가치가 있는지는 이 파일의 내용으로 판단할 수 있습니다.",
         production:
           "세션 저장소가 새로운 단일 장애점이 됩니다. 그것도 복제하거나, 세션 없이 동작하도록(토큰 기반) 설계해야 합니다. 그리고 비즈니스 티어와 데이터 티어 사이의 연결 풀 크기가 중요합니다 — 비즈니스 티어 VM을 늘리면 데이터베이스 연결 수가 그만큼 곱해져, 웹 티어를 늘렸는데 데이터베이스가 연결 한계로 먼저 무너지는 일이 생깁니다.",
-        highlightLines: [14, 15, 16, 41, 42, 43],
+        highlightLines: [15, 16, 29, 36, 37, 42, 43],
         highlightNote:
           "세션을 메모리에 두면 안 되는 이유와, 미들 티어가 단순 전달이면 존재 가치가 없다는 판단 기준입니다.",
         code: `package com.example.oms.webtier;
@@ -511,7 +517,7 @@ public class OrderService {
           "코드에 데이터베이스 접근이 한 줄도 없다는 점을 보세요. 웹 티어에서 바로 DB를 부르는 것이 기술적으로 불가능하지는 않지만, 그렇게 하면 데이터 티어를 미들 티어로만 접근하게 제한한다는 구성이 무너집니다. 그리고 멱등성 키를 웹 티어에서 만들어 넘기는 점도 중요합니다 — 재시도할 때 같은 키를 써야 중복 생성이 막히는데, 비즈니스 티어에서 만들면 매번 달라집니다. 키를 만드는 자리가 '재시도를 결정하는 자리'와 같아야 합니다.",
         production:
           "이 서버가 여러 대로 뜨는 것을 전제로 합니다. 메모리에 캐시를 두거나 파일을 쓰면 VM마다 결과가 달라집니다. 임시 파일, 업로드 처리, 인메모리 레이트 리밋이 전형적인 함정입니다.",
-        highlightLines: [9, 10, 11, 12, 24, 25, 26],
+        highlightLines: [12, 19, 27, 28, 29, 30],
         highlightNote:
           "여러 대로 뜨는 것을 전제로 상태를 바깥에 두는 부분과, 통신 실패를 실패로 단정하지 않는 부분입니다.",
         code: `'use strict';
@@ -564,7 +570,7 @@ module.exports = app;`,
           "두 가지를 보세요. ① 멱등성 처리가 트랜잭션 안에 있습니다. 같은 키로 두 요청이 거의 동시에 오면 둘 다 '없음'을 보고 둘 다 생성할 수 있는데, 유니크 제약이 그것을 막습니다 — 조회로 막는 것과 제약으로 막는 것은 다릅니다. ② 연결 풀 크기가 명시되어 있습니다. 비즈니스 티어 VM을 늘리면 데이터베이스 연결 수가 VM 수만큼 곱해집니다. 웹 티어를 늘렸더니 데이터베이스가 연결 한계로 먼저 무너지는 일이 실제로 자주 생기고, 이것이 티어 확장을 '숫자만 늘리면 되는 일'로 생각하면 안 되는 이유입니다.",
         production:
           "데이터베이스를 복제하고 장애 전환을 구성해야 합니다. 그리고 읽기 전용 질의를 복제본으로 보내면 쓰기 부하와 분리되지만, 복제 지연 때문에 방금 쓴 데이터가 안 보일 수 있습니다 — 어느 조회가 그것을 견딜 수 있는지 판단이 필요합니다.",
-        highlightLines: [6, 7, 8, 9, 10, 27, 28, 29, 30],
+        highlightLines: [10, 32, 33, 34, 35, 36, 40],
         highlightNote:
           "티어를 늘리면 DB 연결 수가 곱해진다는 점과, 조회로 막는 것과 제약으로 막는 것의 차이입니다.",
         code: `'use strict';

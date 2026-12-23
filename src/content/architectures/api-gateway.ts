@@ -151,6 +151,7 @@ async function loadOrderPage(orderId) {
       {
         id: "clients",
         label: "모든 클라이언트",
+        shortLabel: "요청자",
         sublabel: "주소 하나만 안다",
         kind: "inbound",
         col: 0,
@@ -161,6 +162,7 @@ async function loadOrderPage(orderId) {
       {
         id: "edge",
         label: "공통 관심사",
+        shortLabel: "공통 처리",
         sublabel: "인증 · TLS · 스로틀링 · 모니터링",
         kind: "core",
         col: 1,
@@ -181,6 +183,7 @@ async function loadOrderPage(orderId) {
       {
         id: "agg",
         label: "응답 합치기",
+        shortLabel: "응답 통합",
         sublabel: "여러 서비스 → 한 응답",
         kind: "core",
         col: 1,
@@ -217,6 +220,7 @@ async function loadOrderPage(orderId) {
       {
         id: "legacy",
         label: "레거시 재고 시스템",
+        shortLabel: "기존 재고",
         sublabel: "SOAP",
         kind: "external",
         col: 2,
@@ -361,19 +365,20 @@ async function loadOrderPage(orderId) {
 
   directory: {
     tree: [
-      { path: "gateway/", depth: 0, kind: "dir", note: "독립 배포 단위" },
+      { path: "gateway", depth: 0, kind: "dir", note: "독립 배포 단위" },
       { path: "application.yml", depth: 1, kind: "file", note: "라우팅 규칙" },
-      { path: "filters/", depth: 1, kind: "dir", note: "모든 경로 공통" },
+      { path: "filters", depth: 1, kind: "dir", note: "모든 경로 공통" },
       { path: "AuthFilter.java", depth: 2, kind: "file" },
       { path: "RateLimitFilter.java", depth: 2, kind: "file" },
-      { path: "aggregate/", depth: 1, kind: "dir", note: "여러 서비스 합치기" },
+      { path: "aggregate", depth: 1, kind: "dir", note: "여러 서비스 합치기" },
       { path: "OrderPageHandler.java", depth: 2, kind: "file" },
-      { path: "adapters/", depth: 1, kind: "dir", note: "프로토콜 변환" },
+      { path: "adapters", depth: 1, kind: "dir", note: "프로토콜 변환" },
       { path: "LegacyInventoryAdapter.java", depth: 2, kind: "file" },
-      { path: "services/", depth: 0, kind: "dir", note: "게이트웨이를 통해서만 접근" },
-      { path: "order-service/", depth: 1, kind: "dir" },
-      { path: "product-service/", depth: 1, kind: "dir" },
-      { path: "shipping-service/", depth: 1, kind: "dir" },
+      { path: "services", depth: 0, kind: "dir", note: "게이트웨이를 통해서만 접근" },
+      { path: "order-service", depth: 1, kind: "dir" },
+      { path: "GatewayOnlyFilter.java", depth: 2, kind: "file" },
+      { path: "product-service", depth: 1, kind: "dir" },
+      { path: "shipping-service", depth: 1, kind: "dir" },
     ],
     rationale: [
       {
@@ -422,7 +427,9 @@ async function loadOrderPage(orderId) {
         stack: "Java 21 · Spring Boot 3.x 이상 (Spring Cloud Gateway 계열 설정 예시)",
         files: [
       {
-        path: "gateway/application.yml + gateway/AuthFilter.java",
+        path: "gateway/application.yml + gateway/filters/AuthFilter.java",
+        treePaths: ["gateway/application.yml", "gateway/filters/AuthFilter.java"],
+        langLabel: "YAML + Java",
         lang: "text",
         does:
           "경로별 라우팅 규칙과, 모든 경로에 공통으로 적용되는 인증 필터입니다.",
@@ -432,7 +439,7 @@ async function loadOrderPage(orderId) {
           "라우팅이 코드가 아니라 설정인 점을 보세요. 배송 서비스를 '배송'과 '반품'으로 쪼개면 이 파일에 경로를 하나 추가하는 것으로 끝나고, 클라이언트는 아무것도 모릅니다. 버전 전환도 같은 방식입니다 — 새 버전을 나란히 띄우고 경로 비중을 설정으로 조절하다, 문제가 생기면 설정만 되돌립니다. 필터 쪽에서는 두 가지가 중요합니다. ① 검증한 사용자 정보를 헤더로 넘기되, 클라이언트가 보낸 같은 이름의 헤더를 먼저 지웁니다 — 지우지 않으면 누구나 그 헤더를 위조해 보낼 수 있습니다. ② 그래도 뒤쪽 서비스는 이 헤더를 무조건 믿으면 안 됩니다. Microsoft Learn은 검증되지 않은 전달 헤더를 신원의 증거로 취급하지 말고, 게이트웨이는 백엔드에 별도로 인증하라고 적습니다.",
         production:
           "토큰 검증 결과를 캐시하지 않으면 모든 요청이 인증 서버를 때립니다. 반대로 캐시하면 토큰 폐기가 즉시 반영되지 않습니다 — 캐시 수명이 곧 '폐기된 토큰이 살아 있는 시간'입니다. 그리고 이 필터가 느려지면 모든 경로가 느려집니다. 게이트웨이의 공통 처리는 장애 반경이 전체라는 점을 염두에 두어야 합니다.",
-        highlightLines: [5, 6, 7, 8, 9, 10, 11, 12, 13],
+        highlightLines: [7, 8, 10, 14, 15, 17, 18, 19, 21],
         highlightNote:
           "경로 표입니다. 배송이 배송과 반품으로 쪼개져도 여기에 줄이 하나 늘 뿐, 클라이언트가 부르는 주소는 그대로입니다.",
         code: `# gateway/application.yml — 라우팅은 코드가 아니라 설정이다
@@ -463,7 +470,7 @@ spring:
           predicates:
             - Path=/order-page/**
 
-// ── gateway/AuthFilter.java ───────────────────────────────
+// ── gateway/filters/AuthFilter.java ──────────────────────
 
 package com.example.oms.gateway.filters;
 
@@ -476,6 +483,8 @@ public class AuthFilter implements GlobalFilter, Ordered {
         String token = bearerToken(exchange.getRequest());
 
         return verifier.verify(token)
+            // 인증 결과가 비어 있을 때만 거절한다. chain.filter는 Mono<Void>다.
+            .switchIfEmpty(Mono.error(new ResponseStatusException(HttpStatus.UNAUTHORIZED)))
             .flatMap(user -> {
                 ServerHttpRequest forwarded = exchange.getRequest().mutate()
                         // 클라이언트가 보낸 같은 이름의 헤더를 먼저 지운다.
@@ -484,11 +493,7 @@ public class AuthFilter implements GlobalFilter, Ordered {
                         .header("X-Verified-User", user.id())
                         .build();
                 return chain.filter(exchange.mutate().request(forwarded).build());
-            })
-            .switchIfEmpty(Mono.defer(() -> {
-                exchange.getResponse().setStatusCode(HttpStatus.UNAUTHORIZED);
-                return exchange.getResponse().setComplete();
-            }));
+            });
         // 뒤쪽 서비스는 이 헤더를 무조건 믿으면 안 된다.
         // 게이트웨이는 백엔드에 별도로 자신을 인증해야 한다.
     }
@@ -498,6 +503,10 @@ public class AuthFilter implements GlobalFilter, Ordered {
       },
       {
         path: "gateway/aggregate/OrderPageHandler.java + services/order-service/GatewayOnlyFilter.java",
+        treePaths: [
+          "gateway/aggregate/OrderPageHandler.java",
+          "services/order-service/GatewayOnlyFilter.java",
+        ],
         lang: "java",
         does:
           "여러 서비스를 동시에 호출해 한 응답으로 합치고, 뒤쪽 서비스는 게이트웨이를 거친 요청만 받습니다.",
@@ -507,7 +516,7 @@ public class AuthFilter implements GlobalFilter, Ordered {
           "핸들러에서 가장 중요한 것은 필수와 선택을 나눈 부분입니다. 주문 정보가 없으면 이 화면은 성립하지 않으므로 실패를 그대로 올리고, 상품명과 배송 상태는 타임아웃되면 비운 채 진행합니다. Microsoft Learn은 하나 이상의 호출이 너무 오래 걸리면 타임아웃하고 부분 데이터를 돌려주는 것이 허용될 수 있다고 적지만, 무엇이 빠져도 되는지는 업무 판단입니다 — 금액이 빠진 응답을 성공으로 돌려주면 안 됩니다. 응답에 어떤 부분이 비었는지 표시하는 것도 그래서 중요합니다. 아래 서비스 쪽 필터는 이 페이지 전체를 떠받치는 전제입니다. 이것이 없으면 내부망의 누구든 게이트웨이를 건너뛰고 서비스를 직접 부를 수 있고, 그러면 인증·스로틀링·로깅이 전부 선택사항이 됩니다.",
         production:
           "서비스 쪽 검증을 공유 비밀 헤더로 하는 것은 교육용 단순화입니다. 실제로는 네트워크 수준에서 막고(사설망, 보안 그룹), 서비스 간 인증은 상호 TLS나 워크로드 신원으로 하는 것이 일반적입니다. 헤더 하나로 막는 방식은 그 값이 유출되는 순간 무력해집니다. 그리고 집계 호출에는 상관관계 ID를 실어 보내야 합니다 — 없으면 느린 서비스를 찾을 수 없습니다.",
-        highlightLines: [16, 17, 18, 19, 20, 21, 22, 23, 52, 53, 54, 55],
+        highlightLines: [17, 18, 19, 22, 23, 57, 58, 59],
         highlightNote:
           "합치기에서 선택 정보는 실패해도 비우고 넘어가는 부분, 그리고 서비스가 게이트웨이를 거치지 않은 호출을 막는 부분입니다.",
         code: `package com.example.oms.gateway.aggregate;
@@ -591,11 +600,12 @@ public class GatewayOnlyFilter extends OncePerRequestFilter {
           "순서가 설계입니다. 인증·스로틀링 미들웨어가 라우팅보다 먼저 등록되어 있고, 그래서 모든 경로가 예외 없이 거칩니다. 경로마다 따로 붙이는 방식이었다면 새 경로를 추가할 때 빠뜨릴 수 있고, 그 순간 그 경로만 인증 없이 열립니다. 경로 표가 데이터인 점도 중요합니다 — 서비스가 쪼개지면 이 배열에 항목이 하나 늘 뿐 핸들러 코드는 그대로입니다. 그리고 프록시할 때 클라이언트가 보낸 `x-verified-user`를 지우고 새로 넣는 점을 보세요. 이것을 빠뜨리면 인증 전체가 무의미해집니다.",
         production:
           "스트리밍 응답, 큰 파일 업로드, 웹소켓은 이 단순한 프록시로 다루기 어렵습니다. 실무에서는 검증된 프록시 라이브러리나 기성 게이트웨이를 쓰는 편이 안전합니다. 그리고 이 게이트웨이가 한 대면 그것이 단일 장애점입니다 — Microsoft Learn은 여러 인스턴스를 띄워 단일 장애점을 피하라고 적고, 인스턴스를 제거하거나 재시작할 때 활성 세션이 끊기지 않도록 연결 드레이닝이나 우아한 종료를 쓰라고 권합니다.",
-        highlightLines: [11, 12, 13, 14, 15, 16, 30, 31, 32],
+        highlightLines: [12, 13, 14, 15, 27, 28],
         highlightNote:
           "라우팅보다 먼저 공통 처리를 꽂는 순서입니다. 이 줄들이 아래로 내려가면 인증을 지나친 요청이 서비스에 닿습니다.",
         code: `'use strict';
 const express = require('express');
+const { pipeline } = require('node:stream/promises');
 
 const app = express();
 
@@ -633,10 +643,14 @@ for (const route of ROUTES) {
           'x-correlation-id': req.id,
         },
         body: ['GET', 'HEAD'].includes(req.method) ? undefined : req,
+        duplex: 'half',
         signal: AbortSignal.timeout(3000),
       });
       res.status(upstream.status);
-      upstream.body.pipe(res);
+      const type = upstream.headers.get('content-type');
+      if (type) res.setHeader('Content-Type', type);
+      if (!upstream.body) return res.end();
+      await pipeline(upstream.body, res);
     } catch (err) {
       next(err);
     }
@@ -657,7 +671,7 @@ module.exports = app;`,
           "`Promise.allSettled`를 쓰되 결과를 똑같이 다루지 않는 점을 보세요. 주문 조회가 실패하면 전체를 실패로 돌려주고, 상품과 배송이 실패하면 `null`로 두고 진행합니다. 그리고 `partial` 배열로 무엇이 비었는지 응답에 담습니다 — 이것이 없으면 클라이언트는 '상품이 없는 주문'으로 오해하고, 운영 쪽에서는 상품 서비스가 계속 실패하고 있다는 사실을 아무도 모릅니다. 화면은 멀쩡해 보이는데 데이터가 조용히 비어 있는 상태가 이 패턴의 가장 흔한 함정입니다. 타임아웃을 호출마다 따로 둔 것도 의도적입니다 — 선택 항목에 긴 타임아웃을 주면 필수 데이터가 준비됐는데도 기다리게 됩니다.",
         production:
           "실패가 반복되는 서비스는 일정 시간 호출을 멈춰야 합니다. Microsoft Learn은 벌크헤드·서킷 브레이킹·재시도·타임아웃으로 탄력적인 설계를 구현하라고 권하고, 실패 대비 전략으로 캐시된 데이터를 돌려주는 것을 고려하라고도 적습니다. 그리고 `partial`이 발생할 때마다 지표를 남겨 경보를 걸어야, 조용히 비어 있는 상태를 발견할 수 있습니다.",
-        highlightLines: [22, 23, 24, 25, 26, 27, 28, 29],
+        highlightLines: [23, 24, 25, 30, 36],
         highlightNote:
           "일부 실패를 조용히 삼키지 않고 응답과 지표에 남기는 부분입니다.",
         code: `'use strict';

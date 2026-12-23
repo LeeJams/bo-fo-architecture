@@ -171,6 +171,7 @@ export const ssr: Architecture = {
       {
         id: "fetch",
         label: "서버에서 데이터",
+        shortLabel: "데이터 조회",
         sublabel: "DB · 내부 서비스",
         kind: "inbound",
         col: 1,
@@ -181,6 +182,7 @@ export const ssr: Architecture = {
       {
         id: "render",
         label: "서버 렌더러",
+        shortLabel: "서버 렌더링",
         sublabel: "컴포넌트 → HTML 문자열",
         kind: "core",
         col: 2,
@@ -214,6 +216,7 @@ export const ssr: Architecture = {
       {
         id: "bundle",
         label: "자바스크립트 묶음",
+        shortLabel: "JS 묶음",
         sublabel: "받고 · 실행",
         kind: "inbound",
         col: 0,
@@ -235,6 +238,7 @@ export const ssr: Architecture = {
       {
         id: "ready",
         label: "상호작용 가능",
+        shortLabel: "조작 가능",
         sublabel: "이제 눌립니다",
         kind: "store",
         col: 3,
@@ -365,24 +369,24 @@ export const ssr: Architecture = {
 
   directory: {
     tree: [
-      { path: "app/", depth: 0, kind: "dir" },
-      { path: "orders/[id]/", depth: 1, kind: "dir" },
+      { path: "app", depth: 0, kind: "dir" },
+      { path: "orders/[id]", depth: 1, kind: "dir" },
       {
         path: "page.tsx",
         depth: 2,
         kind: "file",
         note: "서버에서 실행. 데이터를 직접 가져옵니다.",
       },
-      { path: "src/", depth: 0, kind: "dir" },
+      { path: "src", depth: 0, kind: "dir" },
       {
-        path: "components/server/",
+        path: "components/server",
         depth: 1,
         kind: "dir",
         note: "서버에서만. 브라우저 API 를 쓰지 않습니다.",
       },
       { path: "OrderSummary.tsx", depth: 2, kind: "file" },
       {
-        path: "components/client/",
+        path: "components/client",
         depth: 1,
         kind: "dir",
         note: "하이드레이션 대상. 묶음 크기에 직접 더해집니다.",
@@ -428,7 +432,7 @@ export const ssr: Architecture = {
     intro:
       "주문 조회 페이지를 서버에서 그려 보냅니다. 첫 번째 탭은 프레임워크 없이 Node 서버에서 React 를 직접 그려, 서버 렌더링과 하이드레이션이 정확히 무슨 일인지 보여 줍니다. 두 번째 탭은 프레임워크가 그 일을 대신할 때의 모습과, 그때 새로 생기는 판단거리를 다룹니다.",
     howToRun:
-      "첫 번째 탭은 Node 와 react-dom/server 만 있으면 돌아갑니다. 서버를 띄우고 브라우저에서 JavaScript 를 끈 채 열어 보면 내용이 그대로 보이는 것을 확인할 수 있고, 켜고 열면 버튼이 동작하기 시작합니다. 그 두 상태의 차이가 하이드레이션입니다.",
+      "첫 번째 탭은 Node와 React를 사용합니다. 주문 조회 모듈을 준비하고, JSX를 변환한 뒤 client.js를 브라우저용으로 번들링해 제공하세요. 서버를 띄우고 브라우저에서 JavaScript 를 끈 채 열어 보면 내용이 그대로 보이는 것을 확인할 수 있고, 켜고 열면 버튼이 동작하기 시작합니다. 그 두 상태의 차이가 하이드레이션입니다.",
     tracks: [
       {
         id: "plain",
@@ -438,7 +442,7 @@ export const ssr: Architecture = {
           {
             path: "server.js",
             lang: "javascript",
-            highlightLines: [11, 12, 19, 32],
+            highlightLines: [19, 26, 27, 32],
             highlightNote:
               "컴포넌트를 HTML 문자열로 만드는 한 줄과, 서버가 쓴 데이터를 함께 실어 보내는 부분입니다. 직렬화된 데이터는 브라우저에서 읽을 수 있으므로 전달할 필드를 먼저 선별합니다.",
             code: `import { createServer } from 'node:http';
@@ -489,8 +493,8 @@ createServer(async (req, res) => {
           },
           {
             path: "client.js + src/OrderView.js",
-            lang: "javascript",
-            highlightLines: [6, 7, 8, 9, 10, 11, 29, 30, 31, 32],
+            lang: "jsx",
+            highlightLines: [12, 13, 16, 17, 18, 25],
             highlightNote:
               "새로 만들지 않고 있는 DOM 에 붙이는 지점과, 서버·브라우저 양쪽에서 같은 결과가 나와야 하는 이유가 드러나는 부분입니다.",
             code: `// ── client.js ────────────────────────────────────────
@@ -559,7 +563,7 @@ export function OrderView({ order }) {
           {
             path: "app/orders/[id]/page.tsx",
             lang: "tsx",
-            highlightLines: [8, 9, 10, 11, 12],
+            highlightLines: [13, 14, 23],
             highlightNote:
               "데이터를 가져오는 코드가 컴포넌트 안에 그대로 있는 부분입니다. 이 코드는 브라우저 묶음에 들어가지 않습니다.",
             code: `import { findOrder } from "@/lib/server-only";
@@ -600,7 +604,7 @@ export default async function OrderPage({
           {
             path: "components/client/RefreshButton.tsx",
             lang: "tsx",
-            highlightLines: [1, 2, 3, 4, 5, 6],
+            highlightLines: [1, 20, 21, 22, 23],
             highlightNote:
               "브라우저로 내려가는 코드의 시작점을 명시하는 부분입니다. 이 경계가 하이드레이션 비용을 결정합니다.",
             code: `"use client";

@@ -172,6 +172,7 @@ export const staticRendering: Architecture = {
       {
         id: "build",
         label: "빌드 시점 렌더러",
+        shortLabel: "빌드 렌더링",
         sublabel: "경로마다 HTML 생성",
         kind: "core",
         col: 2,
@@ -194,6 +195,7 @@ export const staticRendering: Architecture = {
       {
         id: "cdn",
         label: "CDN · 파일 서버",
+        shortLabel: "CDN",
         sublabel: "읽어서 보내기만",
         kind: "outbound",
         col: 2,
@@ -216,6 +218,7 @@ export const staticRendering: Architecture = {
       {
         id: "gap",
         label: "미리 만들 수 없는 부분",
+        shortLabel: "개인화 영역",
         sublabel: "로그인 상태 · 개인화",
         kind: "store",
         col: 2,
@@ -227,6 +230,7 @@ export const staticRendering: Architecture = {
       {
         id: "rebuild",
         label: "내용이 바뀌면",
+        shortLabel: "콘텐츠 변경",
         sublabel: "전체를 다시 빌드하고 다시 배포",
         kind: "external",
         col: 0,
@@ -347,10 +351,10 @@ export const staticRendering: Architecture = {
 
   directory: {
     tree: [
-      { path: "content/", depth: 0, kind: "dir", note: "빌드 입력." },
+      { path: "content", depth: 0, kind: "dir", note: "빌드 입력." },
       { path: "guides/webhook.md", depth: 1, kind: "file" },
-      { path: "app/", depth: 0, kind: "dir" },
-      { path: "guides/[slug]/", depth: 1, kind: "dir" },
+      { path: "app", depth: 0, kind: "dir" },
+      { path: "guides/[slug]", depth: 1, kind: "dir" },
       {
         path: "page.tsx",
         depth: 2,
@@ -358,14 +362,14 @@ export const staticRendering: Architecture = {
         note: "generateStaticParams 가 여기 있습니다.",
       },
       {
-        path: "components/client/",
+        path: "components/client",
         depth: 1,
         kind: "dir",
         note: "미리 만들 수 없는 부분만.",
       },
       { path: "AccountChip.tsx", depth: 2, kind: "file" },
       {
-        path: "out/",
+        path: "out",
         depth: 0,
         kind: "dir",
         note: "빌드 결과. 이 폴더만 올리면 끝납니다.",
@@ -399,7 +403,7 @@ export const staticRendering: Architecture = {
     intro:
       "가이드 문서 80개를 미리 만들어 둡니다. 첫 번째 탭은 빌드 스크립트를 직접 써서, 이 방식이 결국 '파일을 만들어 두는 일'이라는 것을 보여 줍니다. 두 번째 탭은 프레임워크가 같은 일을 할 때의 모습과, 미리 만들 수 없는 부분을 어떻게 가르는지를 다룹니다.",
     howToRun:
-      "첫 번째 탭은 Node 만 있으면 됩니다. 스크립트를 돌리면 out/ 폴더에 HTML 이 생기고, 그 폴더를 아무 정적 파일 서버로 띄우면 그대로 동작합니다. 애플리케이션 서버도 데이터베이스도 필요 없다는 것이 이 방식의 특징이며, 파일을 직접 열어 보면 내용이 전부 들어 있는 것을 확인할 수 있습니다.",
+      "첫 번째 탭은 Node에서 실행하는 빌드 스크립트입니다. content/guides에 문서를 넣고 lib.js에 메타데이터와 마크다운을 읽는 함수도 준비하세요. 스크립트를 돌리면 out/ 폴더에 HTML 이 생기고, 그 폴더를 아무 정적 파일 서버로 띄우면 그대로 동작합니다. 애플리케이션 서버도 데이터베이스도 필요 없다는 것이 이 방식의 특징이며, 파일을 직접 열어 보면 내용이 전부 들어 있는 것을 확인할 수 있습니다.",
     tracks: [
       {
         id: "plain",
@@ -409,7 +413,7 @@ export const staticRendering: Architecture = {
           {
             path: "scripts/build.js",
             lang: "javascript",
-            highlightLines: [11, 12, 13, 14, 15, 29, 30, 31],
+            highlightLines: [15, 20, 21, 25, 27, 33, 34, 35],
             highlightNote:
               "같은 변환을 한 번만 한다는 점과, 빌드 시점에 오류를 잡을 수 있다는 점입니다. 두 번째는 요청 시점 변환에서는 얻을 수 없는 이점입니다.",
             code: `import { readdir, readFile, writeFile, mkdir } from 'node:fs/promises';
@@ -462,7 +466,7 @@ console.log(\`\${files.length}개 페이지를 만들었습니다.\`);`,
           {
             path: "scripts/lib.js 의 layout",
             lang: "javascript",
-            highlightLines: [8, 9, 10, 11, 12],
+            highlightLines: [9, 10, 11, 18, 23],
             highlightNote:
               "빌드 시점에 요청 정보를 쓸 수 없다는 제약이 드러나는 부분입니다. 오류가 나지 않기 때문에 더 조심해야 하는 지점입니다.",
             code: `export function layout({ title, html }) {
@@ -510,7 +514,7 @@ console.log(\`\${files.length}개 페이지를 만들었습니다.\`);`,
           {
             path: "app/guides/[slug]/page.tsx",
             lang: "tsx",
-            highlightLines: [12, 13, 14, 15, 16],
+            highlightLines: [12, 13, 14, 15, 16, 28, 30],
             highlightNote:
               "generateStaticParams는 빌드할 경로를 정합니다. 목록에 없는 경로도 서버가 요청 시점에 생성할 수 있습니다. 정적 파일만 배포하거나 동적 경로 생성을 끈 경우에는 404가 날 수 있습니다.",
             code: `import { readdir, readFile } from "node:fs/promises";
@@ -572,7 +576,7 @@ export default async function GuidePage({
           {
             path: "components/client/AccountChip.tsx",
             lang: "tsx",
-            highlightLines: [1, 2, 3, 4, 5, 6, 7],
+            highlightLines: [1, 14, 15, 17, 25],
             highlightNote:
               "정적 HTML 과 개인화된 값의 경계입니다. 이 경계를 흐리면 한 사람의 정보가 모든 방문자에게 배포되는 사고가 납니다.",
             code: `"use client";

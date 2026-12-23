@@ -124,6 +124,7 @@ export const saga: Architecture = {
       {
         id: "orch",
         label: "사가 오케스트레이터",
+        shortLabel: "조율자",
         sublabel: "전체 흐름을 안다",
         kind: "core",
         col: 0,
@@ -134,6 +135,7 @@ export const saga: Architecture = {
       {
         id: "state",
         label: "사가 상태",
+        shortLabel: "진행 상태",
         sublabel: "어디까지 왔나",
         kind: "store",
         col: 0,
@@ -144,6 +146,7 @@ export const saga: Architecture = {
       {
         id: "s1",
         label: "① 주문 생성",
+        shortLabel: "주문 생성",
         sublabel: "로컬 트랜잭션",
         kind: "domain",
         col: 1,
@@ -154,6 +157,7 @@ export const saga: Architecture = {
       {
         id: "s2",
         label: "② 재고 예약",
+        shortLabel: "재고 예약",
         sublabel: "로컬 트랜잭션",
         kind: "domain",
         col: 2,
@@ -164,6 +168,7 @@ export const saga: Architecture = {
       {
         id: "s3",
         label: "③ 결제 승인",
+        shortLabel: "결제 승인",
         sublabel: "외부 시스템",
         kind: "external",
         col: 3,
@@ -174,6 +179,7 @@ export const saga: Architecture = {
       {
         id: "c1",
         label: "① 보상: 주문 취소",
+        shortLabel: "주문 취소",
         sublabel: "역순 실행",
         kind: "outbound",
         col: 1,
@@ -184,6 +190,7 @@ export const saga: Architecture = {
       {
         id: "c2",
         label: "② 보상: 재고 복원",
+        shortLabel: "재고 복원",
         sublabel: "반대 작업",
         kind: "outbound",
         col: 2,
@@ -194,6 +201,7 @@ export const saga: Architecture = {
       {
         id: "c3",
         label: "③ 보상: 결제 취소",
+        shortLabel: "결제 취소",
         sublabel: "실패할 수도 있음",
         kind: "outbound",
         col: 3,
@@ -204,6 +212,7 @@ export const saga: Architecture = {
       {
         id: "fail",
         label: "④ 배송 지시 실패",
+        shortLabel: "배송 실패",
         sublabel: "여기서 되돌림 시작",
         kind: "external",
         col: 3,
@@ -336,15 +345,15 @@ export const saga: Architecture = {
 
   directory: {
     tree: [
-      { path: "saga/", depth: 0, kind: "dir", note: "흐름과 보상이 모이는 곳" },
+      { path: "saga", depth: 0, kind: "dir", note: "흐름과 보상이 모이는 곳" },
       { path: "OrderSagaOrchestrator.java", depth: 1, kind: "file", note: "전체 흐름" },
       { path: "OrderSagaState.java", depth: 1, kind: "file", note: "진행 기록" },
       { path: "SagaStep.java", depth: 1, kind: "file", note: "실행 + 보상 쌍" },
       { path: "SagaRecovery.java", depth: 1, kind: "file", note: "멈춘 사가 복구" },
-      { path: "order/", depth: 0, kind: "dir" },
+      { path: "order", depth: 0, kind: "dir" },
       { path: "CreateOrderHandler.java", depth: 1, kind: "file" },
       { path: "CancelOrderHandler.java", depth: 1, kind: "file", note: "보상" },
-      { path: "inventory/", depth: 0, kind: "dir" },
+      { path: "inventory", depth: 0, kind: "dir" },
       { path: "ReserveStockHandler.java", depth: 1, kind: "file" },
       { path: "ReleaseStockHandler.java", depth: 1, kind: "file", note: "보상" },
     ],
@@ -396,6 +405,7 @@ export const saga: Architecture = {
         files: [
       {
         path: "saga/SagaStep.java + saga/OrderSagaOrchestrator.java",
+        treePaths: ["saga/SagaStep.java", "saga/OrderSagaOrchestrator.java"],
         lang: "java",
         does:
           "단계와 보상을 짝으로 정의하고, 순서대로 실행하다 실패하면 역순으로 되돌립니다.",
@@ -405,7 +415,7 @@ export const saga: Architecture = {
           "SagaStep이 실행과 보상을 한 쌍으로 묶는다는 점이 핵심입니다. 단계를 정의할 때 보상을 함께 쓰게 되므로 빠뜨리기 어렵습니다. 그리고 실행 목록에서 전체 흐름이 보입니다 — 주문 생성, 재고 예약, 결제 승인, 배송 지시가 순서대로 적혀 있고, 각각의 보상도 그 자리에 있습니다. 실패 처리를 보세요. 완료된 단계만 역순으로 보상하고, 보상 자체가 실패하면 사가를 '수동 개입 필요' 상태로 표시합니다. 자동으로 해결되지 않는 상황이 존재한다는 것을 인정하고 그것을 드러내는 것이, 조용히 실패하는 것보다 훨씬 낫습니다.",
         production:
           "실제로는 각 단계를 메시지로 비동기 호출하는 경우가 많고, 그러면 오케스트레이터가 '응답을 기다리는 상태'를 관리해야 합니다. 그리고 단계가 영원히 응답하지 않는 경우를 위한 타임아웃이 필요합니다. 사가 상태를 갱신하는 코드가 여러 곳에 흩어지면 추적이 어려워지므로, 상태 전이를 한곳에 모으는 편이 좋습니다.",
-        highlightLines: [12, 13, 14, 15, 44, 45, 46, 59, 60, 61, 62],
+        highlightLines: [9, 11, 16, 41, 42, 43, 59, 60, 61],
         highlightNote:
           "실행과 보상을 짝으로 선언하고, 성공한 단계를 기록해 두는 부분입니다.",
         code: `package com.example.oms.saga;
@@ -512,6 +522,7 @@ public class OrderSagaOrchestrator {
       },
       {
         path: "saga/SagaRecovery.java + inventory/ReleaseStockHandler.java",
+        treePaths: ["saga/SagaRecovery.java", "inventory/ReleaseStockHandler.java"],
         lang: "java",
         does:
           "중단된 사가를 찾아 이어 가고, 보상이 멱등하게 동작하도록 합니다.",
@@ -521,7 +532,7 @@ public class OrderSagaOrchestrator {
           "두 가지가 중요합니다. ① 복구 작업이 반드시 필요합니다. 프로세스는 언제든 죽고, 그때 진행 중이던 사가는 중간 상태로 남습니다. 이것을 찾아 처리하는 장치가 없으면 '재고는 차감됐는데 결제는 안 된' 데이터가 조용히 쌓입니다. ② 보상이 멱등해야 합니다. 복구 작업이 이미 보상된 사가를 다시 보상할 수 있고, 메시지는 중복 전달됩니다. 재고 복원이 두 번 실행되면 없던 재고가 생깁니다 — 이것이 사가에서 멱등성이 선택이 아닌 이유입니다. 예약 ID 단위로 상태를 확인하고 바꾸는 방식이 가장 단순한 해법입니다.",
         production:
           "복구 주기와 '오래된'의 기준을 정해야 합니다. 너무 짧으면 정상 진행 중인 사가를 건드리고, 너무 길면 어긋난 상태가 오래 남습니다. 그리고 수동 개입이 필요한 사가에는 반드시 경보를 걸어야 합니다 — 아무도 보지 않으면 상태를 표시한 의미가 없습니다.",
-        highlightLines: [15, 16, 17, 18, 42, 43, 44, 45],
+        highlightLines: [12, 17, 19, 20, 21, 23, 48, 50, 51],
         highlightNote:
           "중간 상태로 멈춘 사가를 찾아내는 장치와, 보상이 여러 번 실행돼도 안전해야 하는 이유입니다.",
         code: `package com.example.oms.saga;
@@ -603,7 +614,7 @@ public class ReleaseStockHandler {
           "단계 배열에서 전체 흐름이 보이고, 각 단계가 `{ name, execute, compensate }`로 자기 보상을 들고 있습니다. 실행 중 완료된 단계를 쌓아 두었다가 역순으로 되돌리는 구조도 같습니다. 주목할 부분은 실패를 두 종류로 나누는 것입니다 — 업무 규칙 위반은 되돌리고, 일시적 장애는 재시도 대상으로 남깁니다. 이 구분이 없으면 네트워크 오류 한 번에 멀쩡한 주문이 취소되거나, 반대로 절대 성공할 수 없는 단계를 영원히 재시도하게 됩니다.",
         production:
           "실제로는 단계를 메시지로 비동기 호출하는 경우가 많아, 이 함수가 한 번에 끝나지 않고 '응답을 기다리는 상태'로 중단됐다가 재개됩니다. 그러면 구조가 상태 기계에 가까워집니다.",
-        highlightLines: [31, 32, 33, 34, 35, 36],
+        highlightLines: [40, 41, 42, 44, 45],
         highlightNote:
           "실패를 업무 거절과 일시 장애 두 종류로 나누는 지점입니다.",
         code: `'use strict';
@@ -645,12 +656,12 @@ function createOrderSaga({ orders, inventory, payment, shipping, sagaStates }) {
         // 이 구분이 없으면 네트워크 오류 한 번에
         // 멀쩡한 주문이 취소되거나,
         // 절대 성공할 수 없는 단계를 영원히 재시도한다.
-        if (err.kind === 'TRANSIENT') {
+        if (err.kind !== 'BUSINESS') {
           await sagaStates.markRetryable(state.sagaId, step.name, err.message);
           return { status: 'RETRY_LATER', step: step.name };
         }
-        await compensate(state, completed, err.message);
-        return { status: 'COMPENSATED', failedStep: step.name };
+        const restored = await compensate(state, completed, err.message);
+        return { status: restored ? 'COMPENSATED' : 'NEEDS_HELP', failedStep: step.name };
       }
     }
 
@@ -670,9 +681,10 @@ function createOrderSaga({ orders, inventory, payment, shipping, sagaStates }) {
         // 보상도 실패한다. 사람이 볼 수 있게 드러낸다.
         await sagaStates.markNeedsManualIntervention(
           state.sagaId, step.name, err.message);
-        return;
+        return false;
       }
     }
+    return true;
   }
 
   return { run };
@@ -691,7 +703,7 @@ module.exports = { createOrderSaga };`,
           "'차감'이 아니라 '예약'으로 설계한 점이 중요합니다. 재고 수량을 직접 줄이면 보상할 때 '얼마나 되돌려야 하는지'를 따로 추적해야 하고, 그 사이에 다른 변경이 끼어들면 틀어집니다. 예약 기록을 남기면 보상이 '그 예약을 해제한다'로 단순해지고, 멱등성도 예약 상태 확인만으로 보장됩니다. 되돌릴 수 있는 형태로 단계를 설계하는 것이 보상을 쉽게 만드는 가장 효과적인 방법입니다. 그리고 예약 기록을 지우지 않고 상태만 바꾸는 점도 의도적입니다 — '예약했다가 해제했다'는 이력이 남아야 나중에 추적할 수 있습니다.",
         production:
           "예약에 만료 시간을 두면 사가가 완전히 사라져도 재고가 영원히 묶이지 않습니다. 실무에서 이 안전장치가 꽤 중요합니다 — 보상이 실패해 수동 개입을 기다리는 동안에도 재고가 자동으로 풀립니다.",
-        highlightLines: [7, 8, 9, 10],
+        highlightLines: [8, 9, 37, 38, 39],
         highlightNote:
           "같은 사가의 예약이 이미 있으면 그대로 돌려주는 멱등 처리입니다.",
         code: `'use strict';

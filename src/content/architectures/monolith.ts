@@ -127,6 +127,7 @@ export const monolith: Architecture = {
       {
         id: "client",
         label: "클라이언트",
+        shortLabel: "요청자",
         sublabel: "웹 · 모바일 · 쇼핑몰",
         kind: "external",
         col: 0,
@@ -137,6 +138,7 @@ export const monolith: Architecture = {
       {
         id: "app",
         label: "oms.jar (단일 프로세스)",
+        shortLabel: "단일 프로세스",
         sublabel: "주문 · 재고 · 배송 · 정산",
         kind: "core",
         col: 1,
@@ -148,6 +150,7 @@ export const monolith: Architecture = {
       {
         id: "order",
         label: "order",
+        shortLabel: "주문",
         sublabel: "내부 모듈",
         kind: "domain",
         col: 1,
@@ -158,6 +161,7 @@ export const monolith: Architecture = {
       {
         id: "inventory",
         label: "inventory",
+        shortLabel: "재고",
         sublabel: "내부 모듈",
         kind: "domain",
         col: 2,
@@ -168,6 +172,7 @@ export const monolith: Architecture = {
       {
         id: "db",
         label: "PostgreSQL",
+        shortLabel: "DB",
         sublabel: "단일 데이터베이스",
         kind: "store",
         col: 3,
@@ -178,6 +183,7 @@ export const monolith: Architecture = {
       {
         id: "lb",
         label: "로드 밸런서",
+        shortLabel: "부하 분산",
         sublabel: "같은 앱을 여러 벌",
         kind: "inbound",
         col: 1,
@@ -273,17 +279,18 @@ export const monolith: Architecture = {
 
   directory: {
     tree: [
-      { path: "oms/", depth: 0, kind: "dir", note: "하나의 빌드 산출물" },
-      { path: "src/main/java/com/example/oms/", depth: 1, kind: "dir" },
+      { path: "oms", depth: 0, kind: "dir", note: "하나의 빌드 산출물" },
+      { path: "src/main/java/com/example/oms", depth: 1, kind: "dir" },
       { path: "OmsApplication.java", depth: 2, kind: "file", note: "단일 진입점" },
-      { path: "order/", depth: 2, kind: "dir", note: "내부 모듈" },
-      { path: "inventory/", depth: 2, kind: "dir" },
-      { path: "shipping/", depth: 2, kind: "dir" },
-      { path: "settlement/", depth: 2, kind: "dir" },
-      { path: "shared/", depth: 2, kind: "dir" },
-      { path: "src/main/resources/", depth: 1, kind: "dir" },
+      { path: "order", depth: 2, kind: "dir", note: "내부 모듈" },
+      { path: "OrderService.java", depth: 3, kind: "file" },
+      { path: "inventory", depth: 2, kind: "dir" },
+      { path: "shipping", depth: 2, kind: "dir" },
+      { path: "settlement", depth: 2, kind: "dir" },
+      { path: "shared", depth: 2, kind: "dir" },
+      { path: "src/main/resources", depth: 1, kind: "dir" },
       { path: "application.yml", depth: 2, kind: "file", note: "설정도 하나" },
-      { path: "db/migration/", depth: 2, kind: "dir", note: "모든 테이블의 마이그레이션" },
+      { path: "db/migration", depth: 2, kind: "dir", note: "모든 테이블의 마이그레이션" },
       { path: "build.gradle.kts", depth: 1, kind: "file", note: "빌드 하나" },
       { path: "Dockerfile", depth: 1, kind: "file", note: "이미지 하나" },
       { path: ".github/workflows/deploy.yml", depth: 1, kind: "file", note: "파이프라인 하나" },
@@ -345,7 +352,7 @@ export const monolith: Architecture = {
           "@Transactional 한 줄이 이 페이지의 핵심입니다. 세 모듈의 작업이 전부 성공하거나 전부 취소됩니다. 마이크로서비스로 나누면 이 한 줄이 사라지고, 대신 사가와 보상 작업과 멱등 처리가 들어옵니다. Fowler의 \"Maintaining strong consistency is extremely difficult for a distributed system\"이 그 뜻입니다. 또 stockService.decrease() 호출에 try-catch나 타임아웃이 없다는 점도 보세요. 네트워크가 없으니 필요가 없습니다.",
         production:
           "트랜잭션이 길어지면 DB 커넥션을 오래 점유합니다. 외부 API 호출을 트랜잭션 안에 넣으면 특히 위험합니다 — 상대가 느리면 커넥션 풀이 고갈됩니다. 실무에서는 외부 호출을 트랜잭션 밖으로 빼거나, 커밋 후 이벤트로 처리합니다.",
-        highlightLines: [15, 16, 17, 18, 19],
+        highlightLines: [30, 41, 44],
         highlightNote:
           "다른 영역을 메서드 호출로 바로 씁니다. 네트워크도 직렬화도 없습니다.",
         code: `package com.example.oms.order;
@@ -399,6 +406,7 @@ public class OrderService {
       },
       {
         path: "조회 쿼리 · Dockerfile · 배포 파이프라인",
+        treePaths: ["Dockerfile", ".github/workflows/deploy.yml"],
         lang: "sql",
         does:
           "모놀리스에서만 가능한 조인 조회와, 하나뿐인 배포 산출물입니다.",
@@ -411,7 +419,7 @@ public class OrderService {
         highlightLines: [5, 6, 7, 8],
         highlightNote:
           "한 DB 안이라 영역을 넘는 조인이 한 번에 됩니다. 쪼개는 순간 사라지는 이점입니다.",
-        code: `-- 네 영역을 가로지르는 조회. 모놀리스에서는 조인 한 번이다.
+        code: `-- 주문, 배송, 정산을 한 번에 조회한다.
 SELECT o.id, o.total_amount, o.status,
        s.tracking_number, s.dispatched_at,
        st.settled_at
@@ -462,7 +470,7 @@ SELECT o.id, o.total_amount, o.status,
           "이 파일 하나를 보면 시스템 전체가 보입니다. 어떤 기능이 있는지, 어떤 모듈이 어떤 모듈을 쓰는지가 한 화면에 들어옵니다. 마이크로서비스에는 이런 파일이 없습니다 — 전체 구성을 보려면 여러 저장소와 배포 설정을 봐야 하고, Fowler가 이벤트 기반에 대해 \"Often the only way to figure out this flow is from monitoring a live system\"이라고 한 상황이 됩니다.",
         production:
           "모듈이 수십 개가 되면 이 파일이 길어지지만, 그래도 '한 곳에서 전체를 본다'는 가치는 유지됩니다. 자동 등록으로 바꾸면 파일은 짧아지지만 그 가치를 잃습니다.",
-        highlightLines: [13, 14, 15],
+        highlightLines: [14, 15, 16, 17],
         highlightNote:
           "모듈 사이의 관계가 조립 지점에 한눈에 보입니다.",
         code: `'use strict';
@@ -507,7 +515,7 @@ app.listen(3000, () => console.log('OMS listening on :3000'));`,
           "db.transaction 블록 안에서 세 모듈의 작업이 전부 이뤄진다는 점을 보세요. 하나라도 예외를 던지면 전부 롤백됩니다. 그리고 stock.decrease 호출에 재시도 로직이 없습니다 — 필요가 없기 때문입니다. 이 코드를 마이크로서비스로 옮기면 각 호출마다 타임아웃, 재시도, 멱등성 키, 실패 시 보상이 붙고 트랜잭션 블록은 사라집니다. 코드 길이가 서너 배가 됩니다.",
         production:
           "트랜잭션 안에서 외부 API를 부르지 않도록 주의해야 합니다. 그리고 재고 차감에는 조건부 UPDATE(WHERE available >= ?)가 필요합니다 — 지금 코드는 동시 요청에서 음수 재고를 만들 수 있습니다.",
-        highlightLines: [10, 11],
+        highlightLines: [12, 13, 25, 28, 29],
         highlightNote:
           "세 모듈의 작업이 하나의 트랜잭션으로 묶입니다.",
         code: `'use strict';

@@ -218,6 +218,7 @@ export const centralStore: Architecture = {
       {
         id: "newstate",
         label: "새 상태 객체",
+        shortLabel: "새 상태",
         sublabel: "이전 것은 그대로 남음",
         kind: "store",
         col: 2,
@@ -319,7 +320,7 @@ export const centralStore: Architecture = {
       actor: "액션",
       what: "{ type: 'orders/confirmed', payload: { id, confirmedAt } } 를 스토어에 보냅니다.",
       data: "이미 확정된 값만 담깁니다 — 바깥 세상은 여기서 끝납니다.",
-      codeLocation: "features/orders/ordersSlice.js 의 액션",
+      codeLocation: "features/orders/ordersReducer.js 의 액션",
       failure:
         "payload 에 함수나 클래스 인스턴스를 담으면 기록과 재현이 어려워집니다. 평범한 값만 담는 편이 낫습니다.",
       highlight: "action",
@@ -330,7 +331,7 @@ export const centralStore: Architecture = {
       actor: "리듀서",
       what: "이전 상태를 고치지 않고, 바뀐 부분만 새 객체로 만든 새 트리를 돌려줍니다.",
       data: "(이전 상태, 액션) → 다음 상태.",
-      codeLocation: "features/orders/ordersSlice.js",
+      codeLocation: "features/orders/ordersReducer.js",
       failure:
         "Redux 문서는 이전 상태를 고치는 대신 새 상태 객체를 돌려주라고 당부합니다. 그 자리에서 고치면 이전과 지금이 같은 객체가 되어 변경 감지가 작동하지 않고, 화면이 다시 그려지지 않습니다.",
       highlight: "reducer",
@@ -361,29 +362,30 @@ export const centralStore: Architecture = {
 
   directory: {
     tree: [
-      { path: "src/", depth: 0, kind: "dir" },
-      { path: "app/", depth: 1, kind: "dir", note: "스토어를 조립하는 자리." },
+      { path: "src", depth: 0, kind: "dir" },
+      { path: "app", depth: 1, kind: "dir", note: "스토어를 조립하는 자리." },
       { path: "store.js", depth: 2, kind: "file" },
       {
-        path: "features/",
+        path: "features",
         depth: 1,
         kind: "dir",
         note: "기능별로 상태·리듀서·선택자를 함께 둡니다.",
       },
-      { path: "orders/", depth: 2, kind: "dir" },
+      { path: "orders", depth: 2, kind: "dir" },
       {
-        path: "ordersSlice.js",
+        path: "ordersReducer.js",
         depth: 3,
         kind: "file",
-        note: "액션과 리듀서를 한 파일에.",
+        note: "액션을 받아 주문 상태를 계산합니다.",
       },
+      { path: "ordersReducer.test.js", depth: 3, kind: "file" },
       { path: "ordersThunks.js", depth: 3, kind: "file", note: "서버 호출." },
       { path: "selectors.js", depth: 3, kind: "file", note: "읽는 방법." },
       { path: "OrderListPage.jsx", depth: 3, kind: "file" },
-      { path: "filters/", depth: 2, kind: "dir" },
+      { path: "filters", depth: 2, kind: "dir" },
       { path: "filtersSlice.js", depth: 3, kind: "file" },
       {
-        path: "components/",
+        path: "components",
         depth: 1,
         kind: "dir",
         note: "스토어를 모르는 조각들.",
@@ -416,7 +418,7 @@ export const centralStore: Architecture = {
     intro:
       "앞의 나쁜 예를 고칩니다. 첫 번째 탭은 라이브러리 없이 스토어와 리듀서를 직접 만들어 원칙 자체를 보여 줍니다 — Redux 공식 문서도 이 저수준 구조를 설명하면서, 실제 앱에서는 보통 Redux Toolkit 의 도구를 쓰고 이 코드를 직접 쓰지는 않는다고 적습니다. 두 번째 탭은 그 스토어를 React 화면에 연결합니다.",
     howToRun:
-      "첫 번째 탭의 코드는 브라우저 없이 Node 에서 그대로 돌아갑니다. 스토어를 만들고 액션을 차례로 보낸 뒤 getState() 를 찍어 보면, 같은 액션 목록이 언제나 같은 상태를 만든다는 것을 직접 확인할 수 있습니다. 리듀서 테스트도 같은 방식입니다 — 이전 상태와 액션을 넣고 돌아온 값을 비교하면 끝이고, 스토어도 React 도 필요 없습니다.",
+      "app/store.js는 스토어를 만드는 함수를 제공합니다. 화면에 연결할 때는 주문과 필터 리듀서를 묶어 store를 만들고 내보내세요. 리듀서만 따로 확인하려면 Node에서 ordersReducer.test.js를 실행합니다. 스토어를 만들고 액션을 차례로 보낸 뒤 getState() 를 찍어 보면, 같은 액션 목록이 언제나 같은 상태를 만든다는 것을 직접 확인할 수 있습니다. 리듀서 테스트도 같은 방식입니다 — 이전 상태와 액션을 넣고 돌아온 값을 비교하면 끝이고, 스토어도 React 도 필요 없습니다.",
     tracks: [
       {
         id: "plain",
@@ -424,9 +426,9 @@ export const centralStore: Architecture = {
         stack: "JavaScript (CommonJS) · 외부 의존 없음 · Node 20+ 에서 실행 가능",
         files: [
           {
-            path: "store.js",
+            path: "app/store.js",
             lang: "javascript",
-            highlightLines: [13, 14, 15, 16, 17, 18],
+            highlightLines: [18, 31],
             highlightNote:
               "상태를 바꾸는 방법이 이 한 줄로 제한되는 부분입니다. 바깥에서는 getState 로 읽을 수만 있고, 고치려면 반드시 액션을 보내야 합니다.",
             code: `'use strict';
@@ -475,7 +477,7 @@ module.exports = { createStore };`,
           {
             path: "features/orders/ordersReducer.js",
             lang: "javascript",
-            highlightLines: [10, 11, 12, 13, 14, 23, 24, 25, 26],
+            highlightLines: [14, 18, 19, 21],
             highlightNote:
               "순수 함수라는 조건을 지키는 두 지점입니다 — 현재 시각을 액션에서 받고, 이전 배열을 고치지 않고 새 배열을 만듭니다.",
             code: `'use strict';
@@ -537,8 +539,9 @@ module.exports = { ordersReducer, initialState };`,
           },
           {
             path: "features/orders/ordersThunks.js + selectors.js",
+            treePaths: ["features/orders/ordersThunks.js", "features/orders/selectors.js"],
             lang: "javascript",
-            highlightLines: [14, 15, 16, 34, 35, 36],
+            highlightLines: [14, 15, 16, 17, 35, 36, 37],
             highlightNote:
               "순수하지 않은 일이 전부 리듀서 바깥에서 끝나는 부분과, 화면이 트리 구조를 직접 알지 않게 막는 부분입니다.",
             code: `// ── features/orders/ordersThunks.js ──────────────────
@@ -566,6 +569,7 @@ async function confirmOrder(store, orderId) {
     });
   }
 }
+module.exports = { confirmOrder };
 
 // ── features/orders/selectors.js ─────────────────────
 'use strict';
@@ -587,7 +591,7 @@ function selectIsConfirming(state, id) {
   return state.orders.confirmingIds.includes(id);
 }
 
-module.exports = { confirmOrder, selectVisibleOrders, selectIsConfirming };`,
+module.exports = { selectVisibleOrders, selectIsConfirming };`,
             does:
               "서버 호출을 하고 결과를 액션으로 바꿔 보냅니다. 선택자는 트리에서 화면이 원하는 값을 꺼냅니다.",
             connects:
@@ -606,8 +610,8 @@ module.exports = { confirmOrder, selectVisibleOrders, selectIsConfirming };`,
         files: [
           {
             path: "features/orders/OrderListPage.jsx",
-            lang: "javascript",
-            highlightLines: [8, 9],
+            lang: "jsx",
+            highlightLines: [8, 9, 15],
             highlightNote:
               "화면이 상태를 읽는 유일한 통로가 선택자라는 점입니다. 트리 구조는 이 파일에 드러나지 않습니다.",
             code: `import { useSyncExternalStore } from 'react';
@@ -642,7 +646,7 @@ export function OrderListPage() {
           {
             path: "features/orders/ordersReducer.test.js",
             lang: "javascript",
-            highlightLines: [6, 7, 8, 9, 25, 26],
+            highlightLines: [18, 19, 20, 23, 24, 26, 27],
             highlightNote:
               "순수 함수라서 얻는 것이 그대로 드러나는 부분입니다 — 준비할 것도, 흉내 낼 것도 없이 값만 넣고 값을 비교합니다.",
             code: `const assert = require('node:assert/strict');
@@ -759,7 +763,7 @@ test('확인된 주문만 상태가 바뀐다', () => {
       impactPoint:
         "서버 데이터를 스토어에서 빼고 서버 상태 전용 수단으로 옮깁니다. 스토어에는 화면이 스스로 만든 값 — 필터, 선택한 행, 열린 모달 — 만 남깁니다.",
       touched: [
-        { path: "features/orders/ordersSlice.js", why: "items 를 걷어냅니다." },
+        { path: "features/orders/ordersReducer.js", why: "items 를 걷어냅니다." },
         {
           path: "features/orders/OrderListPage.jsx",
           why: "목록을 다른 경로로 읽습니다.",

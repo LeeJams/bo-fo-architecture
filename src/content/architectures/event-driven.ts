@@ -144,6 +144,7 @@ export const eventDriven: Architecture = {
       {
         id: "broker",
         label: "이벤트 브로커",
+        shortLabel: "브로커",
         sublabel: "전달",
         kind: "inbound",
         col: 1,
@@ -194,6 +195,7 @@ export const eventDriven: Architecture = {
       {
         id: "compensate",
         label: "주문 취소 처리",
+        shortLabel: "주문 취소",
         sublabel: "되돌아온 이벤트",
         kind: "domain",
         col: 3,
@@ -204,6 +206,7 @@ export const eventDriven: Architecture = {
       {
         id: "readdb",
         label: "통계 저장소",
+        shortLabel: "통계 DB",
         sublabel: "",
         kind: "store",
         col: 3,
@@ -236,6 +239,7 @@ export const eventDriven: Architecture = {
       { from: "notify", to: "broker", kind: "dependency" },
       { from: "stats", to: "broker", kind: "dependency" },
       { from: "coupon", to: "broker", kind: "dependency" },
+      { from: "inventory", to: "broker", kind: "dependency" },
     ],
     runtimeNote:
       "주문 서비스는 이벤트를 발행하고 바로 끝납니다. 그 뒤의 일들은 각자의 속도로, 각자의 순서로 일어납니다 — 알림이 먼저 갈 수도, 통계가 먼저 갱신될 수도 있습니다. 순서를 보장받고 싶다면 그것을 따로 설계해야 합니다. 가장 아래 선을 보세요. 재고 서비스가 실패하면 다시 이벤트를 발행하고, 그것을 주문 쪽이 받아 취소 처리를 합니다. 이런 역방향 연쇄가 생기면 '주문 후 무슨 일이 일어나는가'를 코드 한 곳에서 읽을 수 없게 됩니다. Fowler가 경고한 것이 정확히 이 상황입니다 — 분리는 쉽게 얻지만 전체 흐름에 대한 시야를 잃습니다.",
@@ -305,17 +309,17 @@ export const eventDriven: Architecture = {
 
   directory: {
     tree: [
-      { path: "events/", depth: 0, kind: "dir", note: "공유 계약" },
+      { path: "events", depth: 0, kind: "dir", note: "공유 계약" },
       { path: "OrderPlaced.java", depth: 1, kind: "file" },
       { path: "StockReservationFailed.java", depth: 1, kind: "file" },
-      { path: "order/", depth: 0, kind: "dir" },
+      { path: "order", depth: 0, kind: "dir" },
       { path: "PlaceOrderService.java", depth: 1, kind: "file", note: "발행" },
-      { path: "outbox/", depth: 1, kind: "dir", note: "저장과 발행을 잇는 장치" },
+      { path: "outbox", depth: 1, kind: "dir", note: "저장과 발행을 잇는 장치" },
       { path: "OutboxRelay.java", depth: 2, kind: "file" },
       { path: "StockFailureHandler.java", depth: 1, kind: "file", note: "구독" },
-      { path: "notification/", depth: 0, kind: "dir" },
+      { path: "notification", depth: 0, kind: "dir" },
       { path: "OrderPlacedHandler.java", depth: 1, kind: "file" },
-      { path: "docs/events/", depth: 0, kind: "dir", note: "흐름 문서 — 코드로는 안 보임" },
+      { path: "docs/events", depth: 0, kind: "dir", note: "흐름 문서 — 코드로는 안 보임" },
       { path: "order-flow.md", depth: 1, kind: "file" },
     ],
     rationale: [
@@ -366,6 +370,7 @@ export const eventDriven: Architecture = {
         files: [
       {
         path: "order/PlaceOrderService.java + order/outbox/OutboxRelay.java",
+        treePaths: ["order/PlaceOrderService.java", "order/outbox/OutboxRelay.java"],
         lang: "java",
         does:
           "주문을 저장하면서 같은 트랜잭션으로 이벤트를 아웃박스에 쓰고, 별도 프로세스가 그것을 발행합니다.",
@@ -375,7 +380,7 @@ export const eventDriven: Architecture = {
           "핵심은 `@Transactional` 안에 주문 저장과 아웃박스 기록이 함께 있고, 브로커 발행은 밖에 있다는 점입니다. 왜 이렇게 하는지가 중요합니다 — DB와 브로커는 서로 다른 시스템이라 하나의 트랜잭션으로 묶을 수 없습니다. 그냥 저장 후 발행하면 그 사이에 죽었을 때 이벤트가 영원히 사라지고, 아무도 그 사실을 모릅니다. 아웃박스는 '사라지지 않음'을 보장하는 대신 '두 번 발행될 수 있음'을 남깁니다. 즉 문제를 없앤 게 아니라 더 다루기 쉬운 문제로 바꾼 것이고, 그래서 구독자 쪽의 멱등 처리가 반드시 짝으로 필요합니다.",
         production:
           "아웃박스 테이블이 계속 커지므로 발행된 행을 정리해야 합니다. 그리고 릴레이가 여러 인스턴스로 뜨면 같은 행을 중복 발행할 수 있어, 행 잠금이나 리더 선출이 필요합니다. 발행 순서를 보장해야 한다면 그것도 별도 설계가 필요합니다.",
-        highlightLines: [17, 18, 19, 20, 21, 22],
+        highlightLines: [12, 15, 22, 50, 54],
         highlightNote:
           "DB 저장과 이벤트 발행을 한 트랜잭션으로 묶을 수 없어 아웃박스를 거치는 부분입니다.",
         code: `package com.example.oms.order;
@@ -447,9 +452,9 @@ public class OutboxRelay {
           "import 목록을 보세요. 주문 모듈이 없습니다 — 이벤트 계약만 공유합니다. 그래서 주문 서비스가 내부를 어떻게 리팩터링하든 이 핸들러는 영향받지 않습니다. 그리고 처리 기록을 먼저 남기는 순서가 의도적입니다. 중복 전달은 피할 수 없는 전제이므로, '이미 처리했는가'를 확인하고 기록하는 일이 업무 처리만큼 중요합니다. 여기서 한 가지 더 — 이 핸들러가 실패해도 주문은 이미 성사되었고 다른 구독자는 영향받지 않습니다. 그것이 이벤트 기반이 실제로 주는 것입니다.",
         production:
           "확인과 기록 사이에 다른 호출이 끼어들 수 있으므로, 실제로는 유니크 제약이나 조건부 쓰기로 막아야 합니다. 그리고 반복 실패하는 이벤트를 무한 재시도하지 않도록 따로 모아 두는 장치가 필요합니다.",
-        highlightLines: [16, 17, 18, 19],
+        highlightLines: [16, 17, 22, 25],
         highlightNote:
-          "같은 이벤트가 두 번 와도 한 번만 처리하도록 거르는 부분입니다.",
+          "처리 기록을 확인하고 발송 후 기록합니다. 두 동작 사이에 중단되면 중복 발송될 수 있습니다.",
         code: `package com.example.oms.notification;
 
 import com.example.oms.events.OrderPlaced;
@@ -498,7 +503,7 @@ public class OrderPlacedHandler {
           "publish 함수가 구독자의 처리 결과를 기다리지 않는다는 점을 보세요. 한 구독자가 느리거나 실패해도 다른 구독자와 발행자는 영향받지 않습니다. 이것이 \"the source system doesn't really care much about the response\"의 코드 모습입니다. 반대로 여기서 `await Promise.all(handlers)`로 바꾸면 겉모습만 이벤트일 뿐 동기 호출과 같아집니다 — 발행자가 모든 구독자의 성공을 기다리게 되고, 느린 구독자 하나가 주문을 느리게 만듭니다. 이 실수가 꽤 흔합니다.",
         production:
           "메모리 버스는 프로세스가 죽으면 이벤트가 사라집니다. 실제로는 영속적인 브로커가 필요하고, 구독자별 처리 위치와 재시도도 브로커나 별도 저장소가 관리해야 합니다.",
-        highlightLines: [12, 13, 14, 15, 16],
+        highlightLines: [13, 17, 18, 19],
         highlightNote:
           "발행이 구독자의 처리를 기다리지 않는 지점입니다. 여기서 await로 바꾸면 겉모습만 이벤트가 됩니다.",
         code: `'use strict';
@@ -571,27 +576,27 @@ module.exports = { createEventBus, createPlaceOrder };`,
           "구독자가 자기 저장소를 갖는다는 점이 중요합니다. 주문 DB를 직접 읽지 않으므로 주문 쪽 스키마 변경에 영향받지 않고, 통계에 필요한 형태로 자유롭게 보관할 수 있습니다. 그리고 deliveryId로 중복을 거르는 부분 — 통계는 중복에 특히 취약합니다. 메일이 두 번 가는 것은 눈에 띄지만 매출이 두 배로 집계되는 것은 한참 뒤에 발견되고, 그때는 어느 시점부터 틀렸는지 찾기도 어렵습니다.",
         production:
           "확인과 기록 사이의 경쟁 조건을 저장소의 유니크 제약으로 막아야 합니다. 그리고 집계가 틀어졌을 때 원본 이벤트로부터 다시 계산할 수 있는 경로를 마련해 두면 복구가 가능해집니다 — 이벤트 스트림 방식이라면 재생으로 할 수 있습니다.",
-        highlightLines: [6, 7, 8, 9],
+        highlightLines: [8, 9, 10, 15],
         highlightNote:
           "중복 전달을 소비자 쪽에서 막는 부분입니다.",
         code: `'use strict';
 
-function createStatisticsSubscriber({ processedEvents, dailySales }) {
+function createStatisticsSubscriber({ db }) {
   async function onOrderPlaced(event, deliveryId) {
     // 통계는 중복에 특히 취약하다.
     // 메일이 두 번 가는 건 눈에 띄지만,
     // 매출이 두 배로 집계되는 건 한참 뒤에 발견된다.
-    const isNew = await processedEvents.recordIfNew('statistics', deliveryId);
-    if (!isNew) return;
+    await db.transaction(async ({ processedEvents, dailySales }) => {
+      const isNew = await processedEvents.recordIfNew('statistics', deliveryId);
+      if (!isNew) return;
 
-    const day = event.placedAt.slice(0, 10);
+      const day = event.placedAt.slice(0, 10);
 
-    // 통계 서비스는 자기 저장소에 자기 형태로 쌓는다.
-    // 주문 DB를 직접 읽지 않으므로
-    // 주문 쪽 스키마가 바뀌어도 영향받지 않는다.
-    await dailySales.increment(day, {
-      orderCount: 1,
-      amount: event.totalAmount,
+      // 매출 집계가 실패하면 중복 확인용 기록도 함께 롤백한다.
+      await dailySales.increment(day, {
+        orderCount: 1,
+        amount: event.totalAmount,
+      });
     });
   }
 

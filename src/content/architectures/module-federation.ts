@@ -178,6 +178,7 @@ export const moduleFederation: Architecture = {
       {
         id: "entry",
         label: "remoteEntry.js",
+        shortLabel: "원격 진입점",
         sublabel: "무엇을 내보내는가",
         kind: "core",
         col: 0,
@@ -200,6 +201,7 @@ export const moduleFederation: Architecture = {
       {
         id: "remote-a",
         label: "정산 컨테이너",
+        shortLabel: "정산 앱",
         sublabel: "exposes: './App'",
         kind: "outbound",
         col: 0,
@@ -210,6 +212,7 @@ export const moduleFederation: Architecture = {
       {
         id: "remote-b",
         label: "배송 컨테이너",
+        shortLabel: "배송 앱",
         sublabel: "exposes: './App'",
         kind: "outbound",
         col: 1,
@@ -340,7 +343,7 @@ export const moduleFederation: Architecture = {
 
   directory: {
     tree: [
-      { path: "oms-shell/", depth: 0, kind: "dir" },
+      { path: "oms-shell", depth: 0, kind: "dir" },
       {
         path: "webpack.config.js",
         depth: 1,
@@ -359,7 +362,8 @@ export const moduleFederation: Architecture = {
         kind: "file",
         note: "실제 시작 — 비동기 경계.",
       },
-      { path: "oms-settlement/", depth: 0, kind: "dir" },
+      { path: "src/SettlementSlot.jsx", depth: 1, kind: "file" },
+      { path: "oms-settlement", depth: 0, kind: "dir" },
       {
         path: "webpack.config.js",
         depth: 1,
@@ -404,8 +408,9 @@ export const moduleFederation: Architecture = {
         files: [
           {
             path: "oms-settlement/webpack.config.js — 내보내는 쪽",
+            treePaths: ["oms-settlement/webpack.config.js"],
             lang: "javascript",
-            highlightLines: [14, 15, 23, 24, 25],
+            highlightLines: [9, 14, 15, 23, 24, 25],
             highlightNote:
               "내보내는 이름이 계약이 된다는 점과, 공유 설정이 중복 다운로드를 없애는 지점입니다.",
             code: `new ModuleFederationPlugin({
@@ -446,6 +451,7 @@ export const moduleFederation: Architecture = {
           },
           {
             path: "oms-shell/webpack.config.js — 가져오는 쪽",
+            treePaths: ["oms-shell/webpack.config.js"],
             lang: "javascript",
             highlightLines: [11, 12, 13],
             highlightNote:
@@ -491,7 +497,8 @@ export const moduleFederation: Architecture = {
         files: [
           {
             path: "oms-shell/src/index.js + bootstrap.js",
-            lang: "javascript",
+            treePaths: ["oms-shell/src/index.js", "oms-shell/src/bootstrap.js"],
+            lang: "jsx",
             highlightLines: [8, 16],
             highlightNote:
               "파일을 둘로 나누는 이유입니다. 이상해 보이지만 이 구조에서는 사실상 필수입니다.",
@@ -531,8 +538,8 @@ createRoot(document.getElementById('root')).render(<Shell />);
           },
           {
             path: "oms-shell/src/SettlementSlot.jsx",
-            lang: "tsx",
-            highlightLines: [7, 11, 12, 13, 14, 15],
+            lang: "jsx",
+            highlightLines: [11, 12, 13, 14, 15, 21, 22],
             highlightNote:
               "원격이 뜨지 않을 때를 다루는 부분입니다. 이것이 없으면 조각 하나의 장애가 전체를 멈춥니다.",
             code: `// 원격 모듈은 네트워크 너머에 있습니다.

@@ -167,6 +167,7 @@ export const streamingSsr: Architecture = {
       {
         id: "shell",
         label: "껍데기 전송",
+        shortLabel: "첫 HTML",
         sublabel: "~10ms · 빠른 것만",
         kind: "outbound",
         col: 1,
@@ -210,6 +211,7 @@ export const streamingSsr: Architecture = {
       {
         id: "chunk-a",
         label: "조각 도착 A",
+        shortLabel: "조각 A 도착",
         sublabel: "자리 교체 + 그 부분 하이드레이션",
         kind: "inbound",
         col: 0,
@@ -221,6 +223,7 @@ export const streamingSsr: Architecture = {
       {
         id: "chunk-b",
         label: "조각 도착 B",
+        shortLabel: "조각 B 도착",
         sublabel: "자리 교체 + 그 부분 하이드레이션",
         kind: "inbound",
         col: 2,
@@ -344,8 +347,8 @@ export const streamingSsr: Architecture = {
 
   directory: {
     tree: [
-      { path: "app/", depth: 0, kind: "dir" },
-      { path: "orders/[id]/", depth: 1, kind: "dir" },
+      { path: "app", depth: 0, kind: "dir" },
+      { path: "orders/[id]", depth: 1, kind: "dir" },
       {
         path: "page.tsx",
         depth: 2,
@@ -358,7 +361,7 @@ export const streamingSsr: Architecture = {
         kind: "file",
         note: "경로 단위의 대체 화면.",
       },
-      { path: "src/components/", depth: 0, kind: "dir" },
+      { path: "src/components", depth: 0, kind: "dir" },
       {
         path: "orders/TrackingPanel.tsx",
         depth: 1,
@@ -405,7 +408,7 @@ export const streamingSsr: Architecture = {
     intro:
       "주문 상세 화면을 세 조각으로 나눕니다. 첫 번째 탭은 프레임워크 없이 Node 에서 응답을 나눠 보내, 스트리밍이 결국 '연결을 열어 둔 채 이어 쓰는 일'이라는 것을 보여 줍니다. 두 번째 탭은 경계로 같은 일을 선언적으로 하는 모습과, 늦게 실패할 때의 처리를 다룹니다.",
     howToRun:
-      "첫 번째 탭은 Node 만 있으면 돌아갑니다. curl 로 열어 보면 응답이 끊기지 않고 조금씩 이어지는 것을 그대로 볼 수 있고, 브라우저에서 열면 껍데기가 먼저 그려진 뒤 느린 부분이 채워집니다. 다만 중간에 끼어드는 프록시나 압축 설정이 응답을 모아 두면 스트리밍이 사라지므로, 효과가 보이지 않으면 그쪽을 먼저 확인해야 합니다.",
+      "첫 번째 탭은 Node HTTP 서버 예제입니다. data.js의 조회 함수와 HTML을 만드는 renderTracking, renderList를 연결하세요. curl 로 열어 보면 응답이 끊기지 않고 조금씩 이어지는 것을 그대로 볼 수 있고, 브라우저에서 열면 껍데기가 먼저 그려진 뒤 느린 부분이 채워집니다. 다만 중간에 끼어드는 프록시나 압축 설정이 응답을 모아 두면 스트리밍이 사라지므로, 효과가 보이지 않으면 그쪽을 먼저 확인해야 합니다.",
     tracks: [
       {
         id: "plain",
@@ -415,7 +418,7 @@ export const streamingSsr: Architecture = {
           {
             path: "server.js",
             lang: "javascript",
-            highlightLines: [12, 13, 14, 15, 16, 17, 32, 33, 34],
+            highlightLines: [16, 24, 25, 34, 35, 36, 37, 46],
             highlightNote:
               "응답을 끝내지 않고 이어 쓰는 부분과, 느린 조각이 도착했을 때 제자리에 끼워 넣는 방식입니다. 스트리밍의 실체가 이 두 가지입니다.",
             code: `import { createServer } from 'node:http';
@@ -477,7 +480,7 @@ createServer(async (req, res) => {
           {
             path: "server.js 의 오류 처리",
             lang: "javascript",
-            highlightLines: [10, 11, 12, 13, 14, 15],
+            highlightLines: [9, 10, 11, 12, 13, 14, 15],
             highlightNote:
               "응답이 시작된 뒤의 실패를 다루는 방식입니다. 상태 코드로 알릴 수 없다는 제약이 여기서 드러납니다.",
             code: `const streamOrFail = (slot, promise, render) =>
@@ -521,7 +524,7 @@ await Promise.all([
           {
             path: "app/orders/[id]/page.tsx",
             lang: "tsx",
-            highlightLines: [11, 12, 13, 14, 15, 24, 25, 26, 27],
+            highlightLines: [18, 32, 33, 34, 36, 37, 38],
             highlightNote:
               "껍데기 안에서는 빠른 것만 기다린다는 점과, 경계가 조각의 단위가 된다는 점입니다. 첫 번째를 어기면 나머지가 전부 무의미해집니다.",
             code: `import { Suspense } from "react";

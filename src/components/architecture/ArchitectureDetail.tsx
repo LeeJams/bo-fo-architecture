@@ -8,7 +8,6 @@ import {
   CircleSlash,
   Clock,
   ExternalLink,
-  FolderTree,
   Layers,
   Minus,
   Plus,
@@ -40,6 +39,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { DirectoryTree } from "@/components/code/DirectoryTree";
 import { CodeSurface } from "@/components/code/CodeSurface";
 import {
   LanguageTabs,
@@ -147,7 +147,7 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
     Promise.all(
       files.map(async (f) => ({
         path: f.path,
-        langLabel: f.lang,
+        langLabel: f.langLabel ?? f.lang,
         html: await highlight(f.code, f.lang, f.highlightLines),
         raw: f.code,
         does: f.does,
@@ -419,42 +419,12 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
           <Section
             id="directory"
             title="디렉터리 구조"
-            lead="주문 관리 예제의 폴더 구성입니다. 각 파일이 어떤 모듈을 참조하는지도 함께 살펴보세요."
+            lead="주문 관리 예제의 폴더를 펼쳐 파일의 역할을 살펴보세요. 예제 표시가 있는 파일은 해당 코드로 바로 이동할 수 있습니다."
           >
-            <div className="grid gap-5 lg:grid-cols-[minmax(0,22rem)_1fr]">
-              <div className="scrollbar-thin overflow-x-auto rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg-subtle)] p-4">
-                <p className="mb-3 flex items-center gap-1.5 text-xs font-semibold text-[var(--fg-subtle)]">
-                  <FolderTree className="size-3.5" aria-hidden />
-                  디렉터리
-                </p>
-                <ul className="font-mono text-xs leading-relaxed">
-                  {arch.directory.tree.map((entry, i) => (
-                    <li
-                      key={`${entry.path}-${i}`}
-                      style={{ paddingLeft: `${entry.depth * 0.9}rem` }}
-                      className="whitespace-nowrap py-0.5"
-                    >
-                      <span
-                        className={
-                          entry.kind === "dir"
-                            ? "font-semibold text-[var(--accent)]"
-                            : "text-[var(--fg)]"
-                        }
-                      >
-                        {entry.kind === "dir" ? `${entry.path}/` : entry.path}
-                      </span>
-                      {entry.note ? (
-                        <span className="ml-2 font-sans text-[var(--fg-subtle)]">
-                          {entry.note}
-                        </span>
-                      ) : null}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="space-y-3">
-                <Accordion type="multiple" className="space-y-2">
+            <div className="space-y-4">
+              <DirectoryTree entries={arch.directory.tree} tracks={arch.code.tracks} />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Accordion type="multiple" className="space-y-2 sm:col-span-2">
                   {arch.directory.rationale.map((r, i) => (
                     <AccordionItem key={r.title} value={`r-${i}`}>
                       <AccordionTrigger>{r.title}</AccordionTrigger>
@@ -489,10 +459,13 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
           <Section id="code" title="코드로 보기" lead={arch.code.intro}>
             <div className="mb-5 rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg-elevated)] p-4">
               <p className="mb-1 text-xs font-semibold text-[var(--fg-subtle)]">
-                파일 관계와 실행 방법
+                파일 관계와 실행 조건
               </p>
               <p className="text-[0.875rem] leading-relaxed text-[var(--fg-muted)]">
                 {arch.code.howToRun}
+              </p>
+              <p className="mt-2 text-xs leading-relaxed text-fg-muted">
+                구조를 설명하는 데 필요한 부분을 발췌했습니다. 여러 파일이 묶인 예제는 주석의 파일명에 따라 나누어 읽으세요.
               </p>
             </div>
 

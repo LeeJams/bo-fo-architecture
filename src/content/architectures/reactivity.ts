@@ -164,6 +164,7 @@ function recomputeAll() {
       {
         id: "orders",
         label: "orders",
+        shortLabel: "주문",
         sublabel: "반응형 값",
         kind: "store",
         col: 0,
@@ -174,6 +175,7 @@ function recomputeAll() {
       {
         id: "filters",
         label: "filters",
+        shortLabel: "필터",
         sublabel: "반응형 값",
         kind: "store",
         col: 1,
@@ -226,6 +228,7 @@ function recomputeAll() {
       {
         id: "table",
         label: "표 그리기",
+        shortLabel: "표 렌더링",
         sublabel: "effect",
         kind: "outbound",
         col: 0,
@@ -237,6 +240,7 @@ function recomputeAll() {
       {
         id: "banner",
         label: "경고 띠 그리기",
+        shortLabel: "경고 표시",
         sublabel: "effect",
         kind: "outbound",
         col: 2,
@@ -248,6 +252,7 @@ function recomputeAll() {
       {
         id: "cond",
         label: "조건부로 읽으면 연결도 조건부",
+        shortLabel: "조건부 의존 관계",
         sublabel: "실제로 읽힌 것만 기록",
         kind: "external",
         col: 0,
@@ -371,9 +376,9 @@ function recomputeAll() {
 
   directory: {
     tree: [
-      { path: "src/", depth: 0, kind: "dir" },
+      { path: "src", depth: 0, kind: "dir" },
       {
-        path: "stores/",
+        path: "stores",
         depth: 1,
         kind: "dir",
         note: "직접 쓰는 반응형 값만.",
@@ -381,21 +386,22 @@ function recomputeAll() {
       { path: "useOrders.js", depth: 2, kind: "file" },
       { path: "useFilters.js", depth: 2, kind: "file" },
       {
-        path: "composables/",
+        path: "composables",
         depth: 1,
         kind: "dir",
         note: "계산되는 값들. 바깥 세상을 건드리지 않습니다.",
       },
       { path: "useOrderSummary.js", depth: 2, kind: "file" },
       {
-        path: "effects/",
+        path: "effects",
         depth: 1,
         kind: "dir",
         note: "바깥 세상을 건드리는 반응 — 저장, 기록, 알림.",
       },
       { path: "persistFilters.js", depth: 2, kind: "file" },
-      { path: "components/", depth: 1, kind: "dir" },
+      { path: "components", depth: 1, kind: "dir" },
       { path: "order/OrderTable.vue", depth: 2, kind: "file" },
+      { path: "OrderSummary.vue", depth: 2, kind: "file" },
     ],
     rationale: [
       {
@@ -434,7 +440,7 @@ function recomputeAll() {
           {
             path: "lib/reactive.js",
             lang: "javascript",
-            highlightLines: [8, 9, 10, 11, 12, 13, 14],
+            highlightLines: [11, 16, 19, 23, 31, 33, 35],
             highlightNote:
               "이 구조 전체가 들어 있는 부분입니다 — 값을 읽을 때 '지금 실행 중인 이펙트'를 구독자로 기록하는 단 몇 줄입니다.",
             code: `'use strict';
@@ -480,11 +486,9 @@ function effect(fn) {
 
 function computed(getter) {
   const result = ref(undefined);
-  let dirty = true;
 
   // getter 안에서 읽힌 값들이 이 이펙트의 의존이 됩니다.
   effect(() => {
-    dirty = true;
     result.value = getter();
   });
 
@@ -508,7 +512,7 @@ module.exports = { ref, effect, computed };`,
           {
             path: "features/orders/summary.js",
             lang: "javascript",
-            highlightLines: [11, 12, 13, 14, 15, 16],
+            highlightLines: [14, 15, 16, 20, 21, 24, 27, 28],
             highlightNote:
               "사슬이 한 번만 선언되는 부분입니다. 나쁜 예에서 다섯 경로에 흩어져 있던 갱신 호출이 여기로 사라집니다.",
             code: `'use strict';
@@ -565,8 +569,10 @@ module.exports = { orders, statusFilter, visible, totalAmount, showWarning };`,
         files: [
           {
             path: "composables/useOrderSummary.js + components/OrderSummary.vue",
+            treePaths: ["composables/useOrderSummary.js", "components/OrderSummary.vue"],
+            langLabel: "JS + Vue",
             lang: "javascript",
-            highlightLines: [10, 11, 12, 13, 30, 31, 32],
+            highlightLines: [5, 6, 7, 15, 16, 19, 40, 41],
             highlightNote:
               "같은 사슬이 Vue 문법으로 적힌 부분과, 화면이 그 값을 '읽기만' 하는 부분입니다. 화면에도 갱신 코드가 없습니다.",
             code: `// ── composables/useOrderSummary.js ───────────────────
@@ -594,12 +600,13 @@ export function useOrderSummary(orders, statusFilter) {
 
 // ── components/OrderSummary.vue ──────────────────────
 <script setup>
+import { toRef } from 'vue';
 import { useOrderSummary } from '../composables/useOrderSummary';
 
-const props = defineProps({ orders: Object, statusFilter: Object });
+const props = defineProps({ orders: Array, statusFilter: String });
 const { visible, totalAmount, showWarning } = useOrderSummary(
-  props.orders,
-  props.statusFilter
+  toRef(props, 'orders'),
+  toRef(props, 'statusFilter')
 );
 // 여기에도 갱신 코드가 없습니다.
 // Vue 문서는 각 컴포넌트 인스턴스가

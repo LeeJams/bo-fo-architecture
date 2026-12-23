@@ -165,6 +165,7 @@ export function OrderTable({ mallId, status }) {
       {
         id: "api",
         label: "/api/orders",
+        shortLabel: "주문 API",
         sublabel: "서버",
         kind: "external",
         col: 0,
@@ -175,6 +176,7 @@ export function OrderTable({ mallId, status }) {
       {
         id: "container",
         label: "OrderTableContainer",
+        shortLabel: "주문 표 컨테이너",
         sublabel: "조회 · 필터 · 정렬",
         kind: "core",
         col: 1,
@@ -186,6 +188,7 @@ export function OrderTable({ mallId, status }) {
       {
         id: "detail",
         label: "OrderDetailPage",
+        shortLabel: "주문 상세",
         sublabel: "이미 데이터가 있음",
         kind: "inbound",
         col: 3,
@@ -207,6 +210,7 @@ export function OrderTable({ mallId, status }) {
       {
         id: "table",
         label: "OrderTable",
+        shortLabel: "주문 표",
         sublabel: "받은 값만 그림",
         kind: "domain",
         col: 1,
@@ -218,6 +222,7 @@ export function OrderTable({ mallId, status }) {
       {
         id: "fixture",
         label: "디자인 검수 화면",
+        shortLabel: "검수 화면",
         sublabel: "고정 배열",
         kind: "inbound",
         col: 0,
@@ -228,6 +233,7 @@ export function OrderTable({ mallId, status }) {
       {
         id: "leaf",
         label: "StatusTag · Money",
+        shortLabel: "상태 · 금액",
         sublabel: "표시 전용",
         kind: "store",
         col: 3,
@@ -337,16 +343,16 @@ export function OrderTable({ mallId, status }) {
 
   directory: {
     tree: [
-      { path: "src/", depth: 0, kind: "dir" },
+      { path: "src", depth: 0, kind: "dir" },
       {
-        path: "containers/",
+        path: "containers",
         depth: 1,
         kind: "dir",
         note: "바깥과 말하는 쪽. 서버 호출과 판단이 여기 모입니다.",
       },
       { path: "OrderTableContainer.jsx", depth: 2, kind: "file" },
       {
-        path: "components/",
+        path: "components",
         depth: 1,
         kind: "dir",
         note: "그리기만 하는 쪽. api 를 import 하지 않습니다.",
@@ -354,14 +360,14 @@ export function OrderTable({ mallId, status }) {
       { path: "order/OrderTable.jsx", depth: 2, kind: "file" },
       { path: "ui/StatusTag.jsx", depth: 2, kind: "file" },
       {
-        path: "api/",
+        path: "api",
         depth: 1,
         kind: "dir",
         note: "서버와 말하는 코드. 컨테이너만 씁니다.",
       },
       { path: "orders.js", depth: 2, kind: "file" },
       {
-        path: "mappers/",
+        path: "mappers",
         depth: 1,
         kind: "dir",
         note: "서버 모양 ↔ 화면 모양 번역.",
@@ -404,8 +410,8 @@ export function OrderTable({ mallId, status }) {
         files: [
           {
             path: "containers/OrderTableContainer.jsx",
-            lang: "javascript",
-            highlightLines: [11, 12, 13, 32, 33, 34, 35, 36, 37, 38],
+            lang: "jsx",
+            highlightLines: [19, 22, 38, 40, 41, 42, 46, 47],
             highlightNote:
               "이 파일이 바깥 세상을 혼자 떠안는 부분과, 그 결과를 표가 쓰기 좋은 모양으로 바꿔 넘기는 부분입니다.",
             code: `import { useEffect, useState } from 'react';
@@ -471,8 +477,8 @@ export function OrderTableContainer({ mallId, status }) {
           },
           {
             path: "components/order/OrderTable.jsx",
-            lang: "javascript",
-            highlightLines: [1, 2, 3, 4, 5, 6, 7],
+            lang: "jsx",
+            highlightLines: [5, 6, 7],
             highlightNote:
               "import 목록에 api 도 fetch 도 없다는 점입니다. 이 목록이 짧다는 사실 자체가 이 표를 여러 곳에서 쓸 수 있다는 보증입니다.",
             code: `// import 는 자기보다 더 작은 표시용 조각뿐입니다.
@@ -543,7 +549,7 @@ export function OrderTable({ rows, loading, error }) {
           {
             path: "mappers/toOrderRow.js",
             lang: "javascript",
-            highlightLines: [11, 12, 13, 14],
+            highlightLines: [11, 12, 13, 14, 15],
             highlightNote:
               "서버 필드 이름이 화면으로 새지 않도록 막는 한 줄짜리 경계입니다. 이 파일이 없으면 서버가 이름을 바꿀 때 표까지 고쳐야 합니다.",
             code: `'use strict';
@@ -583,8 +589,8 @@ module.exports = { toOrderRow };`,
         files: [
           {
             path: "containers/OrderTableContainer.vue",
-            lang: "javascript",
-            highlightLines: [10, 11, 12, 31, 32, 33],
+            lang: "vue",
+            highlightLines: [18, 27, 30, 42, 46, 51],
             highlightNote:
               "React 예제와 같은 자리에 같은 책임이 있다는 점입니다. 이 분리는 라이브러리의 기능이 아니라 파일을 나누는 규칙입니다.",
             code: `<script setup>
@@ -650,8 +656,8 @@ function prepare(orders) {
           },
           {
             path: "components/order/OrderTable.vue",
-            lang: "javascript",
-            highlightLines: [3, 4, 5, 6],
+            lang: "vue",
+            highlightLines: [8, 9, 10, 11],
             highlightNote:
               "받는 값의 목록이 곧 이 분리의 경계라는 점입니다. 여기에 mallId 같은 조회 조건이 끼어들면 표가 다시 조회에 묶입니다.",
             code: `<script setup>

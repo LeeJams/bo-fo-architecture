@@ -1,5 +1,8 @@
 import type { ReactNode } from "react";
 
+// A 16-unit label renders at just over 12 CSS pixels on a 339px-wide phone canvas.
+export const canvasWidth = 448;
+
 export interface Illustration {
   height: number;
   caption: string;
@@ -7,7 +10,7 @@ export interface Illustration {
   draw: () => ReactNode;
 }
 
-// All layouts use a 600-unit canvas. Text and named nodes use their centre;
+// Text and named nodes use their centre;
 // rectangles and browser frames use the top left corner.
 export const paper = "var(--bg-elevated)";
 export const ink = "var(--fg)";
@@ -144,14 +147,38 @@ export function db(x: number, y: number, w: number, title: string, c = blue) {
   );
 }
 
-export function browser(x: number, y: number, w: number, h: number, c = muted) {
+export function label(x: number, y: number, value: string, color = ink) {
+  return text(x, y, value, 16, color, 670);
+}
+
+export function chip(x: number, y: number, w: number, value: string, color: string, solid = false) {
   return (
     <g>
-      {rect(x, y, w, h, paper, 10, tint(c, 62))}
+      {rect(x - w / 2, y - 15, w, 30, solid ? color : tint(color), 8)}
+      {label(x, y, value, solid ? paper : color)}
+    </g>
+  );
+}
+
+export function screen(x: number, y: number, w: number, h: number, color = muted) {
+  return (
+    <g>
+      {rect(x, y + 3, w, h, tint(color, 18), 10)}
+      {rect(x, y, w, h, paper, 10, tint(color, 55))}
+      {stroke(`M${x + 1} ${y + 23}h${w - 2}`, tint(color, 28), false, 1.2)}
       {[0, 1, 2].map((i) => (
-        <circle key={i} cx={x + 12 + i * 10} cy={y + 12} r={2.7} fill={tint(c, 70)} />
+        <g key={i}>{dot(x + 12 + i * 9, y + 12, 2.4, tint(color, 72))}</g>
       ))}
-      {stroke(`M${x + 1} ${y + 23}h${w - 2}`, tint(c, 35), false, 1.5)}
+      {rect(x + 42, y + 8, w - 54, 8, tint(color, 9), 4)}
+    </g>
+  );
+}
+
+export function step(x: number, y: number, n: number, c = blue) {
+  return (
+    <g>
+      {dot(x, y, 12, c)}
+      {text(x, y, String(n), 16, paper, 760)}
     </g>
   );
 }

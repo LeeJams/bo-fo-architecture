@@ -136,6 +136,7 @@ export const pipeline: Architecture = {
       {
         id: "parse",
         label: "① 형식 검증",
+        shortLabel: "형식 검증",
         sublabel: "구조만 본다",
         kind: "core",
         col: 1,
@@ -146,6 +147,7 @@ export const pipeline: Architecture = {
       {
         id: "normalize",
         label: "② 정규화",
+        shortLabel: "정규화",
         sublabel: "몰별 → 우리 형식",
         kind: "core",
         col: 1,
@@ -156,6 +158,7 @@ export const pipeline: Architecture = {
       {
         id: "dedupe",
         label: "③ 중복 제거",
+        shortLabel: "중복 제거",
         sublabel: "이미 받았나",
         kind: "core",
         col: 1,
@@ -166,6 +169,7 @@ export const pipeline: Architecture = {
       {
         id: "enrich",
         label: "④ 정보 보강",
+        shortLabel: "정보 보강",
         sublabel: "느린 단계",
         kind: "domain",
         col: 2,
@@ -176,6 +180,7 @@ export const pipeline: Architecture = {
       {
         id: "validate",
         label: "⑤ 업무 검증",
+        shortLabel: "업무 검증",
         sublabel: "규칙 판단",
         kind: "domain",
         col: 2,
@@ -186,6 +191,7 @@ export const pipeline: Architecture = {
       {
         id: "save",
         label: "⑥ 저장",
+        shortLabel: "저장",
         sublabel: "파이프라인 끝",
         kind: "outbound",
         col: 3,
@@ -196,6 +202,7 @@ export const pipeline: Architecture = {
       {
         id: "reject",
         label: "거부 보관함",
+        shortLabel: "거부 보관",
         sublabel: "실패 경로",
         kind: "store",
         col: 3,
@@ -319,11 +326,11 @@ export const pipeline: Architecture = {
 
   directory: {
     tree: [
-      { path: "pipeline/", depth: 0, kind: "dir" },
+      { path: "pipeline", depth: 0, kind: "dir" },
       { path: "OrderImportPipeline.java", depth: 1, kind: "file", note: "전체 흐름" },
       { path: "Stage.java", depth: 1, kind: "file", note: "단계 계약" },
       { path: "OrderContext.java", depth: 1, kind: "file", note: "통과 데이터" },
-      { path: "stages/", depth: 1, kind: "dir" },
+      { path: "stages", depth: 1, kind: "dir" },
       { path: "ParseStage.java", depth: 2, kind: "file" },
       { path: "NormalizeStage.java", depth: 2, kind: "file" },
       { path: "DeduplicateStage.java", depth: 2, kind: "file" },
@@ -380,6 +387,7 @@ export const pipeline: Architecture = {
         files: [
       {
         path: "pipeline/Stage.java + pipeline/OrderImportPipeline.java",
+        treePaths: ["pipeline/Stage.java", "pipeline/OrderImportPipeline.java"],
         lang: "java",
         does:
           "단계의 계약과 전체 흐름입니다. 이 두 파일만 읽으면 처리 전체를 알 수 있습니다.",
@@ -389,7 +397,7 @@ export const pipeline: Architecture = {
           "파이프라인 생성자의 리스트가 전체 흐름입니다. 이 목록을 보면 주문이 어떤 순서로 처리되는지 한눈에 들어오고, 단계를 끼워 넣거나 순서를 바꾸는 것이 이 줄을 고치는 일이 됩니다. 그리고 run 메서드가 거부 여부를 확인하고 중단하는 부분을 보세요 — 각 단계가 '다음 단계를 부를지'를 결정하지 않습니다. 단계가 다음을 직접 호출하면(책임 연쇄) 순서가 각 단계에 흩어지고, 전체 흐름을 아는 자리가 사라집니다. 흐름의 통제를 한 곳에 모으는 것이 이 구조의 핵심입니다.",
         production:
           "단계별 실행 시간을 측정해 두면 병목을 찾을 수 있습니다. 그리고 실패한 단계 이름을 거부 기록에 남겨야 어디서 걸렸는지 알 수 있습니다. 파이프라인 전체가 한 트랜잭션이 아니라는 점도 분명히 해 두어야 합니다 — 중간 단계에서 외부 상태를 바꿨다면 되돌아가지 않습니다.",
-        highlightLines: [26, 27, 28, 29, 30, 31, 32, 33, 44, 45, 46],
+        highlightLines: [35, 42, 43, 47, 48, 49, 51, 53],
         highlightNote:
           "단계 목록이 곧 전체 흐름이고, 다음 단계를 부를지는 각 단계가 아니라 이 한 곳에서 정합니다.",
         code: `package com.example.oms.pipeline;
@@ -454,6 +462,7 @@ public class OrderImportPipeline {
       },
       {
         path: "pipeline/stages/EnrichStage.java + pipeline/stages/ValidateStage.java",
+        treePaths: ["pipeline/stages/EnrichStage.java", "pipeline/stages/ValidateStage.java"],
         lang: "java",
         does:
           "가장 느린 단계와 그 결과에 의존하는 단계입니다.",
@@ -463,7 +472,7 @@ public class OrderImportPipeline {
           "두 가지를 보세요. ① 보강 단계가 상품을 한 번에 모아 조회합니다 — 항목마다 조회하면 주문 하나에 수십 번의 DB 왕복이 생깁니다. 단계로 쪼갰다고 이런 문제가 사라지지 않고, 오히려 각 단계가 '내 일만' 보느라 놓치기 쉽습니다. ② 검증 단계가 보강 결과에 의존합니다. 이 의존은 코드에 명시되어 있지 않고 OrderContext를 통해 암묵적으로 전달되므로, 순서를 바꾸면 null을 읽습니다. 그래서 OrderContext에 '이 값은 보강 이후에만 있다'는 사실을 드러내는 장치가 필요합니다 — 아래 JavaScript 예제에서 그 방법을 보여 줍니다.",
         production:
           "보강이 외부 호출에 의존하므로 타임아웃과 재시도가 필요합니다. 그리고 일시적 실패와 영구적 실패를 구분해야 합니다 — 상품이 존재하지 않는 것은 거부해야 하지만, 상품 서비스가 응답하지 않는 것은 나중에 다시 시도해야 합니다. 이 구분 없이 전부 거부하면 상품 서비스 장애 때 멀쩡한 주문이 대량으로 버려집니다.",
-        highlightLines: [13, 14, 15, 16, 37, 38],
+        highlightLines: [7, 12, 16, 17, 38, 40],
         highlightNote:
           "단계로 쪼개도 조회 횟수 문제는 사라지지 않는다는 점과, 모든 단계가 같은 인터페이스를 따른다는 점입니다.",
         code: `package com.example.oms.pipeline.stages;
@@ -553,7 +562,7 @@ class ValidateStage implements Stage {
           "단계가 그냥 함수라는 점이 JavaScript에서의 장점입니다 — 인터페이스를 선언할 필요 없이 `async (context) => {...}` 모양만 맞추면 됩니다. 그리고 createPipeline이 단계 배열을 받으므로, 테스트에서 일부 단계만 넣어 돌려 볼 수 있습니다. 거부 처리를 보세요 — 단계는 context.reject를 부를 뿐이고 '다음을 건너뛴다'는 판단은 파이프라인이 합니다. 이 분리가 있어야 단계를 재배치할 수 있습니다.",
         production:
           "단계별 실행 시간과 거부율을 기록해 두면 어느 단계가 병목이고 어느 단계가 많이 거부하는지 보입니다. 실무에서는 이 지표가 '어느 몰의 데이터 품질이 나쁜가'를 알려 주는 가장 빠른 수단이기도 합니다.",
-        highlightLines: [16, 17, 18, 19, 20],
+        highlightLines: [16, 17, 22, 23, 24, 26, 27],
         highlightNote:
           "단계는 거절만 알리고, 건너뛸지는 파이프라인이 판단합니다.",
         code: `'use strict';
@@ -620,7 +629,7 @@ module.exports = { createPipeline };`,
           "함수 맨 앞의 확인 코드를 보세요. '내가 필요한 값이 채워져 있는가'를 명시적으로 검사합니다. 단계 순서가 잘못 조립되면 여기서 분명한 오류가 나고, 그렇지 않으면 undefined를 읽어 한참 뒤에 이상한 결과로 나타납니다. Java 예제에서 언급한 '암묵적 의존'을 드러내는 가장 단순한 방법이고, 타입 시스템이 없는 환경에서는 특히 가치가 있습니다. 그리고 알 수 없는 코드 값을 기본값으로 넘기지 않고 거부하는 부분도 같은 생각입니다 — 조용히 틀린 데이터를 흘려보내는 것보다 멈추는 편이 낫습니다.",
         production:
           "몰이 늘어나면 이 단계가 몰별 분기로 가득 찹니다. 그때는 몰별 어댑터를 플러그인으로 두고 이 단계가 선택만 하게 하는 편이 낫습니다 — 마이크로커널 구조와 자연스럽게 맞물립니다.",
-        highlightLines: [6, 7, 8, 9],
+        highlightLines: [9, 10, 13],
         highlightNote:
           "앞 단계의 결과가 있는지 확인하는 부분입니다. 조립 순서가 틀리면 여기서 드러납니다.",
         code: `'use strict';

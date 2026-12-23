@@ -229,6 +229,7 @@ export const serviceDi: Architecture = {
       {
         id: "swap",
         label: "바꿔 끼우기",
+        shortLabel: "구현 교체",
         sublabel: "구성 지점 한 줄",
         kind: "inbound",
         col: 3,
@@ -349,9 +350,9 @@ export const serviceDi: Architecture = {
 
   directory: {
     tree: [
-      { path: "src/", depth: 0, kind: "dir" },
+      { path: "src", depth: 0, kind: "dir" },
       {
-        path: "ports/",
+        path: "ports",
         depth: 1,
         kind: "dir",
         note: "계약. 구현을 모릅니다.",
@@ -359,7 +360,7 @@ export const serviceDi: Architecture = {
       { path: "order.ts", depth: 2, kind: "file" },
       { path: "preferences.ts", depth: 2, kind: "file" },
       {
-        path: "services/",
+        path: "services",
         depth: 1,
         kind: "dir",
         note: "구현. 화면을 모릅니다.",
@@ -367,7 +368,7 @@ export const serviceDi: Architecture = {
       { path: "http-order.ts", depth: 2, kind: "file" },
       { path: "fake-order.ts", depth: 2, kind: "file" },
       {
-        path: "domain/",
+        path: "domain",
         depth: 1,
         kind: "dir",
         note: "업무 규칙. 아무것도 모릅니다.",
@@ -379,7 +380,8 @@ export const serviceDi: Architecture = {
         kind: "file",
         note: "구성 지점. 유일한 연결 자리.",
       },
-      { path: "pages/", depth: 1, kind: "dir", note: "요청하는 쪽." },
+      { path: "pages", depth: 1, kind: "dir", note: "요청하는 쪽." },
+      { path: "OrderListPage.tsx", depth: 2, kind: "file" },
     ],
     rationale: [
       {
@@ -417,8 +419,9 @@ export const serviceDi: Architecture = {
         files: [
           {
             path: "src/ports/order.ts + src/domain/discount.ts",
-            lang: "tsx",
-            highlightLines: [1, 2, 3, 4, 5, 6, 7, 22, 23, 24, 25],
+            treePaths: ["src/ports/order.ts", "src/domain/discount.ts"],
+            lang: "typescript",
+            highlightLines: [13, 14, 15, 25, 26, 27],
             highlightNote:
               "계약이 작다는 점과, 업무 규칙이 아무것도 모르는 함수로 남아 있다는 점입니다. 둘 다 '덜 아는 것'이 목적입니다.",
             code: `// ── src/ports/order.ts ─────────────────────────────
@@ -460,8 +463,9 @@ export function applyDiscount(amount: number): number {
           },
           {
             path: "src/app/providers.tsx + 쓰는 쪽",
+            treePaths: ["src/app/providers.tsx", "src/pages/OrderListPage.tsx"],
             lang: "tsx",
-            highlightLines: [11, 12, 13, 14, 15, 16, 32, 33, 34],
+            highlightLines: [5, 21, 26, 40, 44],
             highlightNote:
               "연결이 한 줄에 모인다는 점과, 쓰는 쪽은 무엇이 올지 모른다는 점입니다. 이 둘이 함께여야 바꿔 끼우기가 가능해집니다.",
             code: `// ── src/app/providers.tsx ──────────────────────────
@@ -495,6 +499,10 @@ export function useOrderService(): OrderPort {
 }
 
 // ── src/pages/OrderListPage.tsx ────────────────────
+import { useEffect, useState } from "react";
+import type { Order } from "@/ports/order";
+import { useOrderService } from "@/app/providers";
+import { OrderTable } from "@/components/OrderTable";
 export function OrderListPage() {
   // 만들지 않고 받습니다.
   // 이것이 HTTP 인지 메모리 데이터인지 모르고,
@@ -530,8 +538,8 @@ export function OrderListPage() {
         files: [
           {
             path: "src/app/order.service.ts",
-            lang: "tsx",
-            highlightLines: [7, 8, 9],
+            lang: "typescript",
+            highlightLines: [7, 9, 30, 31, 32],
             highlightNote:
               "프레임워크가 제공과 생명주기를 맡아 준다는 점입니다. 직접 연결 코드를 쓰지 않아도 됩니다.",
             code: `// Angular 공식 문서는 @Injectable({providedIn: 'root'}) 가
@@ -560,7 +568,13 @@ export class HttpOrderService implements OrderPort {
       )
     );
   }
-}`,
+}
+
+// 추상 계약을 구현체에 연결합니다. 테스트에서는 이 토큰을 대체합니다.
+export const ORDER_PORT = new InjectionToken<OrderPort>("OrderPort", {
+  providedIn: "root",
+  factory: () => inject(HttpOrderService),
+});`,
             does:
               "주문 조회와 확정을 HTTP 로 구현하고, 애플리케이션 전체에서 쓸 수 있게 등록합니다.",
             connects:
@@ -572,8 +586,8 @@ export class HttpOrderService implements OrderPort {
           },
           {
             path: "src/app/order-list.component.ts + 테스트",
-            lang: "tsx",
-            highlightLines: [5, 6, 7, 8, 24, 25, 26, 27, 28],
+            lang: "typescript",
+            highlightLines: [9, 21, 22, 28],
             highlightNote:
               "요청하는 한 줄과, 테스트에서 다른 구현을 끼우는 부분입니다. 둘이 짝을 이룰 때만 이 방식이 값을 합니다.",
             code: `@Component({
@@ -608,6 +622,7 @@ describe("OrderListComponent", () => {
     });
 
     const fixture = TestBed.createComponent(OrderListComponent);
+    fixture.detectChanges();
     await fixture.whenStable();
 
     expect(fixture.componentInstance.items()).toEqual([sample]);

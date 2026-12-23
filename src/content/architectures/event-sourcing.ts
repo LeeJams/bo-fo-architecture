@@ -141,6 +141,7 @@ export const eventSourcing: Architecture = {
       {
         id: "aggregate",
         label: "Order 애그리거트",
+        shortLabel: "주문 집합",
         sublabel: "재생 → 판단 → 이벤트 생성",
         kind: "domain",
         col: 1,
@@ -161,13 +162,13 @@ export const eventSourcing: Architecture = {
       {
         id: "stream",
         label: "주문 이벤트 스트림",
-        sublabel: "① Placed ② StockReserved ③ Paid ④ AddressChanged",
+        shortLabel: "이벤트 스트림",
+        sublabel: "생성 · 예약 · 결제 · 변경",
         kind: "store",
         col: 2,
         row: 0,
-        colSpan: 2,
         detail:
-          "한 주문의 전 생애가 여기 있습니다. 각 이벤트가 '언제 무엇이 왜 바뀌었는가'를 담고 있어, 변경 이력을 따로 기록할 필요가 없습니다 — 기록이 곧 저장 방식입니다.",
+          "한 주문의 이벤트를 Placed, StockReserved, Paid, AddressChanged 순서로 기록한 예입니다. 각 이벤트가 '언제 무엇이 왜 바뀌었는가'를 담고 있어, 변경 이력을 따로 기록할 필요가 없습니다 — 기록이 곧 저장 방식입니다.",
       },
       {
         id: "snapshot",
@@ -192,6 +193,7 @@ export const eventSourcing: Architecture = {
       {
         id: "readmodel",
         label: "주문 목록 뷰",
+        shortLabel: "목록 뷰",
         sublabel: "CQRS의 읽기 모델",
         kind: "domain",
         col: 3,
@@ -212,7 +214,7 @@ export const eventSourcing: Architecture = {
     ],
     groups: [
       {
-        label: "진실은 여기 — 나머지는 전부 파생",
+        label: "원본 이력 · 주문별 이벤트 스트림",
         fromCol: 2,
         toCol: 2,
         fromRow: 0,
@@ -313,19 +315,20 @@ export const eventSourcing: Architecture = {
 
   directory: {
     tree: [
-      { path: "order/", depth: 0, kind: "dir" },
-      { path: "domain/", depth: 1, kind: "dir" },
+      { path: "order", depth: 0, kind: "dir" },
+      { path: "domain", depth: 1, kind: "dir" },
       { path: "Order.java", depth: 2, kind: "file", note: "재생 + 판단" },
-      { path: "events/", depth: 2, kind: "dir", note: "불변 — 바꿀 수 없음" },
+      { path: "events", depth: 2, kind: "dir", note: "불변 — 바꿀 수 없음" },
       { path: "OrderPlaced.java", depth: 3, kind: "file" },
       { path: "ShippingAddressChanged.java", depth: 3, kind: "file" },
-      { path: "command/", depth: 1, kind: "dir" },
+      { path: "command", depth: 1, kind: "dir" },
       { path: "ChangeShippingAddressHandler.java", depth: 2, kind: "file" },
-      { path: "projection/", depth: 1, kind: "dir", note: "조회용 — 재구축 가능" },
+      { path: "projection", depth: 1, kind: "dir", note: "조회용 — 재구축 가능" },
       { path: "OrderListProjector.java", depth: 2, kind: "file" },
       { path: "RebuildProjections.java", depth: 2, kind: "file", note: "필수 도구" },
-      { path: "query/", depth: 1, kind: "dir" },
+      { path: "query", depth: 1, kind: "dir" },
       { path: "OrderListQueryService.java", depth: 2, kind: "file" },
+      { path: "infrastructure/JdbcEventStore.java", depth: 0, kind: "file" },
     ],
     rationale: [
       {
@@ -384,7 +387,7 @@ export const eventSourcing: Architecture = {
           "메서드가 두 종류로 나뉩니다. ① apply — 이벤트를 받아 상태를 바꿉니다. 판단이 없고 그냥 적용만 합니다. ② 명령 메서드(changeShippingAddress) — 현재 상태로 판단하고 이벤트를 만듭니다. 이 분리가 중요한 이유는 재생할 때 규칙을 다시 검사하면 안 되기 때문입니다. 과거에 허용됐던 일이 지금 규칙으로는 안 될 수 있는데, 재생 중에 거부하면 과거를 복원할 수 없습니다. 이벤트는 '이미 일어난 사실'이므로 무조건 적용해야 합니다. 그리고 상태를 직접 바꾸는 public 메서드가 없다는 점도 보세요 — 모든 변경이 이벤트를 거칩니다.",
         production:
           "이벤트가 많아지면 재생이 느려지므로 스냅샷이 필요합니다. 그리고 이벤트 클래스를 바꿀 때가 가장 어렵습니다 — 저장소에는 옛 형식 이벤트가 남아 있으므로, 새 필드에 기본값을 주거나 버전별 변환기를 두어야 합니다. 이 문제는 이벤트 소싱을 운영하면 반드시 마주치는데, 처음 설계할 때는 잘 보이지 않습니다.",
-        highlightLines: [19, 20, 21, 22, 23, 47, 48, 49],
+        highlightLines: [18, 23, 24, 46, 48, 49, 55],
         highlightNote:
           "과거 이벤트를 다시 적용할 때는 규칙을 검사하지 않고, 새 명령을 받을 때만 판단하는 구분입니다.",
         code: `package com.example.oms.order.domain;
@@ -459,6 +462,10 @@ public class Order {
       },
       {
         path: "order/command/ChangeShippingAddressHandler.java + infrastructure/JdbcEventStore.java",
+        treePaths: [
+          "order/command/ChangeShippingAddressHandler.java",
+          "infrastructure/JdbcEventStore.java",
+        ],
         lang: "java",
         does:
           "이벤트를 불러와 명령을 처리하고, 조건부로 덧붙입니다.",
@@ -468,7 +475,7 @@ public class Order {
           "핵심은 조건부 추가입니다. `expectedVersion`을 함께 보내서, 내가 읽은 이후에 다른 이벤트가 쌓였다면 실패하게 만듭니다. 이것이 없으면 두 사람이 동시에 주소를 바꿀 때 둘 다 같은 상태를 보고 판단해 모순된 이벤트가 쌓입니다. 구현은 (스트림ID, 순번)에 유니크 제약을 거는 것만으로 충분합니다 — 전용 제품 없이 관계형 DB로도 이벤트 소싱을 할 수 있는 이유입니다. 그리고 INSERT만 있고 UPDATE가 없다는 점을 보세요. 이벤트 저장이 하나의 연산이라 본질적으로 원자적이고, 그래서 '상태는 바뀌었는데 이벤트가 없는' 상태가 생길 수 없습니다.",
         production:
           "구독을 제공해야 투영기가 동작합니다. 전용 제품은 이것을 내장하지만, 테이블로 구현했다면 순번을 기준으로 폴링하거나 데이터베이스의 변경 데이터 수집 기능을 쓰게 됩니다. 그리고 이벤트 테이블은 계속 커지므로 보관 정책을 정해야 하는데, 지우면 과거를 복원할 수 없다는 점이 일반 로그와 다릅니다.",
-        highlightLines: [17, 18, 19, 20, 42, 43, 44, 45],
+        highlightLines: [22, 36, 38, 41, 42, 49, 52, 53],
         highlightNote:
           "같은 스트림을 동시에 고칠 때 한쪽만 성공하게 만드는 두 장치입니다.",
         code: `package com.example.oms.order.command;
@@ -556,7 +563,7 @@ public class JdbcEventStore implements EventStore {
           "replay 함수가 순수 함수라는 점을 보세요 — 이벤트 배열을 받아 상태를 돌려줄 뿐, 바깥을 건드리지 않습니다. 그래서 테스트가 아주 쉽습니다. 이벤트 배열을 만들어 넣고 결과 상태를 확인하면 되고, DB도 모의 객체도 필요 없습니다. 그리고 decide 함수가 '현재 상태 + 명령 → 새 이벤트'인 것도 마찬가지로 순수 함수입니다. 이벤트 소싱의 도메인 코드가 테스트하기 좋은 이유가 여기 있습니다 — 상태 변경이 전부 명시적인 데이터로 표현되기 때문입니다.",
         production:
           "모르는 이벤트 타입을 무시하는 처리가 중요합니다. 새 코드가 옛 이벤트를 읽거나, 옛 코드가 새 이벤트를 만나는 상황이 배포 중에 생깁니다. 무시하면 상태가 불완전해질 수 있으므로, 어떤 이벤트를 무시해도 되고 어떤 것은 안 되는지 판단이 필요합니다.",
-        highlightLines: [8, 9, 10, 11],
+        highlightLines: [10, 11, 14, 15, 16, 17],
         highlightNote:
           "이벤트 목록만 있으면 상태가 나오므로 DB도 모의 객체도 없이 테스트할 수 있는 부분입니다.",
         code: `'use strict';
@@ -631,7 +638,7 @@ module.exports = { replay, apply, decide };`,
           "이 파일이 이벤트 소싱의 가장 큰 이점을 보여 줍니다. 투영기에 버그가 있었거나 새 화면이 필요하면, 읽기 모델을 지우고 이것을 돌리면 됩니다. 보통의 구조에서는 불가능한 일입니다 — 과거 데이터가 이미 덮어쓰여 없기 때문입니다. 그리고 새 읽기 모델을 추가할 때도 '오늘부터의 데이터만' 보여 주는 제약이 없습니다. 다만 이 도구는 만들어만 두고 한 번도 안 돌려 보면 정작 필요할 때 동작하지 않으므로, 주기적으로 검증용으로 돌려 보는 편이 좋습니다.",
         production:
           "이벤트가 수백만 개라면 재구축에 시간이 걸립니다. 그동안 조회가 불완전한 결과를 주지 않도록, 새 테이블에 만들고 완료 후 교체하는 방식이 안전합니다. 그리고 재구축 중에도 새 이벤트가 계속 쌓이므로, 마지막에 그 구간을 따라잡는 처리가 필요합니다.",
-        highlightLines: [18, 21, 22, 23, 24],
+        highlightLines: [10, 11, 18, 21, 22, 23, 24, 29],
         highlightNote:
           "과거 이벤트가 그대로 남아 있어 투영을 처음부터 다시 만들 수 있는 부분입니다.",
         code: `'use strict';

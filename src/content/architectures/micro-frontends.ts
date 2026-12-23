@@ -156,6 +156,7 @@ export const microFrontends: Architecture = {
       {
         id: "shell",
         label: "컨테이너 (셸)",
+        shortLabel: "앱 셸",
         sublabel: "머리말 · 메뉴 · 라우팅",
         kind: "external",
         col: 0,
@@ -207,6 +208,7 @@ export const microFrontends: Architecture = {
       {
         id: "runtime",
         label: "실행 시점에 합침",
+        shortLabel: "실행 시 조합",
         sublabel: "빌드 시점이 아니라",
         kind: "inbound",
         col: 0,
@@ -339,15 +341,15 @@ export const microFrontends: Architecture = {
 
   directory: {
     tree: [
-      { path: "oms-shell/", depth: 0, kind: "dir", note: "별도 저장소." },
+      { path: "oms-shell", depth: 0, kind: "dir", note: "별도 저장소." },
       { path: "src/routes.ts", depth: 1, kind: "file", note: "조각 주소 목록." },
       { path: "src/mount.ts", depth: 1, kind: "file" },
-      { path: "oms-orders/", depth: 0, kind: "dir", note: "팀 A 의 저장소." },
+      { path: "oms-orders", depth: 0, kind: "dir", note: "팀 A 의 저장소." },
       { path: "src/bootstrap.ts", depth: 1, kind: "file", note: "약속된 진입점." },
-      { path: "oms-settlement/", depth: 0, kind: "dir", note: "팀 C 의 저장소." },
-      { path: "src/bootstrap.ts", depth: 1, kind: "file" },
+      { path: "oms-settlement", depth: 0, kind: "dir", note: "팀 C 의 저장소." },
+      { path: "src/bootstrap.tsx", depth: 1, kind: "file" },
       {
-        path: "oms-contracts/",
+        path: "oms-contracts",
         depth: 0,
         kind: "dir",
         note: "이벤트 이름과 디자인 토큰. 바뀌면 모두에게 영향.",
@@ -380,7 +382,7 @@ export const microFrontends: Architecture = {
     intro:
       "정산 화면을 독립된 조각으로 떼어 냅니다. 첫 번째 탭은 셸과 조각 사이의 약속 — 실행 시점에 합치는 부분 — 이고, 두 번째 탭은 격리와 소통 규약입니다. 특별한 프레임워크 없이 브라우저 표준만으로 만들어, 이 방식의 본질이 기술이 아니라 약속이라는 점을 보여 줍니다.",
     howToRun:
-      "셸과 조각을 각각 다른 포트에서 띄우면 그대로 동작합니다. 조각만 다시 빌드해 올리고 셸은 건드리지 않았는데 화면이 바뀌는지 확인하는 것이 이 방식의 핵심 점검이며, 그것이 되지 않는다면 어딘가에서 빌드 시점 결합이 생긴 것입니다.",
+      "셸과 조각을 각각 빌드한 뒤 서로 다른 포트에서 실행합니다. 주소 목록에 실제 모듈 URL을 등록하고 조각 서버가 셸의 출처를 허용하도록 설정하세요. 조각만 다시 빌드해 올리고 셸은 건드리지 않았는데 화면이 바뀌는지 확인하는 것이 이 방식의 핵심 점검이며, 그것이 되지 않는다면 어딘가에서 빌드 시점 결합이 생긴 것입니다.",
     tracks: [
       {
         id: "integration",
@@ -389,8 +391,8 @@ export const microFrontends: Architecture = {
         files: [
           {
             path: "oms-shell/src/mount.ts",
-            lang: "javascript",
-            highlightLines: [3, 4, 5, 6, 7, 8, 9, 23, 24, 25, 26],
+            lang: "typescript",
+            highlightLines: [10, 11, 15, 19, 22, 23, 29],
             highlightNote:
               "조각의 주소를 실행 시점에 읽는다는 점과, 한 조각의 실패가 그 자리에만 머문다는 점입니다. 두 번째가 없으면 독립 배포의 의미가 반쪽입니다.",
             code: `// 조각의 주소를 "설정"에서 읽습니다.
@@ -414,7 +416,7 @@ export async function mountMicroFrontend(name, el) {
     const module = await import(/* @vite-ignore */ url);
     // 약속된 이름과 시그니처.
     // 셸은 이 조각의 내부를 전혀 모릅니다.
-    return module.mount(el, { basePath: \`/\${name}\` });
+    return await module.mount(el, { basePath: \`/\${name}\` });
   } catch (err) {
     // 한 조각의 실패가 그 자리에만 머물게 합니다.
     // 이것이 없으면 조각 하나가 죽을 때 전체가 멈추고,
@@ -440,9 +442,9 @@ function renderFallback(el, name) {
               "설정 파일 자체가 캐시되면 새 조각이 반영되지 않으므로 캐시 정책을 정해야 합니다. 또 조각의 주소가 외부 도메인이라면 교차 출처 설정과 무결성 검증이 필요하고, 악의적인 스크립트가 끼어들 경로가 되지 않도록 그 설정을 누가 바꿀 수 있는지도 제한해야 합니다.",
           },
           {
-            path: "oms-settlement/src/bootstrap.ts",
-            lang: "javascript",
-            highlightLines: [13, 14, 15, 18, 21, 22, 23],
+            path: "oms-settlement/src/bootstrap.tsx",
+            lang: "tsx",
+            highlightLines: [14, 15, 18, 21, 22, 23, 27],
             highlightNote:
               "조각이 자기 안에서 완결된다는 점과, 정리까지 책임진다는 점입니다. 두 번째를 빠뜨리면 화면을 옮길 때마다 누수가 쌓입니다.",
             code: `import { createRoot } from 'react-dom/client';
@@ -455,9 +457,9 @@ import { SettlementApp } from './SettlementApp';
 // 다만 같은 문서가 할 수 있다는 것이
 // 서로 다른 기술을 섞는 것이 현명하다는 뜻은 아니라고
 // 덧붙인다는 점도 함께 기억할 필요가 있습니다.
-let root = null;
+let root: ReturnType<typeof createRoot> | null = null;
 
-export function mount(el, { basePath }) {
+export function mount(el: HTMLElement, { basePath }: { basePath: string }) {
   root = createRoot(el);
   root.render(<SettlementApp basePath={basePath} />);
 
@@ -492,7 +494,7 @@ export function unmount() {
           {
             path: "격리 — CSS 와 전역 이름",
             lang: "css",
-            highlightLines: [1, 2, 3, 4, 5, 6, 7],
+            highlightLines: [10, 21],
             highlightNote:
               "스타일이 조각 바깥으로 새지 않게 하는 부분입니다. CSS 의 성질 때문에 이것은 규율이 아니라 장치로 막아야 합니다.",
             code: `/* Cam Jackson 의 글은 CSS 가 언어 자체로

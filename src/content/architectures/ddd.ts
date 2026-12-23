@@ -177,6 +177,7 @@ export const ddd: Architecture = {
       {
         id: "sales",
         label: "Sales Context",
+        shortLabel: "판매",
         sublabel: "Order · Coupon",
         kind: "domain",
         col: 0,
@@ -187,6 +188,7 @@ export const ddd: Architecture = {
       {
         id: "inventory",
         label: "Inventory Context",
+        shortLabel: "재고",
         sublabel: "Stock · Reservation",
         kind: "domain",
         col: 1,
@@ -197,6 +199,7 @@ export const ddd: Architecture = {
       {
         id: "shipping",
         label: "Shipping Context",
+        shortLabel: "배송",
         sublabel: "Shipment · Warehouse",
         kind: "domain",
         col: 1,
@@ -207,6 +210,7 @@ export const ddd: Architecture = {
       {
         id: "settlement",
         label: "Settlement Context",
+        shortLabel: "정산",
         sublabel: "SettlementItem",
         kind: "domain",
         col: 2,
@@ -217,6 +221,7 @@ export const ddd: Architecture = {
       {
         id: "acl",
         label: "번역 계층 (ACL)",
+        shortLabel: "번역 계층",
         sublabel: "경계의 통역",
         kind: "outbound",
         col: 2,
@@ -227,6 +232,7 @@ export const ddd: Architecture = {
       {
         id: "events",
         label: "OrderPlaced 등",
+        shortLabel: "도메인 이벤트",
         sublabel: "도메인 이벤트",
         kind: "core",
         col: 3,
@@ -327,24 +333,24 @@ export const ddd: Architecture = {
 
   directory: {
     tree: [
-      { path: "src/", depth: 0, kind: "dir" },
-      { path: "contexts/", depth: 1, kind: "dir", note: "최상위를 컨텍스트로 나눔" },
-      { path: "sales/", depth: 2, kind: "dir" },
+      { path: "src", depth: 0, kind: "dir" },
+      { path: "contexts", depth: 1, kind: "dir", note: "최상위를 컨텍스트로 나눔" },
+      { path: "sales", depth: 2, kind: "dir" },
       { path: "domain/Order.java", depth: 3, kind: "file", note: "판매의 Order" },
       { path: "domain/Coupon.java", depth: 3, kind: "file" },
       { path: "domain/OrderPlaced.java", depth: 3, kind: "file", note: "도메인 이벤트" },
       { path: "application/PlaceOrderService.java", depth: 3, kind: "file" },
       { path: "infrastructure/JpaOrderRepository.java", depth: 3, kind: "file" },
-      { path: "inventory/", depth: 2, kind: "dir" },
+      { path: "inventory", depth: 2, kind: "dir" },
       { path: "domain/Reservation.java", depth: 3, kind: "file", note: "Order가 없음" },
       { path: "domain/Stock.java", depth: 3, kind: "file" },
       { path: "application/ReserveStockHandler.java", depth: 3, kind: "file" },
-      { path: "shipping/", depth: 2, kind: "dir" },
+      { path: "shipping", depth: 2, kind: "dir" },
       { path: "domain/Shipment.java", depth: 3, kind: "file" },
-      { path: "settlement/", depth: 2, kind: "dir" },
+      { path: "settlement", depth: 2, kind: "dir" },
       { path: "domain/SettlementItem.java", depth: 3, kind: "file" },
       { path: "acl/ShipmentTranslator.java", depth: 3, kind: "file", note: "번역 계층" },
-      { path: "shared/", depth: 1, kind: "dir", note: "컨텍스트 공통 — 최소한만" },
+      { path: "shared", depth: 1, kind: "dir", note: "컨텍스트 공통 — 최소한만" },
       { path: "events/EventBus.java", depth: 2, kind: "file" },
     ],
     rationale: [
@@ -404,7 +410,7 @@ export const ddd: Architecture = {
           "세 가지를 보세요. ① 필드가 '판매'에 필요한 것으로만 제한되어 있습니다 — warehouseId도 commissionRate도 없습니다. ② place()와 cancel() 안에 규칙이 있습니다. 서비스가 if로 검사하고 setter를 호출하는 대신, 객체가 스스로 판단합니다. ③ 다른 애그리거트(Product)를 객체가 아니라 productId로 참조합니다. 애그리거트 경계를 넘는 참조는 식별자로 하는 것이 일반적인 지침입니다.",
         production:
           "낙관적 락을 위한 version 필드가 필요합니다. 또 도메인 이벤트를 애그리거트가 모아 두었다가 저장 시점에 꺼내는 패턴을 쓰는 것이 보통인데, 여기서는 단순화했습니다. 저장 직후 이벤트 발행 사이에 장애가 나면 이벤트가 유실되므로 실제로는 아웃박스 패턴이 필요합니다.",
-        highlightLines: [11, 12, 13, 30, 31],
+        highlightLines: [14, 15, 16, 17, 18, 19],
         highlightNote:
           "같은 주문이라도 판매 컨텍스트에는 창고나 수수료 같은 개념이 없다는 점입니다.",
         code: `package com.example.oms.contexts.sales.domain;
@@ -498,6 +504,11 @@ public record Money(long amount, String currency) {
       },
       {
         path: "contexts/inventory/application/ReserveStockHandler.java + contexts/sales/domain/OrderPlaced.java",
+        treePaths: [
+          "contexts/inventory/application/ReserveStockHandler.java",
+          "contexts/sales/domain/OrderPlaced.java",
+          "contexts/inventory/domain/Stock.java",
+        ],
         lang: "java",
         does:
           "같은 사건을 재고 컨텍스트가 자기 개념(Reservation)으로 해석하는 모습입니다.",
@@ -507,7 +518,7 @@ public record Money(long amount, String currency) {
           "import 문을 보세요. inventory 패키지가 sales.domain.Order를 import하지 않습니다. 이벤트 타입 하나만 공유합니다. 그리고 여기에는 'Order'라는 단어가 쓰이지 않습니다 — 재고 컨텍스트의 언어에는 주문이 아니라 예약이 있습니다. 같은 사건에서 두 개의 다른 개념이 생기는 것이 바운디드 컨텍스트가 작동하는 모습입니다.",
         production:
           "재고 부족으로 예약에 실패하면 판매 쪽 주문은 이미 생성된 상태입니다. 보상 작업이 필요하고, 그것을 체계적으로 다루는 것이 사가 패턴입니다. 또 같은 이벤트가 중복 전달될 수 있으므로 orderId를 멱등성 키로 쓰는 처리가 필요합니다.",
-        highlightLines: [7, 8, 9, 21, 22, 36],
+        highlightLines: [9, 10, 11, 12, 13, 35, 37, 42],
         highlightNote:
           "컨텍스트를 건너는 것은 도메인 모델이 아니라 단순 데이터이고, 받는 쪽은 자기 언어인 예약으로 바꿔 다룹니다.",
         code: `// ── contexts/sales/domain/OrderPlaced.java ────────────
@@ -594,7 +605,7 @@ public class Stock {
           "place와 cancel이 규칙을 들고 있고, 반환 객체가 동작을 노출합니다. 그리고 toEvent가 '바깥에 내보낼 최소한의 모양'을 따로 만든다는 점을 보세요. 내부 모델을 그대로 던지지 않는 것이 경계를 지키는 방법입니다.",
         production:
           "JavaScript에서는 모듈 경계를 강제하기 어렵습니다. dependency-cruiser로 'contexts/inventory는 contexts/sales/domain을 require할 수 없다(단 events는 예외)' 규칙을 CI에 거는 것이 사실상 필수입니다.",
-        highlightLines: [9, 10],
+        highlightLines: [12, 13, 15, 16, 17],
         highlightNote:
           "판매 컨텍스트가 다루는 개념만 남긴 부분입니다.",
         code: `'use strict';

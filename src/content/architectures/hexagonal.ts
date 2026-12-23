@@ -179,6 +179,7 @@ public class OrderService {
       {
         id: "rest",
         label: "REST 컨트롤러",
+        shortLabel: "REST 입력",
         sublabel: "인바운드 어댑터",
         kind: "inbound",
         col: 0,
@@ -189,6 +190,7 @@ public class OrderService {
       {
         id: "batch",
         label: "CSV 배치",
+        shortLabel: "CSV 입력",
         sublabel: "인바운드 어댑터",
         kind: "inbound",
         col: 0,
@@ -199,6 +201,7 @@ public class OrderService {
       {
         id: "inport",
         label: "CreateOrderUseCase",
+        shortLabel: "입력 포트",
         sublabel: "인바운드 포트",
         kind: "core",
         col: 1,
@@ -209,6 +212,7 @@ public class OrderService {
       {
         id: "core",
         label: "CreateOrderService",
+        shortLabel: "주문 처리",
         sublabel: "애플리케이션 코어",
         kind: "core",
         col: 1,
@@ -219,6 +223,7 @@ public class OrderService {
       {
         id: "domain",
         label: "Order · OrderLine",
+        shortLabel: "주문 모델",
         sublabel: "도메인 모델",
         kind: "domain",
         col: 1,
@@ -228,17 +233,19 @@ public class OrderService {
       },
       {
         id: "outport",
-        label: "SaveOrderPort<br/>LoadProductPort",
-        sublabel: "아웃바운드 포트",
+        label: "아웃바운드 포트",
+        shortLabel: "출력 포트",
+        sublabel: "저장 · 조회 · 알림",
         kind: "core",
         col: 1,
         row: 3,
         detail:
-          "애플리케이션이 바깥에 요구하는 것의 선언입니다. 중요한 건 이 인터페이스가 '코어 소속'이라는 점입니다. 레이어드에서는 같은 인터페이스가 persistence 계층 소속이었고, 그 차이 하나가 의존 방향을 뒤집습니다.",
+          "코어가 저장(SaveOrderPort), 조회(LoadProductPort), 알림(SendNotificationPort)에 필요한 인터페이스를 정의합니다. 바깥의 어댑터가 각각의 포트를 구현합니다.",
       },
       {
         id: "jdbc",
         label: "JDBC 어댑터",
+        shortLabel: "JDBC 저장",
         sublabel: "아웃바운드 어댑터",
         kind: "outbound",
         col: 2,
@@ -249,6 +256,7 @@ public class OrderService {
       {
         id: "notify",
         label: "알림 어댑터",
+        shortLabel: "알림 전송",
         sublabel: "아웃바운드 어댑터",
         kind: "outbound",
         col: 2,
@@ -259,6 +267,7 @@ public class OrderService {
       {
         id: "db",
         label: "PostgreSQL",
+        shortLabel: "DB",
         sublabel: "외부 시스템",
         kind: "store",
         col: 2,
@@ -282,9 +291,10 @@ public class OrderService {
       { from: "batch", to: "inport", kind: "runtime", label: "호출" },
       { from: "inport", to: "core", kind: "runtime" },
       { from: "core", to: "domain", kind: "runtime", label: "Order 생성" },
-      { from: "core", to: "outport", kind: "runtime", label: "save(order)" },
-      { from: "outport", to: "jdbc", kind: "runtime", label: "실제 저장" },
-      { from: "core", to: "notify", kind: "async", label: "알림 요청" },
+      { from: "core", to: "outport", kind: "runtime", label: "저장 · 알림 요청" },
+      { from: "outport", to: "jdbc", kind: "runtime", label: "save(order)" },
+      { from: "jdbc", to: "db", kind: "runtime", label: "SQL 실행" },
+      { from: "outport", to: "notify", kind: "async", label: "알림 요청" },
     ],
     dependencyEdges: [
       { from: "rest", to: "inport", kind: "dependency", label: "포트 타입 참조" },
@@ -438,7 +448,7 @@ public class OrderService {
       "레이어드 예제와 같은 업무를 헥사고날로 구현합니다. 레이어드 코드와 나란히 놓고 보면 차이는 딱 하나입니다. 저장소 인터페이스가 어느 패키지에 있고, 누가 그것을 참조하는가. 그 한 가지가 의존 방향을 뒤집습니다.",
 
     howToRun:
-      "Java는 config/BeanConfig가 어댑터를 포트에 꽂고, 스프링 부트를 띄우면 POST /orders가 열립니다. JavaScript는 app.js에서 어댑터 → 서비스 → 라우터 순으로 조립한 뒤 node app.js로 실행합니다. 두 예제 모두 메모리 어댑터를 기본으로 쓰므로 DB 없이 바로 돌아갑니다. 바로 그 점이 이 구조가 주장하는 바입니다. 저장소를 꽂지 않고도 애플리케이션을 띄우고 유스케이스를 실행할 수 있다는 것.",
+      "Java는 config/BeanConfig가 어댑터를 포트에 꽂고, 스프링 부트를 띄우면 POST /orders가 열립니다. JavaScript는 app.js에서 어댑터 → 서비스 → 라우터 순으로 조립한 뒤 node app.js로 실행합니다. 어댑터 구현과 조립 설정은 일부만 담았습니다. 포트에 메모리 구현을 연결하면 DB 없이 유스케이스를 테스트할 수 있습니다.",
     omitted: [
       "인증·인가 — 보통 인바운드 어댑터에서 처리합니다",
       "동시성 제어 — 재고 확인과 차감 사이의 경쟁 상태는 포트 설계로 풀어야 합니다",
@@ -454,6 +464,13 @@ public class OrderService {
         files: [
       {
         path: "application/port/in/CreateOrderUseCase.java + port/out/*.java",
+        treePaths: [
+          "application/port/in/CreateOrderUseCase.java",
+          "application/port/in/CreateOrderCommand.java",
+          "application/port/out/SaveOrderPort.java",
+          "application/port/out/LoadProductPort.java",
+          "application/port/out/SendNotificationPort.java",
+        ],
         lang: "java",
         does:
           "애플리케이션이 제공하는 것(인바운드 포트)과 요구하는 것(아웃바운드 포트)을 선언합니다.",
@@ -463,7 +480,7 @@ public class OrderService {
           "이 파일들에 등장하는 타입이 전부 domain 패키지와 자바 표준 타입뿐이라는 점이 핵심입니다. 아웃바운드 포트가 application 패키지에 있기 때문에, 이것을 구현하는 어댑터는 안쪽을 향해 의존하게 됩니다. 레이어드에서는 같은 인터페이스가 persistence 패키지에 있었고, 위치만 바뀌었는데 화살표가 반대가 됩니다.",
         production:
           "포트를 유스케이스마다 하나씩 기계적으로 만들면 인터페이스가 폭발합니다. Cockburn 본인도 포트를 보통 두세 개로 봤습니다. '목적이 있는 대화' 단위로 묶고, 인터페이스가 하나뿐인 구현을 위해 존재한다면 그 포트가 정말 필요한지 다시 보세요.",
-        highlightLines: [11, 12, 30, 31],
+        highlightLines: [2, 6, 31, 37, 42, 47, 53, 57],
         highlightNote:
           "인바운드 포트와 아웃바운드 포트가 모두 application 패키지 안에 있다는 점입니다. 이 위치가 의존 방향을 결정합니다.",
         code: `// ── port/in/CreateOrderUseCase.java : 우리가 제공하는 것 ──
@@ -534,15 +551,15 @@ public interface SendNotificationPort {
         connects:
           "CreateOrderUseCase를 구현하고, 세 개의 아웃바운드 포트를 생성자로 주입받습니다. 어떤 어댑터가 꽂히는지는 config가 정합니다.",
         principle:
-          "import 목록을 보세요. domain과 application.port뿐입니다. org.springframework.transaction 하나를 제외하면 기술 라이브러리가 없고, adapter 패키지는 전혀 등장하지 않습니다. 그래서 이 클래스는 메모리 어댑터 세 개만 넣으면 DB도 HTTP 서버도 없이 테스트됩니다. Cockburn이 말한 '최종 런타임 장치와 데이터베이스로부터 격리된 채 개발·테스트할 수 있어야 한다'가 코드로 나타난 모습입니다.",
+          "업무 처리는 domain과 application.port에 의존합니다. Spring의 @Service와 @Transactional을 사용하지만 구체적인 어댑터 클래스는 참조하지 않습니다. 그래서 이 클래스는 메모리 어댑터 세 개만 넣으면 DB도 HTTP 서버도 없이 테스트됩니다. Cockburn이 말한 '최종 런타임 장치와 데이터베이스로부터 격리된 채 개발·테스트할 수 있어야 한다'가 코드로 나타난 모습입니다.",
         production:
           "@Transactional이 붙어 있다는 것은 이미 스프링에 한 발 걸친 것입니다. 순수함을 끝까지 지키려면 트랜잭션도 포트로 추상화해야 하는데, 그 비용이 얻는 것보다 큰 경우가 많아 대부분의 팀이 여기서 타협합니다. 또 알림 발송을 트랜잭션 안에서 호출하고 있는데, 운영에서는 커밋 이후로 옮기거나 아웃박스를 거쳐야 합니다.",
-        highlightLines: [3, 4, 5, 6, 7, 8],
+        highlightLines: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
         highlightNote:
-          "import가 domain과 port뿐입니다. 어댑터도 JDBC도 HTTP도 없습니다.",
+          "업무 코드는 포트와 도메인에 의존합니다. 이 예제에서는 서비스 등록과 트랜잭션 처리를 위해 Spring도 사용합니다.",
         code: `package com.example.oms.application.service;
 
-// import가 domain과 port뿐이다. adapter도, JDBC도, HTTP도 없다.
+// 어댑터는 가져오지 않는다. Spring은 빈 등록과 트랜잭션에 사용한다.
 import com.example.oms.application.port.in.CreateOrderCommand;
 import com.example.oms.application.port.in.CreateOrderUseCase;
 import com.example.oms.application.port.out.LoadProductPort;
@@ -871,7 +888,7 @@ module.exports = { createOrderService };`,
           "이것이 헥사고날의 가장 설득력 있는 장면입니다. 두 어댑터는 입력 형식이 완전히 다르지만 업무 규칙은 한 벌입니다. 재고 확인 규칙을 바꾸면 양쪽에 동시에 적용됩니다. Cockburn이 Intent에서 말한 '사용자, 프로그램, 자동 테스트, 배치 스크립트가 똑같이 애플리케이션을 구동할 수 있게 한다'가 이것입니다.",
         production:
           "배치 어댑터는 실패한 행을 어떻게 처리할지 — 건너뛸지, 전체를 중단할지, 재처리 큐에 넣을지 — 를 정해야 합니다. 그 정책은 어댑터의 책임이지 코어의 책임이 아닙니다. REST에서는 400을 돌려주면 끝이지만 배치에서는 그럴 대상이 없기 때문입니다.",
-        highlightLines: [8, 36],
+        highlightLines: [16, 54],
         highlightNote:
           "HTTP와 CSV라는 서로 다른 입구가 같은 유스케이스를 부르는 두 지점입니다.",
         code: `// ── adapter/in/web/orderRouter.js ─────────────────────
@@ -910,6 +927,7 @@ function createOrderRouter(createOrderUseCase) {
 
   return router;
 }
+module.exports = { createOrderRouter };
 
 // ── adapter/in/batch/csvImport.js ─────────────────────
 'use strict';
@@ -944,7 +962,7 @@ function createCsvImporter(createOrderUseCase) {
   return { importFile };
 }
 
-module.exports = { createOrderRouter, createCsvImporter };`,
+module.exports = { createCsvImporter };`,
       },
       {
         path: "app.js (조립 지점)",
@@ -957,7 +975,7 @@ module.exports = { createOrderRouter, createCsvImporter };`,
           "USE_REAL_DB 분기 한 줄로 저장 기술이 바뀝니다. createOrderService는 어느 쪽이 들어오는지 모릅니다. 저장소 교체가 '설정 변경'이 되는 것, 그게 헥사고날이 약속하는 바입니다. 단, 포트 시그니처가 두 구현에 모두 자연스러울 때만 성립합니다.",
         production:
           "분기가 늘어나면 이 파일이 커집니다. 환경별 파일을 나누거나 awilix 같은 컨테이너를 쓰기도 합니다. 중요한 건 조립 지점이 '한 곳'으로 유지되는 것입니다. 어댑터를 서비스 안에서 require하기 시작하면 의존 방향이 다시 뒤집힙니다.",
-        highlightLines: [16, 17, 18, 19],
+        highlightLines: [17, 18, 19, 20],
         highlightNote:
           "어떤 어댑터를 꽂을지 조립 지점에서만 정합니다. 서비스 코드는 그대로입니다.",
         code: `'use strict';
@@ -972,7 +990,8 @@ const { createPostgresPersistenceAdapter } =
   require('./adapter/out/persistence/postgresAdapter');
 const { createConsoleNotificationAdapter } =
   require('./adapter/out/notification/consoleAdapter');
-const { createOrderRouter, createCsvImporter } = require('./adapter/in');
+const { createOrderRouter } = require('./adapter/in/web/orderRouter');
+const { createCsvImporter } = require('./adapter/in/batch/csvImport');
 
 // ① 어댑터를 고른다. 코어는 이 선택을 모른다.
 const persistence = process.env.USE_REAL_DB === '1'

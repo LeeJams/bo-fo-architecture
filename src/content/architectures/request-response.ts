@@ -119,6 +119,7 @@ export const requestResponse: Architecture = {
       {
         id: "client",
         label: "주문 클라이언트",
+        shortLabel: "요청자",
         sublabel: "응답을 기다림",
         kind: "external",
         col: 0,
@@ -279,14 +280,14 @@ export const requestResponse: Architecture = {
 
   directory: {
     tree: [
-      { path: "api/", depth: 0, kind: "dir", note: "들어오는 요청" },
+      { path: "api", depth: 0, kind: "dir", note: "들어오는 요청" },
       { path: "OrderController.java", depth: 1, kind: "file" },
-      { path: "dto/", depth: 1, kind: "dir", note: "요청·응답 형식" },
+      { path: "dto", depth: 1, kind: "dir", note: "요청·응답 형식" },
       { path: "CreateOrderRequest.java", depth: 2, kind: "file" },
       { path: "OrderResponse.java", depth: 2, kind: "file" },
-      { path: "service/", depth: 0, kind: "dir" },
+      { path: "service", depth: 0, kind: "dir" },
       { path: "OrderService.java", depth: 1, kind: "file" },
-      { path: "client/", depth: 0, kind: "dir", note: "나가는 요청" },
+      { path: "client", depth: 0, kind: "dir", note: "나가는 요청" },
       { path: "InventoryClient.java", depth: 1, kind: "file" },
       { path: "PaymentClient.java", depth: 1, kind: "file" },
       { path: "RetryPolicy.java", depth: 1, kind: "file", note: "타임아웃·재시도" },
@@ -319,7 +320,7 @@ export const requestResponse: Architecture = {
       "요청·응답 코드에서 중요한 것은 호출하는 법이 아니라 '실패를 어떻게 다루는가'입니다. 두 가지를 봅니다. ① 서버가 중복 요청을 걸러 내는 법 — 멱등성 키. ② 클라이언트가 타임아웃을 다루는 법 — 재시도해도 되는 것과 안 되는 것의 구분.",
 
     howToRun:
-      "저장소는 메모리 구현을 쓰므로 DB 없이 바로 돌아갑니다. 중복 요청 처리를 확인하려면 같은 Idempotency-Key로 두 번 호출해 보세요 — 주문이 하나만 생기고 두 번째 응답이 첫 번째와 같아야 합니다.",
+      "주문 저장소, 결제 클라이언트와 멱등성 키 저장소를 준비합니다. 테스트에서는 메모리 구현과 결제 테스트 대역을 연결할 수 있습니다. 중복 요청 처리를 확인하려면 같은 Idempotency-Key로 두 번 호출해 보세요 — 주문이 하나만 생기고 두 번째 응답이 첫 번째와 같아야 합니다.",
     omitted: [
       "인증·인가",
       "트랜잭션 경계 — 저장과 외부 호출이 한 트랜잭션에 묶이지 않는 문제",
@@ -343,7 +344,7 @@ export const requestResponse: Architecture = {
           "POST에는 메서드 자체의 멱등성 보장이 없습니다. 이 예제에서는 작업마다 키를 정하고 중복 요청에는 기존 주문을 돌려줍니다. HTTP 상태 코드가 201에서 200으로 달라져도 주문이 추가로 생성되지 않으면 의도한 효과는 같습니다.",
         production:
           "멱등성 키 저장소에 만료 정책이 필요합니다. 그리고 요청 본문이 같은지도 확인해야 합니다 — 같은 키로 다른 주문을 보내면 거절해야 하고, 그러지 않으면 키 충돌이 조용히 잘못된 결과를 만듭니다.",
-        highlightLines: [26, 27, 28],
+        highlightLines: [26, 28],
         highlightNote:
           "같은 작업을 식별할 키를 받아 주문 서비스로 전달합니다.",
         code: `package com.example.oms.api;
@@ -412,7 +413,7 @@ public class OrderController {
           "상태 조회와 결제 요청은 재시도 조건이 다릅니다. 조회 결과가 비어 있어도 승인 처리 중이거나 조회 데이터에 아직 반영되지 않았을 수 있습니다. 이 예제는 기한 안에 상태를 확정할 수 없으면 unknown을 반환하고 자동 결제를 멈춥니다.",
         production:
           "서킷 브레이커가 필요합니다. 결제사가 완전히 죽었을 때 모든 요청이 타임아웃까지 기다리면, 우리 서버의 스레드가 전부 묶여 다른 기능까지 멈춥니다. 그리고 재시도 간격에 지수 백오프와 지터를 넣어야 복구 중인 상대를 다시 쓰러뜨리지 않습니다.",
-        highlightLines: [36, 37, 38, 39, 40, 41],
+        highlightLines: [19, 22, 36, 37, 38, 48],
         highlightNote:
           "응답을 못 받았을 때 조회로 실제 상태를 확인하는 부분입니다. 결제 요청을 그냥 다시 보내면 안 되는 이유가 여기 있습니다.",
         code: `package com.example.oms.client;
@@ -484,7 +485,7 @@ public class PaymentClient {
           "라우트가 하는 일이 '변환'뿐이라는 점을 보세요 — 요청을 명령으로, 결과를 상태 코드로. 업무 판단은 서비스에 있습니다. 이 분리가 있으면 같은 서비스를 다른 입구(배치, 큐 소비자)에서도 쓸 수 있고, 없으면 HTTP를 거치지 않고는 주문을 만들 수 없게 됩니다.",
         production:
           "Express 5는 비동기 핸들러에서 던져진 예외를 에러 미들웨어로 전달하지만, 모든 경우에 의존하기보다 명시적으로 처리하는 편이 안전합니다. 그리고 요청 본문 크기 제한과 입력 검증이 필요합니다.",
-        highlightLines: [11, 12, 13],
+        highlightLines: [11, 12, 13, 17],
         highlightNote:
           "멱등성 키를 요구하는 입구입니다.",
         code: `'use strict';
@@ -549,7 +550,7 @@ module.exports = { createOrderRoutes };`,
           "결제 결과가 불분명하면 확인 중으로 남기고 주문 확정을 보류합니다. 재고와 결제는 결과가 주문의 성패를 가르므로 await로 기다리지만, 알림은 기다리지 않고 큐에 넘깁니다. '응답이 필요한가'와 '지금 기다려야 하는가'는 다른 질문이고, 이 구분이 응답 시간을 결정합니다. 그리고 재고 확인과 배송지 검증처럼 서로 무관한 호출은 Promise.all로 동시에 보낼 수 있습니다 — 순서대로 부르면 두 호출의 시간이 더해지고, 동시에 부르면 대기 시간을 줄일 수 있습니다.",
         production:
           "예제는 결제 상태를 재조회하는 작업을 생략합니다. 운영에서는 결제 전에 키와 요청을 원자적으로 등록하고, 같은 키가 처리 중이면 재결제하지 않고 현재 상태를 돌려주세요. 승인 후 저장 실패에도 재조회와 복구 절차가 필요합니다. 알림 발행이 유실되지 않도록 주문 저장과 발행 기록도 한 트랜잭션으로 관리할 수 있습니다.",
-        highlightLines: [13, 14, 15, 31, 32, 33, 45],
+        highlightLines: [13, 14, 15, 31, 32, 33, 39, 45],
         highlightNote:
           "병렬 조회, 결제 확인 보류, 주문 확정 후 알림 발행을 각각 구분합니다.",
         code: `'use strict';

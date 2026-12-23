@@ -205,6 +205,7 @@ export const flux: Architecture = {
       {
         id: "store-order",
         label: "주문 저장소",
+        shortLabel: "주문 저장소",
         sublabel: "주문 목록",
         kind: "domain",
         col: 0,
@@ -215,6 +216,7 @@ export const flux: Architecture = {
       {
         id: "store-badge",
         label: "배지 저장소",
+        shortLabel: "배지 저장소",
         sublabel: "미확인 건수",
         kind: "domain",
         col: 1,
@@ -225,6 +227,7 @@ export const flux: Architecture = {
       {
         id: "store-summary",
         label: "집계 저장소",
+        shortLabel: "집계 저장소",
         sublabel: "상태별 건수",
         kind: "domain",
         col: 2,
@@ -235,6 +238,7 @@ export const flux: Architecture = {
       {
         id: "controller-view",
         label: "컨트롤러-뷰",
+        shortLabel: "상태 구독",
         sublabel: "변경 이벤트 수신",
         kind: "outbound",
         col: 3,
@@ -273,6 +277,8 @@ export const flux: Architecture = {
       { from: "store-badge", to: "dispatcher", kind: "dependency" },
       { from: "store-summary", to: "dispatcher", kind: "dependency" },
       { from: "controller-view", to: "store-order", kind: "dependency" },
+      { from: "controller-view", to: "store-badge", kind: "dependency" },
+      { from: "controller-view", to: "store-summary", kind: "dependency" },
     ],
     runtimeNote:
       "흐름이 원을 그립니다 — 뷰에서 액션으로, 디스패처를 거쳐 저장소로, 다시 뷰로. 되돌아가는 지름길이 없습니다. 버튼이 배지를 직접 부르지 않고, 배지는 액션을 스스로 받습니다. 그래서 새 저장소가 생겨도 액션을 보내는 쪽은 한 줄도 고치지 않습니다. 원문은 이것을 단방향 데이터 흐름이라 부르고, 양방향 바인딩이 없다고 분명히 적습니다.",
@@ -371,7 +377,7 @@ export const flux: Architecture = {
 
   directory: {
     tree: [
-      { path: "src/", depth: 0, kind: "dir" },
+      { path: "src", depth: 0, kind: "dir" },
       {
         path: "dispatcher.js",
         depth: 1,
@@ -379,7 +385,7 @@ export const flux: Architecture = {
         note: "앱 전체에 하나. 모든 흐름이 지나는 지점.",
       },
       {
-        path: "actions/",
+        path: "actions",
         depth: 1,
         kind: "dir",
         note: "일어난 일의 종류와, 그것을 만들어 보내는 함수.",
@@ -387,7 +393,7 @@ export const flux: Architecture = {
       { path: "actionTypes.js", depth: 2, kind: "file" },
       { path: "orderActions.js", depth: 2, kind: "file" },
       {
-        path: "stores/",
+        path: "stores",
         depth: 1,
         kind: "dir",
         note: "상태와 로직. 서로를 import 하지 않습니다.",
@@ -396,14 +402,14 @@ export const flux: Architecture = {
       { path: "badgeStore.js", depth: 2, kind: "file" },
       { path: "summaryStore.js", depth: 2, kind: "file" },
       {
-        path: "pages/",
+        path: "pages",
         depth: 1,
         kind: "dir",
         note: "컨트롤러-뷰. 저장소를 듣는 자리를 여기로 제한합니다.",
       },
       { path: "OrderListPage.jsx", depth: 2, kind: "file" },
       {
-        path: "components/",
+        path: "components",
         depth: 1,
         kind: "dir",
         note: "받은 값만 그립니다. 저장소를 읽지 않습니다.",
@@ -447,7 +453,7 @@ export const flux: Architecture = {
           {
             path: "dispatcher.js",
             lang: "javascript",
-            highlightLines: [8, 9, 10, 11, 12, 13, 22, 23, 24],
+            highlightLines: [20, 24, 29, 30, 33],
             highlightNote:
               "판단하지 않고 전부에게 전달하기만 하는 부분과, 전달 도중에 또 전달이 시작되는 것을 오류로 막는 부분입니다.",
             code: `'use strict';
@@ -502,8 +508,9 @@ module.exports = createDispatcher();`,
           },
           {
             path: "actions/actionTypes.js + actions/orderActions.js",
+            treePaths: ["actions/actionTypes.js", "actions/orderActions.js"],
             lang: "javascript",
-            highlightLines: [4, 5, 6, 7, 24, 25, 26, 27],
+            highlightLines: [9, 10, 11, 22, 28, 29, 35],
             highlightNote:
               "이 앱에서 일어날 수 있는 일의 목록이 한곳에 모인 부분과, 서버 호출 같은 바깥일이 액션 생성자 안에서 끝나는 부분입니다.",
             code: `// ── actions/actionTypes.js ───────────────────────────
@@ -560,8 +567,9 @@ module.exports = { confirmOrder };`,
           },
           {
             path: "stores/orderStore.js + stores/badgeStore.js",
+            treePaths: ["stores/orderStore.js", "stores/badgeStore.js"],
             lang: "javascript",
-            highlightLines: [10, 11, 12, 13, 38, 39, 40, 41],
+            highlightLines: [14, 15, 16, 17, 18, 20, 34, 59, 60, 66],
             highlightNote:
               "저장소가 자기 상태만 고치고 다른 저장소를 모른다는 점, 그리고 두 저장소가 같은 액션을 각자 직접 받는다는 점입니다.",
             code: `// ── stores/orderStore.js ─────────────────────────────
@@ -571,7 +579,7 @@ const dispatcher = require('../dispatcher');
 const types = require('../actions/actionTypes');
 
 function createOrderStore() {
-  let orders = [];
+  let orders = Object.freeze([]);
   const listeners = new Set();
 
   // 자기 상태만 고칩니다. badgeStore 를 require 하는 줄이
@@ -580,9 +588,9 @@ function createOrderStore() {
   dispatcher.register((action) => {
     switch (action.type) {
       case types.ORDER_CONFIRMED:
-        orders = orders.map((o) =>
-          o.id === action.orderId ? { ...o, status: 'CONFIRMED' } : o
-        );
+        orders = Object.freeze(orders.map((o) =>
+          o.id === action.orderId ? Object.freeze({ ...o, status: 'CONFIRMED' }) : o
+        ));
         emit();
         break;
       default:
@@ -595,17 +603,16 @@ function createOrderStore() {
   }
 
   return {
-    // 내부 배열을 그대로 내주지 않습니다.
-    // 내주면 화면이 그것을 고칠 수 있고,
-    // 그러면 흐름 바깥의 쓰기 경로가 생깁니다.
-    getOrders: () => orders.slice(),
+    // 상태가 그대로일 때는 같은 배열을 반환합니다.
+    // useSyncExternalStore는 이전 참조와 비교해 변경을 감지합니다.
+    getOrders: () => orders,
     subscribe: (fn) => {
       listeners.add(fn);
       return () => listeners.delete(fn);
     },
     // 테스트용 주입구. 실제로는 초기 로드 액션으로 채웁니다.
     _seed: (next) => {
-      orders = next;
+      orders = Object.freeze(next.map((order) => Object.freeze({ ...order })));
       emit();
     },
   };
@@ -618,15 +625,37 @@ module.exports = createOrderStore();
 // 같은 액션을 "직접" 받습니다.
 // 주문 저장소가 알려 주는 것이 아닙니다.
 // 그래서 둘 사이에는 아무 호출 관계도 없습니다.
-// 새 저장소를 더해도 보내는 쪽은 그대로입니다.`,
+const dispatcher = require('../dispatcher');
+const types = require('../actions/actionTypes');
+const listeners = new Set();
+// 처음 조회한 미확인 주문의 ID를 넣습니다.
+const pending = new Set();
+dispatcher.register((action) => {
+  if (action.type === types.ORDER_CONFIRMED && pending.delete(action.orderId)) {
+    for (const notify of listeners) notify();
+  }
+});
+
+module.exports = {
+  getCount: () => pending.size,
+  subscribe(notify) {
+    listeners.add(notify);
+    return () => listeners.delete(notify);
+  },
+  _seed(ids) {
+    pending.clear();
+    for (const id of ids) pending.add(id);
+    for (const notify of listeners) notify();
+  },
+};`,
             does:
               "주문 저장소는 확인된 주문의 상태를 바꾸고, 배지 저장소는 같은 액션으로 미확인 건수를 줄입니다.",
             connects:
               "둘 다 dispatcher 에만 등록합니다. 서로를 require 하지 않고, 화면도 모릅니다.",
             principle:
-              "저장소가 자기 상태를 고칠 수 있는 유일한 주체입니다. 그리고 상태를 복사해서 내주므로 바깥에서 고칠 길이 없습니다 — 읽기 경로와 쓰기 경로가 완전히 갈립니다.",
+              "각 저장소는 같은 액션을 받아 자기 상태만 바꿉니다. 주문 저장소는 변경이 있을 때 새 배열을 만들고, 그 사이에는 같은 배열을 반환해 React가 변경 여부를 판단할 수 있게 합니다.",
             production:
-              "매번 배열을 복사하면 데이터가 많을 때 비용이 됩니다. 실제로는 변경 불가능한 자료 구조를 쓰거나, 읽기 전용으로 감싸는 방법을 씁니다. 또 바뀌지 않았을 때는 알리지 않도록 비교를 넣는 편이 낫습니다.",
+              "스냅샷은 상태가 바뀔 때만 교체합니다. 실제 앱에서는 초기 데이터를 액션으로 넣고, 주문 객체도 직접 수정하지 않도록 관리합니다.",
           },
         ],
       },
@@ -637,8 +666,8 @@ module.exports = createOrderStore();
         files: [
           {
             path: "pages/OrderListPage.jsx",
-            lang: "javascript",
-            highlightLines: [9, 10, 11, 12, 13, 14],
+            lang: "jsx",
+            highlightLines: [13, 14, 20, 24],
             highlightNote:
               "저장소를 듣는 자리를 이 한 층으로 제한하는 부분입니다. 원문이 깊은 곳의 컨트롤러-뷰를 경고하는 이유가 여기 있습니다.",
             code: `import { useSyncExternalStore } from 'react';
@@ -679,7 +708,7 @@ export function OrderListPage() {
           },
           {
             path: "components/order/ConfirmOrderButton.jsx",
-            lang: "javascript",
+            lang: "jsx",
             highlightLines: [11],
             highlightNote:
               "처음의 나쁜 예에서 네 줄이던 것이 한 줄로 줄어든 자리입니다. 버튼은 누가 갱신되어야 하는지 더 이상 모릅니다.",

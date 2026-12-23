@@ -153,8 +153,8 @@ export const featureSliced: Architecture = {
   ],
 
   diagram: {
-    cols: 4,
-    rows: 4,
+    cols: 3,
+    rows: 6,
     nodes: [
       {
         id: "app",
@@ -163,7 +163,7 @@ export const featureSliced: Architecture = {
         kind: "external",
         col: 0,
         row: 0,
-        colSpan: 4,
+        colSpan: 2,
         detail:
           "공식 문서는 이 레이어가 앱을 돌아가게 하는 모든 것 — 라우팅, 진입점, 전역 스타일, 프로바이더 — 이라고 설명합니다. 슬라이스를 갖지 않고 세그먼트로 바로 나뉩니다.",
       },
@@ -174,6 +174,7 @@ export const featureSliced: Architecture = {
         kind: "inbound",
         col: 0,
         row: 1,
+        colSpan: 2,
         detail:
           "문서는 전체 페이지나 중첩 라우팅에서의 큰 부분이라고 설명합니다. 아래 것들을 조립하는 자리입니다.",
       },
@@ -182,8 +183,9 @@ export const featureSliced: Architecture = {
         label: "widgets",
         sublabel: "자기 완결적 큰 덩어리",
         kind: "inbound",
-        col: 1,
-        row: 1,
+        col: 0,
+        row: 2,
+        colSpan: 2,
         detail:
           "문서는 보통 하나의 유스케이스 전체를 전달하는, 크고 자기 완결적인 기능 또는 UI 덩어리라고 설명합니다.",
       },
@@ -192,8 +194,9 @@ export const featureSliced: Architecture = {
         label: "features",
         sublabel: "재사용되는 제품 기능",
         kind: "core",
-        col: 2,
-        row: 1,
+        col: 0,
+        row: 3,
+        colSpan: 2,
         detail:
           "문서는 사용자에게 업무적 가치를 주는 행위, 즉 제품 기능 전체의 재사용되는 구현이라고 설명하며, 모든 것이 feature 일 필요는 없다고 덧붙입니다.",
       },
@@ -202,8 +205,9 @@ export const featureSliced: Architecture = {
         label: "entities",
         sublabel: "업무 대상",
         kind: "domain",
-        col: 3,
-        row: 1,
+        col: 0,
+        row: 4,
+        colSpan: 2,
         detail:
           "문서는 프로젝트가 다루는 업무 엔티티, 예를 들어 user 나 product 라고 설명합니다.",
       },
@@ -213,63 +217,69 @@ export const featureSliced: Architecture = {
         sublabel: "업무와 무관한 재사용 코드",
         kind: "store",
         col: 0,
-        row: 2,
-        colSpan: 4,
+        row: 5,
+        colSpan: 2,
         detail:
           "문서는 재사용 가능한 기능, 특히 프로젝트나 업무의 특수성에서 분리된 것이라고 설명합니다. app 과 마찬가지로 슬라이스를 갖지 않습니다.",
       },
       {
         id: "rule",
         label: "방향 규칙",
-        sublabel: "위 → 아래만 · 옆은 금지",
+        sublabel: "하위 레이어 참조",
         kind: "outbound",
-        col: 0,
-        row: 3,
-        colSpan: 2,
+        col: 2,
+        row: 1,
         detail:
           "문서는 한 레이어의 모듈이 엄격히 아래 레이어의 모듈만 알고 import 할 수 있다고 적고, 같은 레이어의 다른 슬라이스는 쓸 수 없으며 이것이 높은 응집도와 낮은 결합도에 도움이 된다고 설명합니다.",
       },
       {
         id: "slices",
-        label: "슬라이스 (세로)",
+        label: "슬라이스",
+        shortLabel: "기능별 슬라이스",
         sublabel: "order · shipment · settlement",
         kind: "core",
         col: 2,
-        row: 3,
-        colSpan: 2,
+        row: 4,
         detail:
           "각 레이어가 업무 영역으로 다시 나뉩니다. 가로가 책임, 세로가 영역 — 이 두 축이 FSD 의 전부입니다.",
       },
     ],
     runtimeEdges: [
-      { from: "app", to: "pages", kind: "dependency", label: "아래로" },
+      { from: "app", to: "pages", kind: "runtime", label: "페이지 진입" },
+      { from: "pages", to: "widgets", kind: "runtime", label: "위젯 배치" },
+      { from: "pages", to: "features", kind: "runtime", label: "기능 사용" },
+      { from: "widgets", to: "features", kind: "runtime", label: "기능 조합" },
+      { from: "features", to: "entities", kind: "runtime", label: "주문 처리" },
+      { from: "entities", to: "shared", kind: "runtime", label: "공통 코드 사용" },
+      { from: "widgets", to: "shared", kind: "runtime", label: "공통 UI 사용" },
+    ],
+    dependencyEdges: [
+      { from: "app", to: "pages", kind: "dependency" },
       { from: "pages", to: "widgets", kind: "dependency" },
       { from: "pages", to: "features", kind: "dependency" },
       { from: "widgets", to: "features", kind: "dependency" },
       { from: "features", to: "entities", kind: "dependency" },
       { from: "entities", to: "shared", kind: "dependency" },
       { from: "widgets", to: "shared", kind: "dependency" },
-    ],
-    dependencyEdges: [
       { from: "pages", to: "entities", kind: "dependency" },
       { from: "features", to: "shared", kind: "dependency" },
     ],
     runtimeNote:
-      "모든 화살표가 아래를 향합니다. 위로 가는 화살표도, 같은 줄에서 옆으로 가는 화살표도 없습니다. 그래서 '무엇을 고치면 무엇이 영향받는가'가 구조만으로 답해집니다 — entities/order 를 고치면 그것을 쓰는 위쪽만 보면 되고, shared 를 고치면 전부를 봐야 합니다. 거꾸로 pages 를 고치면 아무것도 영향받지 않습니다.",
+      "주문 화면을 조립하는 예입니다. app이 페이지를 열면 페이지는 위젯과 기능을 조합합니다. 위젯은 공통 UI를 바로 사용할 수도 있습니다.",
     dependencyNote:
       "import 방향과 의존 방향이 같습니다. 이것이 이 방법론이 주는 핵심 성질입니다 — 코드를 읽지 않고 경로만 보고도 의존을 알 수 있습니다. 다만 공식 문서가 적듯 app 과 shared 는 이 규칙의 예외이고, 두 레이어 안에서는 세그먼트끼리 자유롭게 import 할 수 있습니다. 그리고 이 규칙 전체를 방법론이 강제하지는 않으므로, 린트로 검사하지 않으면 한 달 만에 무너집니다.",
     groups: [
       {
         label: "슬라이스로 나뉘는 레이어",
         fromCol: 0,
-        toCol: 3,
+        toCol: 1,
         fromRow: 1,
-        toRow: 1,
+        toRow: 4,
         tone: "core",
       },
     ],
     altText:
-      "4열 4행 그림입니다. 맨 윗줄 전체가 app 레이어(라우팅·진입점·전역 설정)입니다. 둘째 줄은 '슬라이스로 나뉘는 레이어'로 pages, widgets, features, entities 가 나란히 있습니다. 셋째 줄 전체가 shared 레이어입니다. 맨 아랫줄에는 위에서 아래로만 import 하고 옆은 금지한다는 방향 규칙과, 세로축인 슬라이스(order·shipment·settlement)가 있습니다. 모든 의존 화살표가 아래를 향합니다.",
+      "왼쪽에 app, pages, widgets, features, entities, shared가 위에서 아래로 놓입니다. 가운데 네 레이어가 업무별 슬라이스로 나뉩니다. 오른쪽에는 참조 방향과 슬라이스 예시가 있습니다. 각 레이어는 아래 레이어를 직접 참조할 수 있습니다.",
   },
 
   flow: [
@@ -343,27 +353,30 @@ export const featureSliced: Architecture = {
 
   directory: {
     tree: [
-      { path: "src/", depth: 0, kind: "dir" },
-      { path: "app/", depth: 1, kind: "dir", note: "슬라이스 없음. 세그먼트만." },
-      { path: "routes/", depth: 2, kind: "dir" },
-      { path: "providers/", depth: 2, kind: "dir" },
-      { path: "pages/", depth: 1, kind: "dir" },
-      { path: "orders/", depth: 2, kind: "dir", note: "슬라이스." },
-      { path: "widgets/", depth: 1, kind: "dir" },
-      { path: "order-list/", depth: 2, kind: "dir" },
-      { path: "features/", depth: 1, kind: "dir" },
-      { path: "confirm-order/", depth: 2, kind: "dir" },
-      { path: "filter-orders/", depth: 2, kind: "dir" },
-      { path: "entities/", depth: 1, kind: "dir" },
-      { path: "order/", depth: 2, kind: "dir" },
-      { path: "ui/", depth: 3, kind: "dir", note: "세그먼트." },
-      { path: "api/", depth: 3, kind: "dir" },
-      { path: "model/", depth: 3, kind: "dir" },
+      { path: "src", depth: 0, kind: "dir" },
+      { path: "app", depth: 1, kind: "dir", note: "슬라이스 없음. 세그먼트만." },
+      { path: "routes", depth: 2, kind: "dir" },
+      { path: "providers", depth: 2, kind: "dir" },
+      { path: "pages", depth: 1, kind: "dir" },
+      { path: "orders", depth: 2, kind: "dir", note: "슬라이스." },
+      { path: "widgets", depth: 1, kind: "dir" },
+      { path: "order-list", depth: 2, kind: "dir" },
+      { path: "ui/OrderList.tsx", depth: 3, kind: "file" },
+      { path: "features", depth: 1, kind: "dir" },
+      { path: "confirm-order", depth: 2, kind: "dir" },
+      { path: "index.ts", depth: 3, kind: "file" },
+      { path: "filter-orders", depth: 2, kind: "dir" },
+      { path: "entities", depth: 1, kind: "dir" },
+      { path: "order", depth: 2, kind: "dir" },
+      { path: "ui", depth: 3, kind: "dir", note: "세그먼트." },
+      { path: "api", depth: 3, kind: "dir" },
+      { path: "model", depth: 3, kind: "dir" },
       { path: "index.ts", depth: 3, kind: "file", note: "공개 API." },
-      { path: "shipment/", depth: 2, kind: "dir" },
-      { path: "shared/", depth: 1, kind: "dir", note: "슬라이스 없음." },
-      { path: "ui/", depth: 2, kind: "dir" },
-      { path: "api/", depth: 2, kind: "dir" },
+      { path: "shipment", depth: 2, kind: "dir" },
+      { path: "shared", depth: 1, kind: "dir", note: "슬라이스 없음." },
+      { path: "ui", depth: 2, kind: "dir" },
+      { path: "api", depth: 2, kind: "dir" },
+      { path: "eslint.config.mjs", depth: 0, kind: "file" },
     ],
     rationale: [
       {
@@ -401,8 +414,9 @@ export const featureSliced: Architecture = {
         files: [
           {
             path: "src/entities/order/ (슬라이스 전체)",
+            treePaths: ["src/entities/order/index.ts"],
             lang: "tsx",
-            highlightLines: [1, 2, 3, 4, 5, 6, 7, 34, 35, 36, 37],
+            highlightLines: [17, 24, 25, 42, 43, 44],
             highlightNote:
               "엔티티가 아래만 본다는 점과, 공개 API 가 내보내는 것을 제한한다는 점입니다. 이 두 가지가 슬라이스를 교체 가능하게 만듭니다.",
             code: `// ── entities/order/model/types.ts ──────────────────
@@ -422,6 +436,7 @@ export type Order = {
 
 // ── entities/order/api/getOrder.ts ─────────────────
 import { http } from "@/shared/api"; // shared 는 허용
+import type { Order } from "../model/types";
 
 export const getOrder = (id: string) =>
   http.get<Order>(\`/orders/\${id}\`);
@@ -459,8 +474,9 @@ export type { Order, OrderStatus } from "./model/types";`,
           },
           {
             path: "src/features/confirm-order/",
+            treePaths: ["src/features/confirm-order/index.ts"],
             lang: "tsx",
-            highlightLines: [7, 8, 9, 22],
+            highlightLines: [7, 8, 9, 22, 32],
             highlightNote:
               "feature 가 entities 를 쓰되 다른 feature 는 쓰지 않는다는 점입니다. 옆을 보지 않는다는 규칙이 여기서 체감됩니다.",
             code: `// ── features/confirm-order/ui/ConfirmOrderButton.tsx ──
@@ -552,36 +568,28 @@ export function OrderList({ orders }: { orders: Order[] }) {
           },
           {
             path: "eslint.config.mjs (경계 규칙)",
+            treePaths: ["eslint.config.mjs"],
             lang: "javascript",
-            highlightLines: [1, 2, 3, 4, 5, 6, 7],
+            highlightLines: [4, 5, 10, 11, 12],
             highlightNote:
-              "방법론을 실제로 지키게 하는 유일한 수단입니다. 이것이 없으면 폴더 이름만 FSD 인 상태가 됩니다.",
-            code: `// 이 설정이 FSD 의 "본체"입니다.
-// 폴더를 그렇게 만들어 두는 것만으로는
-// 아무것도 지켜지지 않습니다 — 공식 문서가 말하는
-// "엄격히 아래 레이어만" 이라는 규칙을
-// 사람의 주의력에 맡기면 한 달이면 무너집니다.
-// 린트가 막아 줄 때만 규칙이 실재합니다.
+              "파일 경로로 현재 레이어를 정하고 그보다 상위 레이어를 참조하는 import를 차단합니다.",
+            code: `// 파일이 속한 레이어에 따라 허용할 import가 달라집니다.
 const LAYERS = ["app", "pages", "widgets", "features", "entities", "shared"];
 
-export default [
-  {
-    rules: {
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: LAYERS.flatMap((layer, i) =>
-            // 자기보다 위에 있는 레이어들을 금지합니다.
-            LAYERS.slice(0, i).map((upper) => ({
-              group: [\`@/\${upper}/*\`],
-              message: \`\${layer} 는 \${upper} 를 import 할 수 없습니다 (FSD: 아래 방향만).\`,
-            }))
-          ),
-        },
-      ],
-    },
+export default LAYERS.slice(1).map((layer, index) => ({
+  files: [\`src/\${layer}/**/*.{ts,tsx,js,jsx}\`],
+  rules: {
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: LAYERS.slice(0, index + 1).map((upper) => ({
+          group: [\`@/\${upper}\`, \`@/\${upper}/**\`],
+          message: \`\${layer}에서 상위 레이어 \${upper}를 가져올 수 없습니다.\`,
+        })),
+      },
+    ],
   },
-];`,
+}));`,
             does:
               "각 레이어가 자기보다 위의 레이어를 import 하면 오류를 냅니다.",
             connects:

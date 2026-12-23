@@ -47,6 +47,8 @@ export type NodeKind =
 export interface DiagramNode {
   id: string;
   label: string;
+  /** 좁은 화면의 구조도에 쓰는 이름. 상세 설명과 표에는 전체 이름을 유지한다. */
+  shortLabel?: string;
   sublabel?: string;
   kind: NodeKind;
   col: number;
@@ -141,9 +143,19 @@ export interface DirectoryModel {
 
 export interface CodeFile {
   path: string;
+  /** 여러 파일을 묶거나 제목과 트리의 경로가 다를 때 연결할 경로 목록. */
+  treePaths?: string[];
+  /** 한 예제에 여러 언어가 포함될 때 표시할 이름. */
+  langLabel?: string;
   lang:
     | "java"
     | "javascript"
+    | "typescript"
+    | "jsx"
+    | "vue"
+    | "astro"
+    | "yaml"
+    | "jsonc"
     | "tsx"
     | "html"
     | "css"
