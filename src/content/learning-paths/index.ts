@@ -19,6 +19,8 @@ export interface PathStep {
 
 export interface LearningPath {
   id: string;
+  /** 각 구간의 첫 단계 번호는 1부터 셉니다. */
+  stages: { start: number; label: string; icon: DiagramIcon }[];
   /** 목록을 조립할 때 붙습니다. 개별 경로에는 적지 않습니다. */
   domain?: DomainId;
   title: string;
@@ -34,7 +36,7 @@ export interface LearningPath {
   afterward: string;
 }
 
-import type { DomainId } from "../types";
+import type { DiagramIcon, DomainId } from "../types";
 import { FRONTEND_PATHS } from "./frontend";
 
 const BACKEND_PATHS: LearningPath[] = [
@@ -42,7 +44,12 @@ const BACKEND_PATHS: LearningPath[] = [
   {
     id: "intro",
     title: "백엔드 입문 경로",
-    subtitle: "익숙한 구조에서 시작해, 구조를 '고르는' 감각까지",
+    subtitle: "주문 한 건을 따라가며 코드의 역할과 의존 방향을 읽습니다.",
+    stages: [
+      { start: 1, label: "계층 구분", icon: "cache" },
+      { start: 3, label: "요청과 배포", icon: "server" },
+      { start: 5, label: "코드 경계", icon: "port" },
+    ],
     audience: [
       "프론트엔드를 하다가 백엔드 구조를 이해하고 싶은 사람",
       "컨트롤러·서비스·리포지터리로 코드를 짜 봤지만 왜 그렇게 나누는지는 설명하기 어려운 사람",
@@ -55,7 +62,7 @@ const BACKEND_PATHS: LearningPath[] = [
     steps: [
       {
         slug: "layered",
-        heading: "가장 익숙한 구조부터 — 왜 이렇게 나누는가",
+        heading: "주문 접수, 검증, 저장 코드를 왜 나눌까?",
         prereqTerms: ["dependency", "interface"],
         prereqSkills: [
           "HTTP 요청을 받아 데이터베이스에 저장하는 코드를 한 번이라도 작성해 본 경험",
@@ -72,7 +79,7 @@ const BACKEND_PATHS: LearningPath[] = [
       },
       {
         slug: "three-tier",
-        heading: "레이어와 티어는 다른 말 — 가장 먼저 풀어야 할 혼동",
+        heading: "코드가 세 층이면 실행 환경도 세 개가 필요할까?",
         prereqTerms: ["module"],
         prereqSkills: ["서버에 애플리케이션을 띄워 본 경험(로컬이어도 괜찮습니다)"],
         why:
@@ -88,7 +95,7 @@ const BACKEND_PATHS: LearningPath[] = [
       },
       {
         slug: "request-response",
-        heading: "한 번의 요청이 실제로 어떻게 처리되는가",
+        heading: "주문 요청이 시간 초과되면 바로 다시 보내도 될까?",
         prereqTerms: ["idempotency", "sync-async"],
         prereqSkills: ["HTTP 메서드와 상태 코드를 써 본 경험"],
         why:
@@ -103,7 +110,7 @@ const BACKEND_PATHS: LearningPath[] = [
       },
       {
         slug: "monolith",
-        heading: "하나로 배포한다는 것의 의미",
+        heading: "주문과 재고가 한 앱에 있으면 어떤 일이 간단해질까?",
         prereqTerms: ["transaction", "module"],
         prereqSkills: ["애플리케이션을 빌드하고 배포해 본 경험"],
         why:
@@ -118,7 +125,7 @@ const BACKEND_PATHS: LearningPath[] = [
       },
       {
         slug: "hexagonal",
-        heading: "의존을 뒤집는다는 것 — 처음 만나는 전환점",
+        heading: "저장 기술을 바꿔도 주문 규칙을 지키려면 누가 계약을 정할까?",
         prereqTerms: ["dip", "port", "adapter", "interface"],
         prereqSkills: [
           "인터페이스를 선언하고 구현을 주입해 본 경험(생성자 주입이면 충분합니다)",
@@ -136,7 +143,7 @@ const BACKEND_PATHS: LearningPath[] = [
       },
       {
         slug: "clean",
-        heading: "같은 원칙, 다른 어휘 — 이름에 휘둘리지 않기",
+        heading: "주문 확정 절차와 주문 자체의 규칙은 어디에 둘까?",
         prereqTerms: ["usecase", "entity", "dip"],
         prereqSkills: ["헥사고날 단계를 마쳤을 것"],
         why:
@@ -155,7 +162,7 @@ const BACKEND_PATHS: LearningPath[] = [
       },
       {
         slug: "vertical-slice",
-        heading: "나누는 기준을 바꿔 보기 — 기술이 아니라 기능으로",
+        heading: "주문 취소 기능이 바뀔 때 한 폴더만 고칠 수 있을까?",
         prereqTerms: ["module"],
         prereqSkills: ["레이어드 구조에서 기능을 하나 추가해 본 경험"],
         why:
@@ -181,7 +188,12 @@ const BACKEND_PATHS: LearningPath[] = [
   {
     id: "practice",
     title: "백엔드 실무 확장 경로",
-    subtitle: "운영 중인 서비스가 커질 때 마주치는 문제들",
+    subtitle: "서비스를 나눌 때 생기는 실패와 데이터 불일치에 대비합니다.",
+    stages: [
+      { start: 1, label: "서비스 분리", icon: "box" },
+      { start: 3, label: "비동기 처리", icon: "event" },
+      { start: 6, label: "조회와 API", icon: "api" },
+    ],
     audience: [
       "모놀리스를 운영하면서 배포·조회 속도·팀 간 조율에서 한계를 느끼는 사람",
       "주문·재고·결제·배송처럼 여러 영역이 얽힌 업무를 다루는 사람",
@@ -194,7 +206,7 @@ const BACKEND_PATHS: LearningPath[] = [
     steps: [
       {
         slug: "modular-monolith",
-        heading: "나누기 전에 — 배포를 나누지 않고 경계를 얻기",
+        heading: "따로 배포하지 않고도 주문과 결제의 경계를 지킬 수 있을까?",
         prereqTerms: ["module", "bounded-context", "transaction"],
         prereqSkills: ["운영 중인 모놀리스를 하나 이상 다뤄 본 경험"],
         why:
@@ -209,13 +221,13 @@ const BACKEND_PATHS: LearningPath[] = [
       },
       {
         slug: "microservices",
-        heading: "나누면 생기는 것 — 이득과 비용을 같이 세기",
+        heading: "재고와 결제를 따로 배포하면 데이터 관리는 어떻게 달라질까?",
         prereqTerms: ["bounded-context", "eventual-consistency", "observability"],
         prereqSkills: [
           "두 개 이상의 서비스를 배포하고 그 사이 통신을 다뤄 본 경험이 있으면 좋습니다",
         ],
         why:
-          "여기서 가장 중요한 것은 장점 목록이 아니라 '언제 비용이 이득을 넘는가'입니다. 데이터베이스가 나뉘는 순간 트랜잭션을 잃고, 그러면 이후 단계들(사가, 이벤트, 아웃박스)이 전부 필요해집니다. 그 연쇄를 미리 보는 것이 이 단계의 목적입니다.",
+          "주문과 재고가 각자 데이터를 소유하면 한 DB의 트랜잭션으로 두 변경을 묶기 어렵습니다. 일부만 성공했을 때의 복구 비용을 따져 보고, 다음 단계에서 서비스 간에 작업을 전달하고 보상하는 방법을 살펴봅니다.",
         canAnswer: [
           "서비스마다 데이터베이스를 갖는다는 것이 왜 결정적인가",
           "분산으로 가기 전에 갖춰야 할 운영 역량은 무엇인가",
@@ -230,7 +242,7 @@ const BACKEND_PATHS: LearningPath[] = [
       },
       {
         slug: "event-driven",
-        heading: "결합을 줄이기 — 사실을 알리고 응답을 기다리지 않기",
+        heading: "주문 서비스가 알림과 통계의 존재를 몰라도 되려면?",
         prereqTerms: ["event", "sync-async", "idempotency"],
         prereqSkills: ["서비스 간 동기 호출이 연쇄로 묶인 코드를 겪어 본 경험"],
         why:
@@ -249,7 +261,7 @@ const BACKEND_PATHS: LearningPath[] = [
       },
       {
         slug: "message-queue",
-        heading: "밀린 일을 다루기 — 재시도, 순서, 죽은 메시지",
+        heading: "발송 요청이 두 번 도착해도 알림은 한 번만 보내려면?",
         prereqTerms: ["message", "idempotency", "sync-async"],
         prereqSkills: ["비동기 처리를 한 번이라도 운영해 본 경험이 있으면 좋습니다"],
         why:
@@ -268,7 +280,7 @@ const BACKEND_PATHS: LearningPath[] = [
       },
       {
         slug: "saga",
-        heading: "트랜잭션을 잃은 자리 — 보상 작업으로 완결시키기",
+        heading: "결제에 실패한 주문의 재고 예약은 어떻게 되돌릴까?",
         prereqTerms: ["transaction", "compensation", "orchestration", "choreography"],
         prereqSkills: ["데이터베이스 트랜잭션의 원자성과 격리성을 이해하고 있을 것"],
         why:
@@ -283,7 +295,7 @@ const BACKEND_PATHS: LearningPath[] = [
       },
       {
         slug: "cqrs",
-        heading: "읽기와 쓰기를 나누기 — 조회가 느려졌을 때",
+        heading: "주문 변경을 복잡하게 만들지 않고 조회를 빠르게 하려면?",
         prereqTerms: ["eventual-consistency", "domain-model"],
         prereqSkills: ["조회 성능 때문에 쿼리나 인덱스를 손봐 본 경험"],
         why:
@@ -298,13 +310,13 @@ const BACKEND_PATHS: LearningPath[] = [
       },
       {
         slug: "event-sourcing",
-        heading: "상태 대신 이력을 저장하기 — 필요할 때만",
+        heading: "지난주 주문이 어떤 과정을 거쳐 취소됐는지 복원하려면?",
         prereqTerms: ["event", "eventual-consistency"],
         prereqSkills: ["CQRS 단계를 마쳤을 것"],
         why:
           "이 경로에서 가장 비용이 큰 선택입니다. '왜 이 상태가 되었는가'를 답해야 하는 요구가 실재할 때만 값합니다. 그리고 되돌리기가 가장 어렵습니다 — 저장 형식 자체가 바뀌기 때문입니다. 도입하지 않기로 결정하는 것도 이 단계의 정당한 결과입니다.",
         canAnswer: [
-          "이벤트 소싱이 왜 CQRS를 필요로 하는가",
+          "이벤트를 순서대로 읽는 대신 조회 전용 모델을 함께 두면 언제 유리한가",
           "감사 로그 테이블로 충분한 경우와 그렇지 않은 경우는 어떻게 다른가",
           "이벤트 형식을 바꿔야 할 때 무엇이 어려워지는가",
         ],
@@ -314,7 +326,7 @@ const BACKEND_PATHS: LearningPath[] = [
       },
       {
         slug: "api-gateway",
-        heading: "바깥과 닿는 자리 — 진입점을 하나로",
+        heading: "서비스 주소가 바뀔 때마다 앱을 업데이트해야 할까?",
         prereqTerms: ["interface", "idempotency"],
         prereqSkills: ["여러 서비스를 클라이언트에서 직접 호출해 본 경험"],
         why:
@@ -329,7 +341,7 @@ const BACKEND_PATHS: LearningPath[] = [
       },
       {
         slug: "bff",
-        heading: "경험마다 다른 응답 — 웹과 모바일이 다를 때",
+        heading: "웹과 모바일에 필요한 정보가 다르면 누가 응답을 조합할까?",
         prereqTerms: ["interface"],
         prereqSkills: ["웹과 모바일 등 둘 이상의 클라이언트를 가진 API를 다뤄 본 경험"],
         why:

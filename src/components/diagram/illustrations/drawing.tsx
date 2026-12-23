@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 // A 16-unit label renders at just over 12 CSS pixels on a 339px-wide phone canvas.
@@ -89,6 +90,21 @@ export function node(x: number, y: number, w: number, title: string, c: string, 
       {text(x, y - (sub ? 11 : 0), title, 20, c)}
       {sub && note(x, y + 13, sub, ink)}
     </g>
+  );
+}
+
+// Use the same centre-based coordinates for pictograms and diagram labels.
+export function glyph(Icon: LucideIcon, x: number, y: number, size: number, color: string) {
+  return (
+    <Icon
+      aria-hidden
+      x={x - size / 2}
+      y={y - size / 2}
+      width={size}
+      height={size}
+      strokeWidth={1.85}
+      color={color}
+    />
   );
 }
 

@@ -151,10 +151,13 @@ export const streamingSsr: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "화면 틀을 먼저 보내고 준비된 조각부터 같은 연결로 보냅니다.",
+    dependencyHeading: "첫 HTML이 느린 데이터를 기다리지 않도록 경계를 나눕니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "web",
         id: "request",
         label: "요청",
         sublabel: "0ms",
@@ -165,6 +168,7 @@ export const streamingSsr: Architecture = {
           "여기서부터 시계가 돕니다. 중요한 것은 첫 바이트가 언제 나가느냐입니다.",
       },
       {
+        icon: "file",
         id: "shell",
         label: "껍데기 전송",
         shortLabel: "첫 HTML",
@@ -177,6 +181,7 @@ export const streamingSsr: Architecture = {
           "경계 바깥의 모든 것이 즉시 나갑니다. CSS 와 스크립트 링크도 여기 있어서, 브라우저가 바로 다음 일을 시작할 수 있습니다.",
       },
       {
+        icon: "client",
         id: "browser",
         label: "브라우저",
         sublabel: "받는 대로 그림",
@@ -187,6 +192,7 @@ export const streamingSsr: Architecture = {
           "응답이 끝나기 전에 이미 그리기 시작합니다. 연결은 열린 채로 남아 있습니다.",
       },
       {
+        icon: "clock",
         id: "boundary-a",
         label: "경계 A",
         sublabel: "추천 · 800ms",
@@ -198,6 +204,7 @@ export const streamingSsr: Architecture = {
           "자리 표시가 먼저 나가고, 준비되면 같은 연결로 이어 보냅니다. 경계마다 독립적으로 진행됩니다.",
       },
       {
+        icon: "clock",
         id: "boundary-b",
         label: "경계 B",
         sublabel: "배송 추적 · 1200ms",
@@ -209,6 +216,7 @@ export const streamingSsr: Architecture = {
           "느린 쪽이 느린 채로 남습니다. 다만 그 느림이 다른 부분을 붙잡지 않습니다.",
       },
       {
+        icon: "tile",
         id: "chunk-a",
         label: "조각 도착 A",
         shortLabel: "조각 A 도착",
@@ -221,6 +229,7 @@ export const streamingSsr: Architecture = {
           "작은 스크립트가 도착한 HTML 을 제자리에 끼워 넣습니다. 이 부분의 동작도 여기서 붙습니다.",
       },
       {
+        icon: "tile",
         id: "chunk-b",
         label: "조각 도착 B",
         shortLabel: "조각 B 도착",
@@ -233,6 +242,8 @@ export const streamingSsr: Architecture = {
           "순서는 준비되는 대로입니다. 화면에 쓴 순서대로 도착하지 않습니다.",
       },
       {
+        shortLabel: "전송 후 상태 코드 고정",
+        icon: "bad",
         id: "cost",
         label: "대가",
         sublabel: "응답 중 오류 처리 불가 · 상태 코드 고정 · 레이아웃 이동",
@@ -264,6 +275,7 @@ export const streamingSsr: Architecture = {
       "경계는 껍데기 안에 있습니다. 바꿔 말하면 껍데기에 느린 데이터가 섞이면 경계를 아무리 잘 나눠도 소용이 없습니다 — 첫 바이트 자체가 늦어지기 때문입니다. 그래서 이 방식에서 가장 먼저 볼 것은 '경계를 어디 둘까'가 아니라 '껍데기에 느린 것이 들어 있지 않은가'입니다.",
     groups: [
       {
+        shortLabel: "독립된 두 구역",
         label: "서로를 기다리지 않는 두 갈래",
         fromCol: 0,
         toCol: 3,
@@ -278,6 +290,8 @@ export const streamingSsr: Architecture = {
 
   flow: [
     {
+      action: "첫 HTML 즉시 전송",
+      trace: [["request", "shell"], ["shell", "browser"]],
       id: "shell",
       title: "껍데기를 즉시 내보냅니다",
       actor: "서버",
@@ -289,6 +303,8 @@ export const streamingSsr: Architecture = {
       highlight: "shell",
     },
     {
+      action: "두 구역에 대체 화면 표시",
+      trace: [["shell", "boundary-a"], ["shell", "boundary-b"]],
       id: "placeholder",
       title: "느린 부분은 자리 표시로 보냅니다",
       actor: "서버",
@@ -300,6 +316,8 @@ export const streamingSsr: Architecture = {
       highlight: "boundary-a",
     },
     {
+      action: "응답이 끝나기 전부터 표시",
+      trace: [["shell", "browser"]],
       id: "browser-start",
       title: "브라우저가 먼저 일을 시작합니다",
       actor: "브라우저",
@@ -311,6 +329,8 @@ export const streamingSsr: Architecture = {
       highlight: "browser",
     },
     {
+      action: "800ms에 추천 조각 A 전송",
+      trace: [["boundary-a", "chunk-a"], ["chunk-a", "browser"]],
       id: "resolve",
       title: "준비된 조각이 같은 연결로 이어집니다",
       actor: "서버",
@@ -319,9 +339,11 @@ export const streamingSsr: Architecture = {
       codeLocation: "프레임워크 내부",
       failure:
         "순서가 보장되지 않습니다. 화면에서 위에 있는 경계가 아래 경계보다 늦게 도착할 수 있고, 그래서 화면이 여러 번 움직입니다.",
-      highlight: "chunk-b",
+      highlight: "chunk-a",
     },
     {
+      action: "1,200ms에 배송 조각 B도 연결",
+      trace: [["boundary-b", "chunk-b"], ["chunk-b", "browser"]],
       id: "hydrate",
       title: "도착한 부분부터 동작이 붙습니다",
       actor: "브라우저",
@@ -330,9 +352,11 @@ export const streamingSsr: Architecture = {
       codeLocation: "브라우저의 리액트",
       failure:
         "경계가 아주 많으면 조각과 끼워 넣는 작업도 그만큼 늘어 전체 전송량과 처리 비용이 커집니다. 의미 있는 단위로만 나누는 편이 낫습니다.",
-      highlight: "chunk-a",
+      highlight: "chunk-b",
     },
     {
+      action: "전송을 시작하면 상태 코드 고정",
+      trace: [],
       id: "error",
       title: "늦게 실패하면 응답 중간입니다",
       actor: "서버",
@@ -637,11 +661,12 @@ export async function TrackingPanel({ orderId }: { orderId: string }) {
   changes: [
     {
       id: "slow-api",
+      label: "배송 조회 지연",
       trigger: "택배사 API 가 3초씩 걸리는 날이 생겼습니다.",
       before:
-        "전부 기다린 뒤 보냈으므로, 그날은 모든 사용자가 3초 동안 흰 화면을 봤습니다.",
+        "주문 요약을 먼저 보내고 배송 추적과 추천은 각각 다른 Suspense 경계 안에서 조회합니다.",
       impactPoint:
-        "껍데기와 나머지 영역은 그대로 10ms 에 나갑니다. 느려지는 것은 배송 추적 영역 하나입니다.",
+        "배송 추적이 끝나기 전에 주문 요약과 준비된 영역을 표시할 수 있습니다. 기존 시간 제한 안의 지연이라면 경계를 다시 나눌 필요가 없습니다.",
       touched: [],
       untouched: [
         { path: "app/orders/[id]/page.tsx", why: "경계가 이미 나뉘어 있습니다." },
@@ -652,10 +677,11 @@ export async function TrackingPanel({ orderId }: { orderId: string }) {
       condition:
         "느린 부분이 경계 안에 있을 때만 성립합니다. 껍데기에 섞여 있었다면 그대로 전체가 느려집니다.",
       versus:
-        "전부 만들고 보내는 방식이었다면 외부 서비스의 상태가 우리 페이지 전체의 응답 시간이 됐을 것입니다.",
+        "서버가 모든 조회를 기다리고 HTML을 보낸다면 느린 배송 조회가 주문 요약 표시까지 늦춥니다.",
     },
     {
       id: "shell-leak",
+      label: "첫 응답 지연",
       trigger:
         "경계를 잘 나눴는데도 첫 바이트가 여전히 1.2초입니다.",
       before:
@@ -680,11 +706,12 @@ export async function TrackingPanel({ orderId }: { orderId: string }) {
     },
     {
       id: "late-failure",
-      trigger: "추천 서비스가 죽었는데 그 자리가 계속 뼈대로 남아 있습니다.",
+      label: "추천 실패",
+      trigger: "추천 서비스가 응답하지 않아 추천 영역에 로딩 화면만 남습니다.",
       before:
-        "경계 안의 실패를 처리하지 않아, 그 영역이 영영 해결되지 않은 상태로 남았습니다.",
+        "추천 조회에 대기 시간 제한이 없고 실패했을 때 표시할 내용도 정해져 있지 않습니다.",
       impactPoint:
-        "경계마다 실패를 받아 그 자리에 표시를 남기고, 서버 쪽에도 기록을 남깁니다.",
+        "추천 조회에 시간 제한을 두고 오류가 발생하면 해당 영역에 다시 시도할 수 있는 안내를 표시합니다.",
       touched: [
         {
           path: "components/orders/Recommended.tsx",

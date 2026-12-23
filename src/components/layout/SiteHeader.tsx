@@ -3,137 +3,200 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Boxes, Menu, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "./ThemeToggle";
 import { CategoryNav } from "./CategoryNav";
+import { TopicSearch } from "./TopicSearch";
+import { exploreLinks, studyLinks, SiteBrand } from "./navigation";
+import type { Topic } from "./topics";
 
-const NAV = [
-  { href: "/frontend", label: "프론트엔드" },
-  { href: "/backend", label: "백엔드" },
-  { href: "/compare", label: "비교" },
-  { href: "/paths", label: "학습 경로" },
-  { href: "/exam", label: "시험" },
-  { href: "/glossary", label: "용어 사전" },
-];
-
-export function SiteHeader() {
+function MainLinks({ mobile = false, onNavigate }: { mobile?: boolean; onNavigate?: () => void }) {
   const pathname = usePathname();
-  const menuButton = React.useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = React.useState(false);
+  return (
+    <nav
+      aria-label={mobile ? "주요 (모바일)" : "주요"}
+      className={
+        mobile ? "grid grid-cols-3 gap-2 p-3" : "ml-2 hidden items-center gap-0.5 lg:flex xl:ml-5"
+      }
+    >
+      {[...exploreLinks, ...studyLinks].map(({ href, label, Icon }) => {
+        const active = pathname === href || pathname.startsWith(href + "/");
+        return (
+          <Link
+            key={href}
+            href={href}
+            onNavigate={onNavigate}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              "flex items-center rounded-lg transition-colors",
+              mobile
+                ? "min-h-14 flex-col justify-center gap-1 border text-[0.8125rem]"
+                : "min-h-9 gap-2 whitespace-nowrap px-2.5 text-sm xl:px-3",
+              active
+                ? "border-accent-border bg-accent-subtle font-semibold text-accent"
+                : "border-border font-medium text-fg-muted hover:bg-bg-subtle hover:text-fg",
+            )}
+          >
+            <Icon aria-hidden className={cn("size-4 shrink-0", !mobile && "hidden xl:block")} />
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
 
-  // 페이지가 바뀌면 모바일 메뉴를 닫습니다. effect에서 setState를 하면 렌더가
-  // 한 번 더 번지므로, 렌더 중에 "직전 경로"와 비교해 바로 정리합니다.
-  // 모바일 메뉴 안의 아키텍처 목록은 지금 보고 있는 영역의 것만 보여 줍니다.
-  // 영역 밖(홈, 비교, 용어 사전)에서는 목록 없이 주요 링크만 둡니다.
-  const activeDomain = pathname.startsWith("/frontend")
-    ? ("frontend" as const)
+export function SiteHeader({ topics }: { topics: Topic[] }) {
+  const pathname = usePathname();
+  const domain = pathname.startsWith("/frontend")
+    ? "frontend"
     : pathname.startsWith("/backend")
-      ? ("backend" as const)
+      ? "backend"
       : null;
-
-  const [openedAt, setOpenedAt] = React.useState(pathname);
-  if (openedAt !== pathname) {
-    setOpenedAt(pathname);
-    setOpen(false);
+  const [panel, setPanel] = React.useState<"menu" | "search" | null>(null);
+  const dialog = React.useRef<HTMLDialogElement>(null);
+  function close() {
+    setPanel(null);
   }
 
+  React.useEffect(() => {
+    function shortcut(event: KeyboardEvent) {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.altKey ||
+        event.shiftKey ||
+        !(event.ctrlKey || event.metaKey) ||
+        event.key.toLowerCase() !== "k" ||
+        document.querySelector("dialog[open]")
+      )
+        return;
+      event.preventDefault();
+      setPanel("search");
+    }
+    window.addEventListener("keydown", shortcut);
+    window.addEventListener("popstate", close);
+    return () => {
+      window.removeEventListener("keydown", shortcut);
+      window.removeEventListener("popstate", close);
+    };
+  }, []);
+
+  React.useEffect(() => {
+    const node = dialog.current;
+    if (!panel || !node) return;
+    node.showModal();
+    if (panel === "search") node.querySelector("input")?.focus();
+    const desktop = matchMedia("(min-width: 64rem)");
+    if (panel === "menu") desktop.addEventListener("change", close);
+    return () => {
+      desktop.removeEventListener("change", close);
+      node.close();
+    };
+  }, [panel]);
+
   return (
-    <header
-      className="sticky top-0 z-40 border-b border-border bg-bg-elevated/95 backdrop-blur"
-      onKeyDown={(event) => {
-        if (open && event.key === "Escape") {
-          setOpen(false);
-          menuButton.current?.focus();
-        }
-      }}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
-      }}
-    >
-      <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-1 px-3 min-[360px]:gap-3 min-[360px]:px-4 sm:px-6">
-        <Link
-          href="/"
-          className="flex shrink-0 items-center gap-1 text-sm font-semibold tracking-tight min-[360px]:gap-2 min-[360px]:text-base"
-        >
-          <Boxes className="size-5 text-[var(--accent)]" aria-hidden />
-          <span>아키텍처 가이드</span>
-        </Link>
-
-        <nav aria-label="주요" className="ml-4 hidden items-center gap-1 lg:flex">
-          {NAV.map((item) => {
-            const active = pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "rounded-[var(--radius)] px-3 py-1.5 text-sm font-medium transition-colors",
-                  active
-                    ? "bg-[var(--accent-subtle)] text-[var(--accent)]"
-                    : "text-[var(--fg-muted)] hover:bg-[var(--bg-subtle)] hover:text-[var(--fg)]",
-                )}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="ml-auto flex items-center gap-2">
-          <ThemeToggle />
+    <header className="sticky top-0 z-40 border-b border-border bg-bg-elevated/95 backdrop-blur">
+      <div className="mx-auto flex h-14 max-w-[90rem] items-center gap-2 px-3 min-[360px]:px-4 sm:px-6">
+        <SiteBrand />
+        <MainLinks />
+        <div className="ml-auto flex items-center gap-1 sm:gap-3">
           <button
-            ref={menuButton}
             type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            className="rounded-[var(--radius)] border border-[var(--border)] p-2 text-[var(--fg-muted)] lg:hidden"
+            onClick={() => setPanel("search")}
+            aria-haspopup="dialog"
+            aria-label="아키텍처 검색"
+            aria-keyshortcuts="Control+k Meta+k"
+            title="아키텍처 검색 (Ctrl K 또는 ⌘ K)"
+            className="flex min-h-10 min-w-10 items-center justify-center gap-2 rounded-lg text-sm font-medium text-fg-muted hover:bg-bg-subtle hover:text-fg min-[360px]:min-h-9 min-[360px]:border min-[360px]:border-border min-[360px]:px-3"
           >
-            {open ? (
-              <X className="size-4" aria-hidden />
-            ) : (
-              <Menu className="size-4" aria-hidden />
-            )}
-            <span className="sr-only">{open ? "메뉴 닫기" : "메뉴 열기"}</span>
+            <Search className="size-[1.1rem] shrink-0" aria-hidden />
+            <span className="hidden min-[360px]:inline">주제 검색</span>
+            <kbd className="ml-2 hidden rounded border border-border bg-bg-subtle px-1.5 font-sans text-xs text-fg-subtle min-[1400px]:block">
+              Ctrl K
+            </kbd>
+          </button>
+          <div className="hidden sm:flex">
+            <ThemeToggle />
+          </div>
+          <button
+            type="button"
+            onClick={() => setPanel("menu")}
+            aria-expanded={panel === "menu"}
+            aria-haspopup="dialog"
+            aria-label="메뉴 열기"
+            className="grid size-10 place-items-center rounded-lg text-fg-muted hover:bg-bg-subtle hover:text-fg lg:hidden"
+          >
+            <Menu className="size-5" aria-hidden />
           </button>
         </div>
       </div>
-
-      {open ? (
-        <div
-          id="mobile-nav"
-          className="scrollbar-thin absolute inset-x-0 top-full max-h-[70dvh] overflow-y-auto overscroll-contain border-y border-border bg-bg-elevated p-4 shadow-md lg:hidden"
-          onClick={(event) => {
-            if (event.target instanceof Element && event.target.closest("a")) setOpen(false);
-          }}
-        >
-          {/* 지금 어느 칸에 있는지는 넓은 화면에서만 표시되고 있었습니다.
-              메뉴를 접어 쓰는 좁은 화면일수록 더 필요한 표시입니다. */}
-          <nav aria-label="주요 (모바일)" className="mb-5 grid grid-cols-2 gap-2">
-            {NAV.map((item) => {
-              const active = pathname.startsWith(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "rounded-[var(--radius)] border px-3 py-2.5 text-sm font-medium transition-colors",
-                    active
-                      ? "border-[var(--accent-border)] bg-[var(--accent-subtle)] text-[var(--accent)]"
-                      : "border-[var(--border)] text-[var(--fg-muted)]",
-                  )}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav>
-          {activeDomain ? <CategoryNav domain={activeDomain} /> : null}
-        </div>
-      ) : null}
+      <dialog
+        ref={dialog}
+        data-site-nav=""
+        aria-label={panel === "search" ? "아키텍처 검색" : "사이트 메뉴"}
+        onKeyDown={(event) => {
+          // 검색 입력란의 기본 Esc 동작보다 먼저 창을 닫습니다.
+          if (event.key === "Escape" && !event.nativeEvent.isComposing) {
+            event.preventDefault();
+            close();
+          }
+        }}
+        onCancel={(event) => {
+          event.preventDefault();
+          close();
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) close();
+        }}
+        className={cn(
+          "fixed max-h-none max-w-none overflow-hidden bg-bg-elevated text-fg shadow-xl backdrop:bg-slate-950/40 backdrop:backdrop-blur-[2px]",
+          panel === "search"
+            ? "inset-x-0 top-[8dvh] bottom-auto mx-auto w-[min(36rem,calc(100%-1.5rem))] rounded-xl"
+            : "top-0 right-0 bottom-auto left-auto w-[min(24rem,100%)] rounded-b-xl",
+        )}
+      >
+        {panel && (
+          <div className={cn("flex flex-col", panel === "menu" ? "max-h-dvh" : "max-h-[84dvh]")}>
+            <div className="flex min-h-14 shrink-0 items-center justify-between border-b border-border pl-4 pr-2">
+              <h2 className="font-bold">{panel === "search" ? "아키텍처 검색" : "사이트 메뉴"}</h2>
+              {panel === "menu" && (
+                <div className="ml-auto mr-2 flex sm:hidden">
+                  <ThemeToggle />
+                </div>
+              )}
+              <button
+                type="button"
+                aria-label={panel === "search" ? "검색 닫기" : "메뉴 닫기"}
+                onClick={close}
+                className="grid size-10 place-items-center rounded-lg text-fg-muted hover:bg-bg-subtle hover:text-fg"
+              >
+                <X className="size-5" aria-hidden />
+              </button>
+            </div>
+            {panel === "search" ? (
+              <TopicSearch topics={topics} onNavigate={close} />
+            ) : (
+              <div className="scrollbar-thin flex min-h-0 flex-col overflow-y-auto overscroll-contain">
+                <MainLinks mobile onNavigate={close} />
+                {domain && (
+                  <div
+                    data-nav-scroll=""
+                    className="scrollbar-thin min-h-24 overflow-y-auto border-t border-border p-3"
+                  >
+                    <CategoryNav
+                      domain={domain}
+                      topics={topics.filter((t) => t.domain === domain)}
+                      onNavigate={close}
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </dialog>
     </header>
   );
 }

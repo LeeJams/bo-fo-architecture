@@ -173,10 +173,13 @@ public class OrderService {
   ],
 
   diagram: {
+    runtimeHeading: "REST와 CSV가 같은 입력 포트로 주문을 만듭니다.",
+    dependencyHeading: "저장 어댑터가 코어의 출력 포트를 구현합니다.",
     cols: 3,
     rows: 4,
     nodes: [
       {
+        icon: "web",
         id: "rest",
         label: "REST 컨트롤러",
         shortLabel: "REST 입력",
@@ -188,6 +191,7 @@ public class OrderService {
           "HTTP 요청을 CreateOrderCommand로 번역해 인바운드 포트를 호출합니다. 여기에 '재고가 부족하면 거절' 같은 판단이 들어가면 다른 어댑터(배치, 메시지)에서는 그 규칙이 적용되지 않게 됩니다.",
       },
       {
+        icon: "file",
         id: "batch",
         label: "CSV 배치",
         shortLabel: "CSV 입력",
@@ -199,6 +203,7 @@ public class OrderService {
           "쇼핑몰이 보낸 CSV를 읽어 같은 포트를 호출합니다. 어댑터가 하나 늘어난 것일 뿐 코어는 전혀 바뀌지 않습니다. Cockburn이 말한 '사용자, 프로그램, 자동 테스트, 배치 스크립트가 똑같이 애플리케이션을 구동할 수 있어야 한다'는 의도가 이것입니다.",
       },
       {
+        icon: "port",
         id: "inport",
         label: "CreateOrderUseCase",
         shortLabel: "입력 포트",
@@ -210,6 +215,7 @@ public class OrderService {
           "애플리케이션이 제공하는 기능의 선언입니다. 어떤 전달 수단으로 호출되는지는 이 인터페이스에 드러나지 않습니다. HttpServletRequest가 파라미터에 등장하는 순간 포트가 아니게 됩니다.",
       },
       {
+        icon: "core",
         id: "core",
         label: "CreateOrderService",
         shortLabel: "주문 처리",
@@ -221,6 +227,7 @@ public class OrderService {
           "유스케이스의 절차가 여기 있습니다. 바깥의 어떤 클래스 이름도 이 파일에 import되지 않습니다. 이 사실이 '코어만 떼어 테스트할 수 있다'는 보장을 만듭니다.",
       },
       {
+        icon: "model",
         id: "domain",
         label: "Order · OrderLine",
         shortLabel: "주문 모델",
@@ -232,6 +239,7 @@ public class OrderService {
           "주문의 불변 조건을 가진 객체들입니다. 가장 안쪽이며 아무것도 의존하지 않습니다. 저장 기술의 어노테이션이 여기 붙기 시작하면 헥사고날의 이점은 빠르게 사라집니다.",
       },
       {
+        icon: "port",
         id: "outport",
         label: "아웃바운드 포트",
         shortLabel: "출력 포트",
@@ -243,6 +251,7 @@ public class OrderService {
           "코어가 저장(SaveOrderPort), 조회(LoadProductPort), 알림(SendNotificationPort)에 필요한 인터페이스를 정의합니다. 바깥의 어댑터가 각각의 포트를 구현합니다.",
       },
       {
+        icon: "repo",
         id: "jdbc",
         label: "JDBC 어댑터",
         shortLabel: "JDBC 저장",
@@ -254,6 +263,7 @@ public class OrderService {
           "SaveOrderPort를 PostgreSQL로 구현합니다. 도메인 Order를 테이블 행으로 변환하는 매핑 코드가 여기 있습니다. 이 매핑이 헥사고날의 실질적인 비용입니다.",
       },
       {
+        icon: "bell",
         id: "notify",
         label: "알림 어댑터",
         shortLabel: "알림 전송",
@@ -265,6 +275,7 @@ public class OrderService {
           "SendNotificationPort를 카카오 알림톡 API로 구현합니다. 재시도와 타임아웃 정책도 이 어댑터의 몫이고, 코어는 '알림을 요청했다'는 사실만 압니다.",
       },
       {
+        icon: "db",
         id: "db",
         label: "PostgreSQL",
         shortLabel: "DB",
@@ -278,6 +289,7 @@ public class OrderService {
     ],
     groups: [
       {
+        shortLabel: "코어",
         label: "애플리케이션 (안쪽)",
         fromCol: 1,
         toCol: 1,
@@ -287,6 +299,7 @@ public class OrderService {
       },
     ],
     runtimeEdges: [
+      { from: "inport", to: "rest", kind: "data", label: "응답 변환" },
       { from: "rest", to: "inport", kind: "runtime", label: "호출" },
       { from: "batch", to: "inport", kind: "runtime", label: "호출" },
       { from: "inport", to: "core", kind: "runtime" },
@@ -315,6 +328,8 @@ public class OrderService {
 
   flow: [
     {
+      action: "HTTP 본문 해석",
+      trace: [],
       id: "h1",
       title: "어댑터가 요청을 받음",
       actor: "인바운드 어댑터",
@@ -328,6 +343,8 @@ public class OrderService {
       highlight: "rest",
     },
     {
+      action: "주문 생성 명령",
+      trace: [["rest", "inport"]],
       id: "h2",
       title: "인바운드 포트 호출",
       actor: "어댑터 → 포트",
@@ -341,6 +358,8 @@ public class OrderService {
       highlight: "inport",
     },
     {
+      action: "주문 모델 생성",
+      trace: [["inport", "core"], ["core", "domain"]],
       id: "h3",
       title: "유스케이스 실행",
       actor: "애플리케이션 코어",
@@ -354,6 +373,8 @@ public class OrderService {
       highlight: "core",
     },
     {
+      action: "저장 요청",
+      trace: [["core", "outport"]],
       id: "h4",
       title: "아웃바운드 포트 호출",
       actor: "코어 → 포트",
@@ -367,6 +388,8 @@ public class OrderService {
       highlight: "outport",
     },
     {
+      action: "SQL 실행",
+      trace: [["outport", "jdbc"], ["jdbc", "db"]],
       id: "h5",
       title: "어댑터가 실제 기술로 수행",
       actor: "아웃바운드 어댑터",
@@ -379,6 +402,8 @@ public class OrderService {
       highlight: "jdbc",
     },
     {
+      action: "주문 결과 반환",
+      trace: [["inport", "rest"]],
       id: "h6",
       title: "결과가 거꾸로 나감",
       actor: "코어 → 어댑터",
@@ -1041,11 +1066,12 @@ if (process.argv[2] === 'import') {
   changes: [
     {
       id: "swap-storage",
+      label: "저장 기술 변경",
       trigger: "주문 저장소를 PostgreSQL에서 다른 저장 기술로 바꿔야 합니다.",
       before:
-        "CreateOrderService가 SaveOrderPort 인터페이스에만 의존하고, OrderPersistenceAdapter가 그것을 PostgreSQL로 구현합니다. 포트는 application 패키지 소속입니다.",
+        "CreateOrderService는 주문을 저장할 때 SaveOrderPort를 호출합니다. 현재 이 포트를 구현한 OrderPersistenceAdapter가 PostgreSQL을 사용합니다.",
       impactPoint:
-        "변경은 adapter/out/persistence 폴더 안에서 시작하고, 원칙적으로 그 폴더와 config를 넘지 않습니다.",
+        "같은 포트를 구현하는 어댑터를 만들고 조립 설정과 드라이버 의존성을 교체합니다.",
       touched: [
         {
           path: "adapter/out/persistence/MongoOrderAdapter.java (신규)",
@@ -1084,10 +1110,11 @@ if (process.argv[2] === 'import') {
     },
     {
       id: "new-entry",
+      label: "CSV 일괄 등록",
       trigger: "쇼핑몰이 CSV 파일로 주문을 일괄 등록해 달라고 요청했습니다.",
-      before: "REST 어댑터 하나가 CreateOrderUseCase를 호출합니다.",
+      before: "현재 REST 요청만 받습니다. 디렉터리의 MallCsvImportAdapter는 일괄 등록을 추가한 뒤의 모습입니다.",
       impactPoint:
-        "인바운드 어댑터가 하나 늘어납니다. 포트와 코어는 그대로입니다.",
+        "CSV의 각 행을 기존 주문 명령으로 바꾸는 입력 어댑터를 추가합니다. 한 행이 실패해도 나머지는 처리한다고 가정합니다.",
       touched: [
         {
           path: "adapter/in/batch/MallCsvImportAdapter.java (신규)",
@@ -1118,6 +1145,7 @@ if (process.argv[2] === 'import') {
     },
     {
       id: "add-notification-channel",
+      label: "알림 채널 선택",
       trigger:
         "알림을 SMS로만 보내고 있었는데, 쇼핑몰별로 알림톡·이메일·웹훅 중에서 고를 수 있어야 합니다.",
       before:
@@ -1126,13 +1154,14 @@ if (process.argv[2] === 'import') {
         "아웃바운드 어댑터가 여러 개가 되고, '어느 것을 쓸지' 고르는 결정이 어디에 있어야 하는지가 쟁점이 됩니다.",
       touched: [
         {
-          path: "adapter/out/notification/KakaoAdapter.java, EmailAdapter.java, WebhookAdapter.java",
-          why: "채널마다 구현을 추가합니다.",
+          path: "adapter/out/notification/",
+          why: "KakaoNotificationAdapter와 이메일·웹훅 어댑터를 채널별로 구현합니다.",
         },
         {
           path: "adapter/out/notification/RoutingNotificationAdapter.java",
           why: "쇼핑몰 설정에 따라 적절한 채널로 보내는 어댑터. 코어는 여전히 포트 하나만 봅니다.",
         },
+        { path: "config/BeanConfig.java", why: "알림 포트에 채널 선택을 담당하는 어댑터를 연결합니다." },
       ],
       untouched: [
         {

@@ -152,10 +152,13 @@ public class SettlementService {
   ],
 
   diagram: {
+    runtimeHeading: "주문 모듈은 재고 모듈의 공개 API로 수량을 확인합니다.",
+    dependencyHeading: "모듈의 내부 구현은 공개 계약을 따릅니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "web",
         id: "web",
         label: "Web / API 계층",
         shortLabel: "웹 API",
@@ -167,6 +170,7 @@ public class SettlementService {
           "HTTP 요청을 받아 모듈의 공개 API를 호출합니다. 모듈 내부에는 접근할 수 없습니다.",
       },
       {
+        icon: "api",
         id: "order-api",
         label: "order.api",
         shortLabel: "주문 API",
@@ -178,6 +182,7 @@ public class SettlementService {
           "주문 모듈이 바깥에 약속하는 것입니다. 인터페이스와 단순 데이터 구조만 있습니다. 여기 들어 있는 타입을 바꾸면 모든 사용처를 확인해야 하므로 작게 유지합니다.",
       },
       {
+        icon: "order",
         id: "order-int",
         label: "order.internal",
         shortLabel: "주문 내부",
@@ -189,6 +194,7 @@ public class SettlementService {
           "엔티티, 리포지토리, 서비스 구현이 있습니다. 다른 모듈에서 import하면 빌드가 실패해야 합니다. 이 강제가 없으면 모듈형이 아니라 '패키지가 나뉜 코드'입니다.",
       },
       {
+        icon: "api",
         id: "inv-api",
         label: "inventory.api",
         shortLabel: "재고 API",
@@ -200,6 +206,7 @@ public class SettlementService {
           "StockService 인터페이스와 StockCheckResult 같은 결과 타입이 있습니다. StockEntity는 여기 없습니다 — 저장 구조는 내부 사정입니다.",
       },
       {
+        icon: "stock",
         id: "inv-int",
         label: "inventory.internal",
         shortLabel: "재고 내부",
@@ -211,6 +218,7 @@ public class SettlementService {
           "재고 테이블 구조와 쿼리가 있습니다. 주문 모듈이 이것을 모르기 때문에 재고 저장 방식을 바꿔도 주문은 영향받지 않습니다.",
       },
       {
+        icon: "code",
         id: "shared",
         label: "shared",
         shortLabel: "공통 코드",
@@ -222,6 +230,7 @@ public class SettlementService {
           "식별자 타입, 공통 에러, 이벤트 버스 정도만 둡니다. 여기에 도메인 개념이 올라오기 시작하면 모든 모듈이 결합되어 모듈화가 무의미해집니다.",
       },
       {
+        icon: "db",
         id: "db",
         label: "PostgreSQL",
         shortLabel: "DB",
@@ -235,6 +244,7 @@ public class SettlementService {
     ],
     groups: [
       {
+        shortLabel: "주문 모듈",
         label: "order 모듈",
         fromCol: 1,
         toCol: 2,
@@ -243,6 +253,7 @@ public class SettlementService {
         tone: "core",
       },
       {
+        shortLabel: "재고 모듈",
         label: "inventory 모듈",
         fromCol: 1,
         toCol: 2,
@@ -252,6 +263,7 @@ public class SettlementService {
       },
     ],
     runtimeEdges: [
+      { from: "order-int", to: "shared", kind: "async", label: "OrderPlaced 발행" },
       { from: "web", to: "order-api", kind: "runtime", label: "POST /orders" },
       { from: "order-api", to: "order-int", kind: "runtime" },
       { from: "order-int", to: "inv-api", kind: "runtime", label: "재고 확인" },
@@ -277,6 +289,8 @@ public class SettlementService {
 
   flow: [
     {
+      action: "주문 API 진입",
+      trace: [["web", "order-api"], ["order-api", "order-int"]],
       id: "m1",
       title: "웹 계층이 모듈 API 호출",
       actor: "Web → order.api",
@@ -288,6 +302,8 @@ public class SettlementService {
       highlight: "web",
     },
     {
+      action: "수량 조회",
+      trace: [["order-int", "inv-api"]],
       id: "m2",
       title: "주문 모듈이 재고 모듈의 API 호출",
       actor: "order.internal → inventory.api",
@@ -299,6 +315,8 @@ public class SettlementService {
       highlight: "inv-api",
     },
     {
+      action: "재고 규칙 적용",
+      trace: [["inv-api", "inv-int"]],
       id: "m3",
       title: "재고 모듈이 자기 방식으로 처리",
       actor: "inventory.internal",
@@ -310,6 +328,8 @@ public class SettlementService {
       highlight: "inv-int",
     },
     {
+      action: "주문 저장",
+      trace: [["order-int", "db"]],
       id: "m4",
       title: "주문 모듈이 저장",
       actor: "order.internal → DB",
@@ -321,6 +341,8 @@ public class SettlementService {
       highlight: "order-int",
     },
     {
+      action: "OrderPlaced 발행",
+      trace: [["order-int", "shared"]],
       id: "m5",
       title: "이벤트로 느슨하게 알림",
       actor: "order.internal → shared 이벤트 버스",
@@ -703,26 +725,19 @@ app.listen(3000, () => console.log('listening on :3000'));`,
   changes: [
     {
       id: "swap-internal",
+      label: "재고 캐시 도입",
       trigger:
         "재고 조회가 느려서 재고 모듈 내부에 캐시를 넣고 테이블 구조도 바꾸려 합니다.",
       before:
         "inventory.api가 StockService 인터페이스와 StockCheckResult만 공개하고 있습니다.",
-      impactPoint: "재고 모듈 내부에서 시작하고 끝납니다.",
+      impactPoint: "공개 계약은 유지하고 재고 모듈이 소유한 저장 방식과 캐시를 변경합니다.",
       touched: [
-        {
-          path: "modules/inventory/internal/**",
-          why: "엔티티, 쿼리, 캐시가 모두 여기 있습니다.",
-        },
+        { path: "modules/inventory/internal/**", why: "엔티티, 쿼리, 캐시가 모두 여기 있습니다." },
+        { path: "재고 모듈의 DB 마이그레이션", why: "변경할 테이블과 기존 데이터의 이관 절차를 함께 관리합니다." },
       ],
       untouched: [
-        {
-          path: "modules/order/**",
-          why: "StockService 인터페이스만 보기 때문입니다. 반환 타입이 그대로면 재컴파일조차 불필요합니다.",
-        },
-        {
-          path: "modules/shipping/**",
-          why: "같은 이유입니다.",
-        },
+        { path: "modules/order/**", why: "주문 모듈은 StockService의 입력과 결과만 사용합니다." },
+        { path: "modules/shipping/**", why: "배송 모듈은 재고 테이블에 직접 접근하지 않습니다." },
       ],
       caveat:
         "세 가지 경우에 이 보장이 깨집니다. ① 공개 API가 엔티티를 반환하고 있었다면 — 그러면 테이블 변경이 곧 계약 변경입니다. ② 다른 모듈이 stocks 테이블을 직접 조인해서 읽고 있었다면 — 코드 경계가 완벽해도 SQL은 그것을 모릅니다. ③ 캐시 때문에 '재고 확인 직후 차감하면 정확하다'는 암묵적 가정이 깨진다면 — 주문 모듈의 동작이 달라집니다. 세 번째는 코드 어디에도 적혀 있지 않은 가정이라 특히 찾기 어렵습니다.",
@@ -733,6 +748,7 @@ app.listen(3000, () => console.log('listening on :3000'));`,
     },
     {
       id: "extract-module",
+      label: "배송 서비스 분리",
       trigger:
         "배송 모듈을 별도 서비스로 떼어내려 합니다. 모듈 경계는 이미 지켜지고 있습니다.",
       before:

@@ -24,7 +24,7 @@ export function ThemeToggle() {
       aria-label="테마 선택"
       className="inline-flex rounded-[var(--radius)] border border-[var(--border)] bg-[var(--bg-subtle)] p-0.5"
     >
-      {OPTIONS.map(({ value, label, Icon }) => {
+      {OPTIONS.map(({ value, label, Icon }, index) => {
         const active = mounted && theme === value;
         return (
           <button
@@ -32,12 +32,28 @@ export function ThemeToggle() {
             type="button"
             role="radio"
             aria-checked={active}
+            tabIndex={active || (!mounted && index === 0) ? 0 : -1}
+            onKeyDown={(event) => {
+              const keys: Record<string, number> = {
+                ArrowRight: index + 1,
+                ArrowDown: index + 1,
+                ArrowLeft: index - 1,
+                ArrowUp: index - 1,
+                Home: 0,
+                End: OPTIONS.length - 1,
+              };
+              if (!(event.key in keys)) return;
+              event.preventDefault();
+              const next = (keys[event.key] + OPTIONS.length) % OPTIONS.length;
+              event.currentTarget.parentElement?.querySelectorAll("button")[next].focus();
+              setTheme(OPTIONS[next].value);
+            }}
             title={label}
             onClick={() => setTheme(value)}
             className={cn(
-              "rounded-[calc(var(--radius)-3px)] p-1.5 transition-colors",
+              "rounded-[calc(var(--radius)-3px)] p-2.5 transition sm:p-1.5-colors",
               active
-                ? "bg-[var(--bg-elevated)] text-[var(--fg)] shadow-[var(--shadow-sm)]"
+                ? "bg-[var(--bg-elevated)] text-[var(--accent)] shadow-[var(--shadow-sm)]"
                 : "text-[var(--fg-subtle)] hover:text-[var(--fg)]",
             )}
           >

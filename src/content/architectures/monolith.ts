@@ -121,21 +121,25 @@ export const monolith: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "한 배포본 안에서 주문과 재고가 함수로 연결됩니다.",
+    dependencyHeading: "주문 코드가 같은 프로세스의 재고 기능을 직접 호출합니다.",
     cols: 4,
-    rows: 3,
+    rows: 2,
     nodes: [
       {
+        icon: "client",
         id: "client",
         label: "클라이언트",
         shortLabel: "요청자",
         sublabel: "웹 · 모바일 · 쇼핑몰",
         kind: "external",
         col: 0,
-        row: 1,
+        row: 0,
         detail:
           "여러 종류의 클라이언트가 하나의 애플리케이션에 요청합니다. 요청을 받는 주소가 하나이므로 게이트웨이나 서비스 디스커버리가 필요 없습니다.",
       },
       {
+        icon: "package",
         id: "app",
         label: "oms.jar (단일 프로세스)",
         shortLabel: "단일 프로세스",
@@ -148,6 +152,7 @@ export const monolith: Architecture = {
           "Fowler와 Lewis의 표현으로 \"a single logical executable\"입니다. 네 영역이 같은 프로세스 안에 있으므로 서로를 함수 호출로 부릅니다. 호출이 실패하지 않고, 지연이 없고, 직렬화가 없습니다.",
       },
       {
+        icon: "order",
         id: "order",
         label: "order",
         shortLabel: "주문",
@@ -159,6 +164,7 @@ export const monolith: Architecture = {
           "코드 수준의 구분입니다. 배포 단위는 아닙니다. 이 모듈만 따로 배포하거나 따로 확장할 수는 없습니다.",
       },
       {
+        icon: "stock",
         id: "inventory",
         label: "inventory",
         shortLabel: "재고",
@@ -170,6 +176,7 @@ export const monolith: Architecture = {
           "주문 모듈이 이것을 호출하는 것은 함수 호출입니다. 같은 트랜잭션 안에서 주문 저장과 재고 차감이 함께 커밋되거나 함께 롤백됩니다.",
       },
       {
+        icon: "db",
         id: "db",
         label: "PostgreSQL",
         shortLabel: "DB",
@@ -181,19 +188,21 @@ export const monolith: Architecture = {
           "모든 모듈이 같은 데이터베이스를 씁니다. 네 영역을 가로지르는 조회가 조인 한 번으로 끝나고, 이것이 모놀리스의 가장 큰 실용적 이점입니다. 동시에 가장 끊기 어려운 결합이기도 합니다.",
       },
       {
+        icon: "network",
         id: "lb",
         label: "로드 밸런서",
         shortLabel: "부하 분산",
         sublabel: "같은 앱을 여러 벌",
         kind: "inbound",
-        col: 1,
-        row: 2,
+        col: 0,
+        row: 1,
         detail:
           "모놀리스도 수평 확장이 됩니다. 다만 늘리는 단위가 '전체'입니다. 주문만 10배 늘리고 싶어도 정산까지 함께 복제됩니다.",
       },
     ],
     groups: [
       {
+        shortLabel: "단일 배포",
         label: "하나의 배포 단위 · 하나의 프로세스",
         fromCol: 1,
         toCol: 2,
@@ -203,6 +212,7 @@ export const monolith: Architecture = {
       },
     ],
     runtimeEdges: [
+      { from: "app", to: "order", kind: "runtime", label: "주문 처리" },
       { from: "client", to: "lb", kind: "runtime", label: "HTTPS" },
       { from: "lb", to: "app", kind: "runtime" },
       { from: "order", to: "inventory", kind: "runtime", label: "함수 호출" },
@@ -213,7 +223,7 @@ export const monolith: Architecture = {
       { from: "app", to: "db", kind: "dependency" },
     ],
     runtimeNote:
-      "요청이 들어와 응답이 나갈 때까지 네트워크를 건너는 지점이 두 곳뿐입니다 — 클라이언트에서 앱으로, 앱에서 데이터베이스로. 주문 모듈이 재고 모듈을 부르는 것은 네트워크가 아니라 함수 호출이라서 실패하지 않고, 지연이 없고, 직렬화 비용이 없습니다. 마이크로서비스에서는 이 지점마다 실패와 지연과 재시도를 설계해야 합니다.",
+      "로드 밸런서가 요청을 앱에 전달합니다. 주문과 재고 코드는 같은 프로세스 안에서 함수를 호출하므로 두 모듈 사이에 네트워크 왕복이 없습니다. 주문 저장과 재고 차감을 한 DB 트랜잭션으로 묶을 수 있습니다.",
     dependencyNote:
       "모듈 사이의 의존은 컴파일 시점에 결정됩니다. 그래서 잘못된 참조가 빌드에서 걸릴 수 있고, IDE가 전체 호출 관계를 추적할 수 있고, 리팩터링 도구가 모든 사용처를 한 번에 바꿀 수 있습니다. Fowler가 \"Any refactoring of functionality between services is much harder than it is in a monolith\"라고 한 이유가 이것입니다 — 분산 환경에는 이 도구들이 없습니다.",
     altText:
@@ -222,6 +232,8 @@ export const monolith: Architecture = {
 
   flow: [
     {
+      action: "실행 중인 앱으로 전달",
+      trace: [["client", "lb"], ["lb", "app"]],
       id: "mo1",
       title: "요청이 하나의 주소로 들어옴",
       actor: "클라이언트 → 로드 밸런서",
@@ -233,6 +245,8 @@ export const monolith: Architecture = {
       highlight: "lb",
     },
     {
+      action: "주문 접수",
+      trace: [["app", "order"]],
       id: "mo2",
       title: "주문 모듈이 요청을 받음",
       actor: "order 모듈",
@@ -243,6 +257,8 @@ export const monolith: Architecture = {
       highlight: "order",
     },
     {
+      action: "재고 차감",
+      trace: [["order", "inventory"]],
       id: "mo3",
       title: "재고 모듈을 함수로 호출",
       actor: "order → inventory",
@@ -254,6 +270,8 @@ export const monolith: Architecture = {
       highlight: "inventory",
     },
     {
+      action: "주문과 재고 함께 커밋",
+      trace: [["app", "db"]],
       id: "mo4",
       title: "하나의 트랜잭션으로 커밋",
       actor: "app → DB",
@@ -265,6 +283,8 @@ export const monolith: Architecture = {
       highlight: "db",
     },
     {
+      action: "관련 테이블 조인",
+      trace: [["app", "db"]],
       id: "mo5",
       title: "조회는 조인 한 번으로",
       actor: "app → DB",
@@ -576,11 +596,12 @@ module.exports = { createOrderModule };`,
   changes: [
     {
       id: "cross-domain-feature",
+      label: "통합 조회",
       trigger:
         "주문 목록 화면에 배송 상태와 정산 완료 여부를 함께 보여 달라는 요구가 들어왔습니다.",
       before:
         "주문·배송·정산 데이터가 같은 데이터베이스의 다른 테이블에 있습니다.",
-      impactPoint: "조회 쿼리 하나와 응답 모델.",
+      impactPoint: "주문 목록 쿼리에서 배송·정산 테이블을 조인하고 조회 결과에 두 필드를 추가합니다.",
       touched: [
         {
           path: "order/OrderQueryRepository.java",
@@ -607,11 +628,12 @@ module.exports = { createOrderModule };`,
     },
     {
       id: "traffic-spike",
+      label: "주문 급증",
       trigger:
         "프로모션으로 주문 요청이 평소의 20배가 됩니다. 정산과 배송 조회는 평소와 같습니다.",
       before:
         "하나의 jar를 두 인스턴스로 띄워 로드 밸런서 뒤에 두고 있습니다.",
-      impactPoint: "인스턴스 수와 데이터베이스.",
+      impactPoint: "먼저 부하를 측정합니다. 애플리케이션을 복제하면 주문 외 기능도 같이 늘고, DB 연결 수도 증가합니다.",
       touched: [
         {
           path: "배포 구성",

@@ -147,10 +147,13 @@ createRoot(document.getElementById('root')).render(<App />);
   ],
 
   diagram: {
+    runtimeHeading: "정적 문서 안에서 조작이 필요한 구역만 따로 실행합니다.",
+    dependencyHeading: "각 섬이 정적 문서에 기대며 문서는 JS 없이도 읽힙니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "file",
         id: "html",
         label: "정적 HTML",
         sublabel: "페이지의 대부분 · JS 없음",
@@ -162,6 +165,7 @@ createRoot(document.getElementById('root')).render(<App />);
           "이것이 기본값입니다. Astro 문서는 기본적으로 모든 UI 컴포넌트를 HTML 과 CSS 로만 그리고 클라이언트 측 JavaScript 를 자동으로 걷어 낸다고 설명합니다.",
       },
       {
+        icon: "focus",
         id: "island-a",
         label: "섬 A",
         sublabel: "검색 · 즉시",
@@ -172,6 +176,7 @@ createRoot(document.getElementById('root')).render(<App />);
           "사용자가 바로 쓸 가능성이 높으므로 즉시 시작합니다. 자기 코드만 받습니다.",
       },
       {
+        icon: "tile",
         id: "island-b",
         label: "섬 B",
         sublabel: "복사 버튼 · 유휴 시점",
@@ -182,6 +187,7 @@ createRoot(document.getElementById('root')).render(<App />);
           "급하지 않으므로 브라우저가 한가해질 때 시작합니다. 섬마다 따로 정할 수 있다는 점이 중요합니다.",
       },
       {
+        icon: "tile",
         id: "island-c",
         label: "섬 C",
         sublabel: "피드백 · 보일 때",
@@ -192,6 +198,7 @@ createRoot(document.getElementById('root')).render(<App />);
           "화면 아래에 있어 안 볼 수도 있습니다. 그러면 그 코드는 영영 내려오지 않습니다.",
       },
       {
+        icon: "check",
         id: "isolated",
         label: "서로 독립",
         shortLabel: "독립 실행",
@@ -203,6 +210,7 @@ createRoot(document.getElementById('root')).render(<App />);
           "원문은 페이지의 각 부분이 고립된 단위이며 한 단위의 성능 문제가 다른 단위에 영향을 주지 않는다고 적습니다.",
       },
       {
+        icon: "package",
         id: "bundle-a",
         label: "묶음 A",
         sublabel: "검색만",
@@ -213,6 +221,7 @@ createRoot(document.getElementById('root')).render(<App />);
           "섬마다 자기 코드만 받습니다. 가장 무거운 섬이 가벼운 섬을 붙잡지 않습니다.",
       },
       {
+        icon: "package",
         id: "bundle-b",
         label: "묶음 B",
         sublabel: "복사만",
@@ -223,6 +232,7 @@ createRoot(document.getElementById('root')).render(<App />);
           "작은 섬은 작은 코드만 받습니다. 전체 묶음이라는 개념이 없어집니다.",
       },
       {
+        icon: "package",
         id: "bundle-c",
         label: "묶음 C",
         sublabel: "안 보면 안 받음",
@@ -233,6 +243,8 @@ createRoot(document.getElementById('root')).render(<App />);
           "로딩 전략이 전송량을 직접 줄입니다. 쓰지 않은 기능의 코드는 아예 내려오지 않습니다.",
       },
       {
+        shortLabel: "섬 사이 상태 공유",
+        icon: "bad",
         id: "cost",
         label: "대가",
         sublabel: "섬 사이 공유 상태 · 설계 선행 · 도구 선택지 적음",
@@ -243,6 +255,7 @@ createRoot(document.getElementById('root')).render(<App />);
           "독립이라는 성질의 뒷면입니다. 원문도 이 모델을 택하려면 더 많은 사전 설계가 필요하다고 적고, 앱을 독립 배포 가능한 위젯으로 쪼개기 위한 바로 쓸 수 있는 선택지가 매우 적다고 지적합니다.",
       },
       {
+        icon: "book",
         id: "note",
         label: "기본값이 뒤집혔습니다",
         shortLabel: "문서 중심의 설계",
@@ -276,6 +289,7 @@ createRoot(document.getElementById('root')).render(<App />);
       "모든 섬이 정적 HTML 에 의존하지만 그 반대는 없습니다. 이 한 방향이 이 방식의 안전성을 만듭니다 — JavaScript 가 전혀 실행되지 않아도 문서는 그대로 읽히고, 섬이 들어갈 자리에는 서버가 그린 내용이 이미 있습니다. 거꾸로 섬끼리 의존하기 시작하면 그 독립성이 깨지고, 그 순간 이 방식의 이점 대부분이 사라집니다.",
     groups: [
       {
+        shortLabel: "독립 실행",
         label: "각자 따로 시작하고 따로 실패합니다",
         fromCol: 0,
         toCol: 3,
@@ -290,6 +304,8 @@ createRoot(document.getElementById('root')).render(<App />);
 
   flow: [
     {
+      action: "정적 HTML 수신",
+      trace: [],
       id: "serve",
       title: "완성된 HTML 이 도착합니다",
       actor: "서버 또는 빌드",
@@ -301,6 +317,8 @@ createRoot(document.getElementById('root')).render(<App />);
       highlight: "html",
     },
     {
+      action: "JS 없이 본문 읽기",
+      trace: [],
       id: "readable",
       title: "JavaScript 없이도 읽힙니다",
       actor: "브라우저",
@@ -312,6 +330,8 @@ createRoot(document.getElementById('root')).render(<App />);
       highlight: "html",
     },
     {
+      action: "A는 바로 실행",
+      trace: [["html", "island-a"], ["island-a", "bundle-a"]],
       id: "boot",
       title: "섬이 각자 시작합니다",
       actor: "섬",
@@ -323,6 +343,8 @@ createRoot(document.getElementById('root')).render(<App />);
       highlight: "island-a",
     },
     {
+      action: "B는 유휴 시에, C는 보일 때 시작",
+      trace: [["island-b", "bundle-b"], ["island-c", "bundle-c"]],
       id: "strategy",
       title: "언제 시작할지는 섬마다 다릅니다",
       actor: "로딩 전략",
@@ -334,6 +356,8 @@ createRoot(document.getElementById('root')).render(<App />);
       highlight: "island-c",
     },
     {
+      action: "한 섬이 멈춰도 나머지는 동작",
+      trace: [["island-a", "isolated"], ["island-c", "isolated"]],
       id: "isolate",
       title: "하나가 실패해도 나머지는 삽니다",
       actor: "격리",
@@ -345,6 +369,8 @@ createRoot(document.getElementById('root')).render(<App />);
       highlight: "isolated",
     },
     {
+      action: "섬 사이의 상태 공유 검토",
+      trace: [],
       id: "share",
       title: "섬 사이에 상태를 나눠야 할 때",
       actor: "개발자",
@@ -657,12 +683,18 @@ export default function SearchBox({ action = '/guides/search' }) {
   changes: [
     {
       id: "widget-breaks",
-      trigger: "피드백 위젯이 외부 스크립트 오류로 터집니다.",
+      label: "위젯 오류",
+      trigger: "피드백 위젯을 초기화할 때 외부 스크립트가 실패합니다.",
       before:
-        "같은 트리 안에 있어서 하이드레이션 전체가 멈췄고, 검색과 복사 버튼까지 함께 죽었습니다.",
+        "검색, 복사, 피드백은 각자 초기화됩니다. 피드백 위젯만 외부 스크립트에 의존합니다.",
       impactPoint:
-        "섬이 독립적이므로 그 섬만 기본 HTML 상태로 남습니다. 나머지는 그대로 동작합니다.",
-      touched: [],
+        "검색과 복사는 계속 동작합니다. 피드백 위젯이 로드에 실패하면 사용할 수 있는 대체 경로를 제공합니다.",
+      touched: [
+        {
+          path: "components/islands/FeedbackWidget.jsx",
+          why: "외부 스크립트 오류를 처리하고 피드백 양식 링크를 표시합니다.",
+        },
+      ],
       untouched: [
         { path: "components/islands/SearchBox.jsx", why: "다른 섬입니다." },
         { path: "components/islands/CopyButton.jsx", why: "다른 섬입니다." },
@@ -673,35 +705,37 @@ export default function SearchBox({ action = '/guides/search' }) {
       condition:
         "섬이 실제로 독립적일 때만 성립합니다. 공유 상태가 끼어들면 그만큼 약해집니다.",
       versus:
-        "하나의 앱이었다면 관계없는 기능들이 함께 멈췄을 것입니다.",
+        "하나의 앱에서도 기능별 오류 경계가 있으면 영향을 제한할 수 있습니다. 섬 구조에서는 각 기능의 시작 시점과 로딩 실패도 따로 다룹니다.",
     },
     {
       id: "long-article",
+      label: "본문 증가",
       trigger: "가이드 본문이 두 배로 길어졌습니다.",
       before:
-        "내용이 길어질수록 하이드레이션 대상도 늘어 상호작용 가능해지는 시점이 늦어졌습니다.",
+        "가이드 본문은 정적 HTML로 배포합니다. 검색·복사·피드백만 각각 JavaScript로 시작합니다.",
       impactPoint:
-        "본문은 정적이므로 하이드레이션 대상이 아닙니다. 섬 세 개의 비용은 그대로입니다.",
+        "문단만 추가되면 상호작용 코드와 초기화할 섬의 수는 같습니다. HTML 용량과 브라우저의 그리기 비용은 늘어날 수 있습니다.",
       touched: [],
       untouched: [
         { path: "components/islands/", why: "섬은 그대로입니다." },
-        { path: "묶음 크기", why: "변하지 않습니다." },
+        { path: "섬의 JavaScript 번들", why: "본문을 별도로 하이드레이션하지 않습니다." },
       ],
       caveat:
         "전송되는 HTML 자체는 길어집니다. JavaScript 비용은 늘지 않지만 전송량과 브라우저의 그리기 비용은 내용에 비례하므로, '아무 비용도 없다'는 뜻은 아닙니다.",
       condition:
         "본문이 정말 정적일 때 성립합니다. 본문 안에 작은 상호작용을 자꾸 넣으면 섬이 늘어납니다.",
       versus:
-        "페이지 전체가 하나의 앱이었다면 내용이 길어질수록 쓸 수 있게 되는 시점도 늦어졌을 것입니다.",
+        "페이지 전체를 하이드레이션하는 앱에서는 새로 늘어난 문단까지 초기 렌더링과 일치시키는 작업이 생길 수 있습니다.",
     },
     {
       id: "shared-state",
+      label: "필터 공유",
       trigger:
         "검색 섬에서 고른 필터를 피드백 섬에도 반영해 달라는 요청이 왔습니다.",
       before:
-        "하나의 앱이었다면 상태를 위로 올리면 끝나는 일이었습니다.",
+        "검색과 피드백은 각각 독립된 상태를 사용하고, 화면에 보이는 시점에 따라 피드백이 늦게 시작될 수 있습니다.",
       impactPoint:
-        "섬은 서로를 모릅니다. 공용 저장소나 이벤트를 따로 만들어야 하고, 두 섬 모두 그것을 알아야 합니다.",
+        "검색 필터의 최신 값과 변경 이벤트를 공유합니다. 뒤늦게 시작한 피드백 위젯도 초기 값을 읽을 수 있게 합니다.",
       touched: [
         { path: "lib/island-bus.ts", why: "섬 사이 소통 수단을 만듭니다." },
         { path: "components/islands/SearchBox.jsx", why: "값을 내보냅니다." },

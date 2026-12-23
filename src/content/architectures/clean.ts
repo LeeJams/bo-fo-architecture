@@ -156,10 +156,13 @@ public class Order {
   ],
 
   diagram: {
+    runtimeHeading: "입력은 주문 규칙으로 모이고 결과는 저장과 화면 표시로 나뉩니다.",
+    dependencyHeading: "저장 구현과 화면 변환기가 안쪽의 계약을 참조합니다.",
     cols: 3,
     rows: 4,
     nodes: [
       {
+        icon: "web",
         id: "web",
         label: "Spring / Express",
         shortLabel: "웹 환경",
@@ -171,6 +174,7 @@ public class Order {
           "가장 바깥 원입니다. Martin은 여기에 '안쪽과 통신하는 글루 코드 말고는 별로 쓸 게 없다'고 했습니다. 웹은 세부사항입니다.",
       },
       {
+        icon: "api",
         id: "controller",
         label: "Controller",
         shortLabel: "컨트롤러",
@@ -182,6 +186,7 @@ public class Order {
           "HTTP 요청을 Request Model로 변환합니다. MVC의 Controller가 이 원에 속한다고 Martin이 명시했습니다. 업무 판단은 하지 않습니다.",
       },
       {
+        icon: "port",
         id: "inport",
         label: "Input Boundary",
         shortLabel: "입력 경계",
@@ -193,6 +198,7 @@ public class Order {
           "유스케이스가 바깥에 제공하는 인터페이스입니다. Controller는 이 인터페이스만 알고 구현 클래스는 모릅니다.",
       },
       {
+        icon: "core",
         id: "usecase",
         label: "CreateOrderUseCase",
         shortLabel: "유스케이스",
@@ -204,6 +210,7 @@ public class Order {
           "애플리케이션 고유의 업무 규칙입니다. 유스케이스의 절차를 조율하고 엔티티를 사용합니다. 이 계층의 변경이 엔티티·DB·UI·프레임워크에 영향을 주지 않아야 합니다.",
       },
       {
+        icon: "order",
         id: "entity",
         label: "Order · OrderLine",
         shortLabel: "주문 모델",
@@ -215,6 +222,7 @@ public class Order {
           "전사적 업무 규칙입니다. 가장 안쪽이고 가장 덜 바뀝니다. 바깥에서 무언가 바뀌어도 이 원은 영향받지 않아야 합니다.",
       },
       {
+        icon: "port",
         id: "outport",
         label: "Output Boundary",
         shortLabel: "출력 경계",
@@ -226,6 +234,7 @@ public class Order {
           "유스케이스가 '필요하다'고 선언한 것입니다. 저장, 알림 같은 요구를 인터페이스로 적어 둡니다. 소유자가 유스케이스 계층이라는 점이 의존 방향을 결정합니다.",
       },
       {
+        icon: "repo",
         id: "gateway",
         label: "OrderGateway 구현",
         shortLabel: "저장 구현",
@@ -237,6 +246,7 @@ public class Order {
           "출력 포트를 구현하고 도메인 ↔ 저장 모델을 변환합니다. Martin은 '이 원보다 안쪽의 어떤 코드도 데이터베이스를 알아서는 안 된다'고 했습니다.",
       },
       {
+        icon: "output",
         id: "presenter",
         label: "Presenter",
         shortLabel: "표현 변환",
@@ -248,6 +258,7 @@ public class Order {
           "유스케이스의 결과를 화면이나 응답에 맞는 View Model로 바꿉니다. 날짜 포맷, 통화 기호, 빈 값 표시 같은 '보여 주기'의 결정이 여기 있습니다. 유스케이스는 이런 것을 모릅니다.",
       },
       {
+        icon: "db",
         id: "db",
         label: "PostgreSQL",
         shortLabel: "DB",
@@ -261,6 +272,7 @@ public class Order {
     ],
     groups: [
       {
+        shortLabel: "정책",
         label: "안쪽 원 (정책)",
         fromCol: 2,
         toCol: 2,
@@ -299,6 +311,8 @@ public class Order {
 
   flow: [
     {
+      action: "요청 모델 변환",
+      trace: [["web", "controller"]],
       id: "c1",
       title: "요청 수신과 Request Model 변환",
       actor: "Controller (Interface Adapters)",
@@ -312,6 +326,8 @@ public class Order {
       highlight: "controller",
     },
     {
+      action: "입력 계약 호출",
+      trace: [["controller", "inport"]],
       id: "c2",
       title: "입력 포트를 통해 유스케이스 진입",
       actor: "Controller → Input Boundary",
@@ -324,6 +340,8 @@ public class Order {
       highlight: "inport",
     },
     {
+      action: "주문 규칙 적용",
+      trace: [["inport", "usecase"], ["usecase", "entity"]],
       id: "c3",
       title: "유스케이스가 엔티티로 규칙을 적용",
       actor: "Use Case → Entities",
@@ -337,6 +355,8 @@ public class Order {
       highlight: "entity",
     },
     {
+      action: "저장 계약 호출",
+      trace: [["usecase", "outport"]],
       id: "c4",
       title: "출력 포트로 저장 요청",
       actor: "Use Case → Output Boundary",
@@ -349,6 +369,8 @@ public class Order {
       highlight: "outport",
     },
     {
+      action: "주문 저장",
+      trace: [["outport", "gateway"], ["gateway", "db"]],
       id: "c5",
       title: "게이트웨이가 실제 저장",
       actor: "Interface Adapters → DB",
@@ -360,6 +382,8 @@ public class Order {
       highlight: "gateway",
     },
     {
+      action: "응답 모델 변환",
+      trace: [["usecase", "presenter"]],
       id: "c6",
       title: "Presenter가 결과를 표현으로 변환",
       actor: "Use Case → Presenter",
@@ -1006,12 +1030,13 @@ module.exports = { createJsonPresenter, createCsvPresenter, createOrderControlle
   changes: [
     {
       id: "framework-upgrade",
+      label: "프레임워크 업그레이드",
       trigger:
         "웹 프레임워크를 메이저 버전으로 올려야 합니다. 어노테이션과 설정 방식이 바뀝니다.",
       before:
         "entity와 usecase 패키지에는 프레임워크 의존이 없고, adapter와 framework 패키지만 프레임워크를 씁니다.",
       impactPoint:
-        "변경은 가장 바깥 두 원에서 시작합니다. Martin의 표현으로 '웹은 세부사항'이므로 세부사항만 바뀝니다.",
+        "프레임워크의 설정과 HTTP 요청·응답에 직접 의존하는 두 바깥 계층부터 점검합니다.",
       touched: [
         {
           path: "framework/SpringConfig.java",
@@ -1045,11 +1070,16 @@ module.exports = { createJsonPresenter, createCsvPresenter, createOrderControlle
     },
     {
       id: "output-format",
+      label: "기기별 응답",
       trigger:
         "웹과 모바일이 서로 다른 응답 데이터를 원합니다. 모바일은 필드가 더 적고, 웹은 상품 썸네일까지 필요합니다.",
-      before: "OrderJsonPresenter 하나가 모든 클라이언트에 같은 JSON을 돌려줍니다.",
-      impactPoint: "Presenter가 둘로 나뉩니다. 유스케이스는 그대로입니다.",
+      before: "OrderJsonPresenter가 모든 기기에 같은 JSON을 보냅니다. 상품 식별자로 기존 이미지 주소를 만들 수 있다고 가정합니다.",
+      impactPoint: "웹에서는 썸네일 주소를 만들고 모바일에서는 필요한 필드만 보냅니다. 두 표현에 필요한 원본 데이터는 같습니다.",
       touched: [
+        {
+          path: "adapter/presenter/OrderJsonPresenter.java",
+          why: "웹 응답에 기존 상품 식별자로 만든 썸네일 주소를 포함합니다.",
+        },
         {
           path: "adapter/presenter/MobileOrderPresenter.java (신규)",
           why: "모바일용 View Model을 만듭니다.",

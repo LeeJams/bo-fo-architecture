@@ -49,6 +49,7 @@ import {
 import { StructureAndFlow } from "@/components/diagram/StructureAndFlow";
 import { ArchitectureIllustration } from "@/components/diagram/illustrations/ArchitectureIllustration";
 import { ChangeSimulator } from "@/components/architecture/ChangeSimulator";
+import { changeExampleLinks } from "@/components/architecture/changeExampleLinks";
 import { CompleteButton } from "@/components/architecture/CompleteButton";
 import {
   PathNav,
@@ -58,6 +59,7 @@ import {
 import { Quiz } from "@/components/architecture/Quiz";
 import { Section } from "@/components/architecture/Section";
 import { TableOfContents } from "@/components/layout/TableOfContents";
+import { topics } from "@/components/layout/topics";
 import { CategoryNav } from "@/components/layout/CategoryNav";
 
 const TOC_ITEMS = [
@@ -85,7 +87,7 @@ const DIFFICULTY_TONE = {
 /**
  * 아키텍처 상세 페이지 본문.
  *
- * 프론트엔드와 백엔드가 같은 12개 절을 쓰므로, 라우트는 얇게 두고 본문은
+ * 프론트엔드와 백엔드가 같은 13개 절을 쓰므로, 라우트는 얇게 두고 본문은
  * 여기 한 곳에 둡니다.
  */
 export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
@@ -124,10 +126,10 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
     },
   );
   const domainLabel = domainOf(arch.domain).label;
-  /** 코드 절의 목차 이름은 그 페이지가 실제로 보여 주는 두 벌을 따릅니다. */
+  /** 코드 예제의 세부 주제는 목차 링크의 부가 설명으로 제공합니다. */
   const toc = TOC_ITEMS.map((item) =>
     item.id === "code"
-      ? { ...item, label: arch.code.tracks.map((t) => t.label).join(" · ") }
+      ? { ...item, hint: arch.code.tracks.map((t) => t.label).join(" · ") }
       : item,
   );
   /** 다른 아키텍처로 가는 주소. 영역이 달라도 맞게 이어집니다. */
@@ -177,12 +179,12 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
   return (
     <div className="mx-auto grid max-w-[90rem] grid-cols-[minmax(0,44rem)] items-start justify-center gap-x-8 px-4 sm:px-6 lg:grid-cols-[14rem_minmax(0,44rem)] xl:grid-cols-[14rem_minmax(0,44rem)_14rem]">
       {/* ── left: category nav ───────────────────────────── */}
-      <aside className="scrollbar-thin sticky top-14 row-span-2 hidden h-[calc(100dvh-3.5rem)] overflow-y-auto py-8 lg:block xl:row-span-1">
-        <CategoryNav domain={arch.domain} />
+      <aside data-nav-scroll="" className="scrollbar-thin sticky top-14 row-span-2 hidden h-[calc(100dvh-3.5rem)] overflow-y-auto py-6 lg:block xl:row-span-1">
+        <CategoryNav domain={arch.domain} topics={topics.filter((item) => item.domain === arch.domain)} />
       </aside>
 
       {/* 키보드로도 긴 본문을 지나기 전에 목차를 열 수 있게 합니다. */}
-      <aside className="scrollbar-thin sticky top-14 z-20 col-start-1 row-start-1 border-b border-border bg-bg/95 backdrop-blur lg:col-start-2 xl:col-start-3 xl:h-[calc(100dvh-3.5rem)] xl:overflow-y-auto xl:border-0 xl:bg-transparent xl:py-10 xl:backdrop-blur-none">
+      <aside data-nav-scroll="" className="scrollbar-thin sticky top-14 z-20 col-start-1 row-start-1 border-b border-border bg-bg/95 backdrop-blur lg:col-start-2 xl:col-start-3 xl:h-[calc(100dvh-3.5rem)] xl:overflow-y-auto xl:border-0 xl:bg-transparent xl:py-6 xl:backdrop-blur-none">
         <TableOfContents items={toc} />
       </aside>
 
@@ -203,7 +205,7 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
 
         {/* ── 6-1 한눈에 이해하기 ───────────────────────── */}
         <header id="overview" className="scroll-mt-8 xl:scroll-mt-0">
-          <h1 className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+          <h1 tabIndex={-1} className="text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
             {arch.title}
           </h1>
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-fg-subtle">
@@ -406,7 +408,7 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
           <Section
             id="diagram"
             title="전체 구조와 요청 흐름"
-            lead="실행 순서와 코드가 다른 모듈을 참조하는 방향을 비교해 보세요. 한 단계가 실패하면 어디까지 영향을 받을까요?"
+            lead="단계를 넘기며 강조된 화살표를 따라가세요. 구성 요소를 누르면 역할과 연결된 모든 경로가 보입니다."
           >
             <StructureAndFlow
               model={arch.diagram}
@@ -500,9 +502,9 @@ export async function ArchitectureDetail({ arch }: { arch: Architecture }) {
           <Section
             id="changes"
             title="요구사항 변경 시뮬레이션"
-            lead="먼저 바꿔야 할 파일과 그대로 둘 파일을 예상해 보세요. 아래 예시와 다르다면 어떤 가정에서 판단이 달라졌는지 확인해 보세요."
+            lead="상황을 선택해 변경할 곳과 그대로 둘 곳을 비교해 보세요. 직접 예측하면 내 선택과 예제의 판단이 어디서 달라지는지 확인할 수 있습니다."
           >
-            <ChangeSimulator scenarios={arch.changes} />
+            <ChangeSimulator scenarios={arch.changes} exampleLinks={changeExampleLinks(arch)} />
           </Section>
 
           {/* ── 6-8 장단점 ──────────────────────────────── */}

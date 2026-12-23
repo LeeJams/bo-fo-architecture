@@ -158,10 +158,13 @@ export const flux: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "디스패처가 한 액션을 모든 저장소에 전달합니다.",
+    dependencyHeading: "각 저장소는 디스패처를 참조하고 서로는 참조하지 않습니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "app",
         id: "view",
         label: "뷰",
         sublabel: "주문 확인 버튼",
@@ -172,6 +175,7 @@ export const flux: Architecture = {
           "사용자 입력을 받습니다. 상태를 고칠 권한이 없고, '무슨 일이 일어났는지'만 말할 수 있습니다. 누가 갱신되어야 하는지도 모릅니다.",
       },
       {
+        icon: "worker",
         id: "creator",
         label: "액션 생성자",
         sublabel: "confirmOrder()",
@@ -182,6 +186,7 @@ export const flux: Architecture = {
           "서버를 부르고, 결과를 액션으로 바꿉니다. 원문은 이것을 디스패처 헬퍼 메서드라 부르며 갱신 주기의 네 번째 부분으로 볼 수 있다고 적습니다.",
       },
       {
+        icon: "event",
         id: "action",
         label: "액션",
         sublabel: "{ type, orderId }",
@@ -192,6 +197,7 @@ export const flux: Architecture = {
           "일어난 일을 담은 평범한 객체입니다. type 으로 무엇인지 알리고, 필요한 데이터를 함께 싣습니다. 명령이 아니라 사실입니다.",
       },
       {
+        icon: "send",
         id: "dispatcher",
         label: "디스패처",
         sublabel: "중앙 허브",
@@ -203,6 +209,7 @@ export const flux: Architecture = {
           "모든 데이터 흐름이 지나는 한 지점입니다. 판단하지 않고 등록된 저장소 전부에 전달하기만 합니다. 중단점을 걸 자리가 여기 하나로 정해집니다.",
       },
       {
+        icon: "order",
         id: "store-order",
         label: "주문 저장소",
         shortLabel: "주문 저장소",
@@ -214,6 +221,7 @@ export const flux: Architecture = {
           "자기 상태를 고칠 수 있는 유일한 주체입니다. 같은 액션을 받아도 다른 저장소와 무관하게 자기 몫만 처리합니다.",
       },
       {
+        icon: "tag",
         id: "store-badge",
         label: "배지 저장소",
         shortLabel: "배지 저장소",
@@ -225,6 +233,7 @@ export const flux: Architecture = {
           "같은 액션을 받아 숫자를 줄입니다. 주문 저장소가 알려 주는 것이 아니라 액션을 직접 받습니다 — 그래서 둘 사이에 호출 관계가 없습니다.",
       },
       {
+        icon: "stat",
         id: "store-summary",
         label: "집계 저장소",
         shortLabel: "집계 저장소",
@@ -236,6 +245,7 @@ export const flux: Architecture = {
           "역시 같은 액션을 받습니다. 새 저장소를 더해도 액션을 보내는 쪽은 고칠 것이 없습니다.",
       },
       {
+        icon: "bell",
         id: "controller-view",
         label: "컨트롤러-뷰",
         shortLabel: "상태 구독",
@@ -247,6 +257,7 @@ export const flux: Architecture = {
           "저장소의 변경 알림을 듣고 값을 읽어 아래로 내려보냅니다. 원문은 트리 깊은 곳에 컨트롤러-뷰를 여럿 두면 단일한 데이터 흐름을 해칠 수 있다고 경고합니다.",
       },
       {
+        icon: "sync",
         id: "rerender",
         label: "다시 그리기",
         sublabel: "화면 전체가 같은 사실을 반영",
@@ -286,6 +297,7 @@ export const flux: Architecture = {
       "저장소도 액션 생성자도 모두 디스패처만 import 합니다. 저장소끼리는 서로를 모릅니다 — 배지 저장소가 주문 저장소를 import 하는 줄이 생기면 그 순간 연쇄 갱신의 첫 고리가 만들어집니다. 뷰는 저장소를 읽지만 고치지 못합니다. 읽기 경로와 쓰기 경로가 서로 다른 파일을 지나는 것이 이 패턴의 핵심입니다.",
     groups: [
       {
+        shortLabel: "액션 전달",
         label: "쓰기 경로 — 한 방향",
         fromCol: 0,
         toCol: 3,
@@ -294,6 +306,7 @@ export const flux: Architecture = {
         tone: "core",
       },
       {
+        shortLabel: "저장소",
         label: "상태를 가진 쪽",
         fromCol: 0,
         toCol: 2,
@@ -308,6 +321,8 @@ export const flux: Architecture = {
 
   flow: [
     {
+      action: "주문 확인 클릭",
+      trace: [["view", "creator"]],
       id: "click",
       title: "사용자가 주문 확인을 누릅니다",
       actor: "뷰",
@@ -319,6 +334,8 @@ export const flux: Architecture = {
       highlight: "view",
     },
     {
+      action: "서버 결과로 액션 생성",
+      trace: [["creator", "action"]],
       id: "side-effect",
       title: "액션 생성자가 서버를 부릅니다",
       actor: "액션 생성자",
@@ -330,6 +347,8 @@ export const flux: Architecture = {
       highlight: "creator",
     },
     {
+      action: "액션을 모든 저장소에 전달",
+      trace: [["action", "dispatcher"], ["dispatcher", "store-order"], ["dispatcher", "store-badge"], ["dispatcher", "store-summary"]],
       id: "dispatch",
       title: "디스패처가 모든 저장소에 전달합니다",
       actor: "디스패처",
@@ -341,6 +360,8 @@ export const flux: Architecture = {
       highlight: "dispatcher",
     },
     {
+      action: "각 저장소의 상태 변경",
+      trace: [],
       id: "stores",
       title: "저장소들이 각자 자기 상태를 고칩니다",
       actor: "주문 · 배지 · 집계 저장소",
@@ -352,6 +373,8 @@ export const flux: Architecture = {
       highlight: "store-order",
     },
     {
+      action: "변경 사실을 구독자에게 알림",
+      trace: [["store-order", "controller-view"], ["store-badge", "controller-view"], ["store-summary", "controller-view"]],
       id: "emit",
       title: "저장소가 바뀌었다고 알립니다",
       actor: "저장소",
@@ -363,6 +386,8 @@ export const flux: Architecture = {
       highlight: "store-badge",
     },
     {
+      action: "새 상태로 화면 갱신",
+      trace: [["controller-view", "rerender"]],
       id: "rerender",
       title: "컨트롤러-뷰가 읽어서 다시 그립니다",
       actor: "컨트롤러-뷰",
@@ -751,12 +776,13 @@ export function ConfirmOrderButton({ orderId }) {
   changes: [
     {
       id: "new-store",
+      label: "처리 건수 표시",
       trigger:
         "주문을 확인하면 '오늘 처리한 건수' 위젯도 함께 올라가야 합니다.",
       before:
-        "갱신해야 할 화면이 늘 때마다 버튼의 핸들러에 줄을 더했습니다. 주문을 확인하는 입구가 넷이라 네 곳을 모두 고쳐야 했습니다.",
+        "주문을 확인하면 디스패처가 ORDER_CONFIRMED를 전달합니다. 주문 목록과 미확인 배지가 이 액션을 구독합니다.",
       impactPoint:
-        "새 저장소를 만들어 디스패처에 등록합니다. 액션을 보내는 쪽은 한 줄도 고치지 않습니다.",
+        "오늘의 처리 건수를 관리하는 저장소를 등록하고 페이지에서 구독합니다.",
       touched: [
         {
           path: "stores/todayCountStore.js",
@@ -781,20 +807,17 @@ export function ConfirmOrderButton({ orderId }) {
     },
     {
       id: "new-entry",
+      label: "일괄 확인",
       trigger: "주문 목록에서 체크한 여러 건을 한 번에 확인하는 기능이 생깁니다.",
       before:
-        "확인 로직이 버튼 컴포넌트 안에 있어서, 일괄 처리에서 그대로 쓸 수 없었습니다.",
+        "현재 액션 생성자는 주문 한 건을 확인합니다. 일괄 확인 API는 성공한 주문과 실패한 주문을 구분해 반환합니다.",
       impactPoint:
-        "같은 액션 생성자를 반복해서 부르거나, 여러 건을 담은 액션을 하나 더 만듭니다. 저장소는 그 액션에 반응하면 됩니다.",
+        "일괄 요청과 결과를 나타내는 액션을 추가하고, 성공한 주문에 한해 목록과 배지를 갱신합니다.",
       touched: [
-        {
-          path: "actions/orderActions.js",
-          why: "confirmOrders(ids) 를 더하거나 기존 함수를 반복 호출합니다.",
-        },
-        {
-          path: "stores/*.js",
-          why: "여러 건 액션을 쓸 경우 그 type 에 대한 처리를 더합니다.",
-        },
+        { path: "pages/OrderListPage.jsx", why: "선택한 주문 ID를 모아 일괄 확인을 요청합니다." },
+        { path: "actions/actionTypes.js", why: "일괄 확인의 요청·성공·실패를 나타내는 액션을 정의합니다." },
+        { path: "actions/orderActions.js", why: "일괄 API를 호출하고 결과를 디스패처에 전달합니다." },
+        { path: "stores/*.js", why: "성공한 주문만 확인 처리하고 실패한 항목은 다시 시도할 수 있게 둡니다." },
       ],
       untouched: [
         {
@@ -804,7 +827,7 @@ export function ConfirmOrderButton({ orderId }) {
         { path: "dispatcher.js", why: "전달만 하므로 액션 종류와 무관합니다." },
       ],
       caveat:
-        "한 건씩 여러 번 보내면 저장소가 그 횟수만큼 알림을 내고 화면도 그만큼 다시 그려집니다. 건수가 많으면 여러 건을 한 액션으로 묶는 편이 낫고, 그 판단이 필요한 지점이 바로 여기입니다.",
+        "여러 건 중 일부만 성공할 수 있습니다. 이미 성공한 주문을 다시 요청하거나 배지 숫자를 두 번 줄이지 않도록 주문 ID별 결과를 구분합니다.",
       condition:
         "'무엇이 일어났는가'를 액션으로 표현해 두었기 때문에 새 입구가 같은 사실을 재사용할 수 있습니다.",
       versus:
@@ -812,13 +835,15 @@ export function ConfirmOrderButton({ orderId }) {
     },
     {
       id: "to-redux",
+      label: "스토어 통합",
       trigger: "저장소가 열 개를 넘고, 상태를 통째로 들여다보기 어려워집니다.",
       before:
         "저장소마다 자기 알림과 자기 읽기 함수가 있어, 전체 상태를 한 번에 보거나 기록해 두기 어려웠습니다.",
       impactPoint:
-        "저장소를 하나의 객체 트리로 합치고, 변경을 순수 함수로 제한하면 중앙 집중 스토어 쪽으로 옮겨갑니다. 액션과 화면은 거의 그대로입니다.",
+        "여러 저장소를 한 상태 트리와 리듀서로 통합합니다. 액션을 보내는 곳과 구독하는 곳을 새 스토어에 연결합니다.",
       touched: [
         { path: "stores/", why: "저장소들이 리듀서로 바뀝니다." },
+        { path: "actions/orderActions.js", why: "기존 디스패처 대신 새 스토어에 같은 액션을 전달합니다." },
         { path: "pages/", why: "읽는 방법이 바뀝니다." },
       ],
       untouched: [

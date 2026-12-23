@@ -118,10 +118,13 @@ export const saga: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "배송이 실패하면 결제부터 거꾸로 보상합니다.",
+    dependencyHeading: "조율자가 각 서비스의 계약과 진행 상태를 관리합니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "branch",
         id: "orch",
         label: "사가 오케스트레이터",
         shortLabel: "조율자",
@@ -133,6 +136,7 @@ export const saga: Architecture = {
           "각 단계에 명령을 보내고 결과를 받아 다음을 정합니다. 실패하면 보상 순서를 결정하는 것도 여기입니다. 코레오그래피 방식에서는 이 자리가 없고, 각 서비스가 이벤트를 보고 알아서 움직입니다.",
       },
       {
+        icon: "save",
         id: "state",
         label: "사가 상태",
         shortLabel: "진행 상태",
@@ -144,6 +148,7 @@ export const saga: Architecture = {
           "각 단계의 완료 여부를 기록합니다. 프로세스가 죽어도 이 기록이 있으면 복구할 수 있고, 없으면 '재고는 차감됐는데 결제는 안 된' 상태가 영원히 방치됩니다.",
       },
       {
+        icon: "order",
         id: "s1",
         label: "① 주문 생성",
         shortLabel: "주문 생성",
@@ -155,6 +160,7 @@ export const saga: Architecture = {
           "주문 서비스의 DB에 커밋합니다. 이 시점에 주문은 '처리 중' 상태입니다 — 아직 확정이 아니라는 사실을 상태로 드러내는 것이 중요합니다.",
       },
       {
+        icon: "stock",
         id: "s2",
         label: "② 재고 예약",
         shortLabel: "재고 예약",
@@ -166,6 +172,7 @@ export const saga: Architecture = {
           "재고 서비스의 DB에 커밋합니다. '차감'이 아니라 '예약'인 점이 중요합니다 — 되돌릴 수 있는 형태로 설계하면 보상이 훨씬 안전해집니다.",
       },
       {
+        icon: "money",
         id: "s3",
         label: "③ 결제 승인",
         shortLabel: "결제 승인",
@@ -177,6 +184,7 @@ export const saga: Architecture = {
           "외부 결제사입니다. 우리 트랜잭션에 참여할 수 없고, 승인되면 그것은 이미 일어난 일입니다. 되돌리려면 별도의 취소 요청을 보내야 합니다.",
       },
       {
+        icon: "undo",
         id: "c1",
         label: "① 보상: 주문 취소",
         shortLabel: "주문 취소",
@@ -188,6 +196,7 @@ export const saga: Architecture = {
           "주문을 취소 상태로 바꿉니다. 주문 기록 자체를 지우지 않습니다 — 취소된 주문이 있었다는 사실도 업무적으로 의미가 있습니다.",
       },
       {
+        icon: "undo",
         id: "c2",
         label: "② 보상: 재고 복원",
         shortLabel: "재고 복원",
@@ -199,6 +208,7 @@ export const saga: Architecture = {
           "예약을 해제합니다. 롤백이 아니라 '예약을 취소한다'는 새로운 업무 동작이고, 그 기록도 남습니다.",
       },
       {
+        icon: "undo",
         id: "c3",
         label: "③ 보상: 결제 취소",
         shortLabel: "결제 취소",
@@ -210,6 +220,7 @@ export const saga: Architecture = {
           "가장 어려운 보상입니다. 취소 요청 자체가 실패할 수 있고, 결제사 정책상 즉시 취소가 안 될 수도 있습니다. 보상이 실패하면 어떻게 할지까지 설계해야 합니다.",
       },
       {
+        icon: "bad",
         id: "fail",
         label: "④ 배송 지시 실패",
         shortLabel: "배송 실패",
@@ -223,6 +234,7 @@ export const saga: Architecture = {
     ],
     groups: [
       {
+        shortLabel: "거래 진행",
         label: "정방향 — 각자 커밋",
         fromCol: 1,
         toCol: 3,
@@ -231,6 +243,7 @@ export const saga: Architecture = {
         tone: "domain",
       },
       {
+        shortLabel: "역순 보상",
         label: "보상 — 역순으로 되돌림",
         fromCol: 1,
         toCol: 3,
@@ -265,6 +278,8 @@ export const saga: Architecture = {
 
   flow: [
     {
+      action: "시작 상태 기록",
+      trace: [["orch", "state"]],
       id: "sg1",
       title: "사가를 시작하고 상태를 기록",
       actor: "오케스트레이터",
@@ -276,6 +291,8 @@ export const saga: Architecture = {
       highlight: "state",
     },
     {
+      action: "주문 생성",
+      trace: [["orch", "s1"]],
       id: "sg2",
       title: "주문을 생성하고 커밋",
       actor: "주문 서비스",
@@ -287,6 +304,8 @@ export const saga: Architecture = {
       highlight: "s1",
     },
     {
+      action: "재고 예약",
+      trace: [["s1", "s2"]],
       id: "sg3",
       title: "재고를 예약하고 커밋",
       actor: "재고 서비스",
@@ -298,6 +317,8 @@ export const saga: Architecture = {
       highlight: "s2",
     },
     {
+      action: "결제 승인",
+      trace: [["s2", "s3"]],
       id: "sg4",
       title: "결제를 승인",
       actor: "외부 결제사",
@@ -309,6 +330,8 @@ export const saga: Architecture = {
       highlight: "s3",
     },
     {
+      action: "배송 거절",
+      trace: [["s3", "fail"]],
       id: "sg5",
       title: "배송 지시가 실패",
       actor: "배송 서비스",
@@ -320,6 +343,8 @@ export const saga: Architecture = {
       highlight: "fail",
     },
     {
+      action: "결제 취소부터 역순 실행",
+      trace: [["fail", "c3"], ["c3", "c2"], ["c2", "c1"]],
       id: "sg6",
       title: "보상을 역순으로 실행",
       actor: "오케스트레이터",
@@ -331,6 +356,8 @@ export const saga: Architecture = {
       highlight: "c3",
     },
     {
+      action: "최종 상태 기록",
+      trace: [["orch", "state"]],
       id: "sg7",
       title: "사가를 종료 상태로 기록",
       actor: "오케스트레이터",
@@ -772,11 +799,12 @@ module.exports = { createInventoryService };`,
   changes: [
     {
       id: "add-step",
+      label: "적립금 차감",
       trigger:
         "주문 처리에 '적립금 차감' 단계를 추가해야 합니다. 결제 전에 들어갑니다.",
       before:
         "주문 생성 → 재고 예약 → 결제 승인 → 배송 지시 네 단계입니다.",
-      impactPoint: "단계 목록과 새 보상.",
+      impactPoint: "차감 단계를 넣고 이후 단계가 실패하면 같은 적립금 거래를 취소하도록 보상 동작을 연결합니다.",
       touched: [
         {
           path: "saga/OrderSagaOrchestrator.java",
@@ -802,11 +830,12 @@ module.exports = { createInventoryService };`,
     },
     {
       id: "isolation-anomaly",
+      label: "재고 경합",
       trigger:
         "재고가 1개 남은 상품에 두 고객이 동시에 주문했는데, 둘 다 주문 완료 화면을 보고 나중에 한 명이 취소되었습니다.",
       before:
         "재고 예약이 사가의 두 번째 단계입니다.",
-      impactPoint: "격리성 결여 — 사가의 본질적 성질입니다.",
+      impactPoint: "사용 가능한 재고를 원자적으로 확인·예약하고 사가가 끝나기 전까지 주문을 처리 중으로 표시합니다.",
       touched: [
         {
           path: "inventory/ReserveStockHandler",
@@ -818,10 +847,7 @@ module.exports = { createInventoryService };`,
         },
       ],
       untouched: [
-        {
-          path: "사가 구조 자체",
-          why: "격리성 결여는 구조를 바꿔서 없앨 수 있는 것이 아닙니다.",
-        },
+        { path: "사가의 단계 순서", why: "재고 예약 단계에서 동시성을 제어하므로 기존 실행 순서와 보상 순서를 유지할 수 있습니다." },
       ],
       caveat:
         "이것이 사가에서 가장 중요하고 가장 과소평가되는 문제입니다. 데이터베이스 트랜잭션은 원자성·일관성·격리성·지속성을 보장하지만, 사가는 격리성이 없습니다 — microservices.io도 이 점을 사가의 어려움으로 들며 대응 수단을 써야 한다고 설명합니다. 구체적으로 무슨 뜻이냐면, 사가가 진행되는 동안 각 단계의 결과가 이미 커밋되어 다른 트랜잭션에 보인다는 것입니다. 그래서 ① 아직 확정되지 않은 주문의 재고 차감이 다른 고객에게 보이고 ② 나중에 보상되면 '있었다가 없어진' 데이터가 생기고 ③ 그 사이에 다른 작업이 그 데이터를 읽고 판단할 수 있습니다. 이 문제는 구조로 없앨 수 없고 개별적으로 대응해야 합니다 — 조건부 갱신으로 동시 변경을 막거나, 중간 상태를 명시적으로 표시해 다른 작업이 건드리지 않게 하거나, 읽은 값을 다시 확인하는 식입니다. 어느 것도 완전하지 않습니다.",
@@ -832,11 +858,12 @@ module.exports = { createInventoryService };`,
     },
     {
       id: "compensation-fails",
+      label: "보상 실패",
       trigger:
         "결제 취소 요청이 결제사 정책상 거부되었습니다. 당일 취소만 가능한데 사가가 자정을 넘겼습니다.",
       before:
         "결제 승인 후 배송 단계에서 실패해 보상 중입니다.",
-      impactPoint: "자동으로 해결되지 않는 상황.",
+      impactPoint: "같은 취소 요청을 반복해도 성공할 수 없으므로 자동 재시도를 멈추고 운영자가 조치할 수 있게 합니다.",
       touched: [
         {
           path: "saga/OrderSagaOrchestrator",

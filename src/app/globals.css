@@ -182,6 +182,9 @@
     scroll-padding-top: 5.5rem;
     -webkit-text-size-adjust: 100%;
   }
+  html:has(dialog[data-site-nav][open]) {
+    overflow: hidden;
+  }
   body {
     background-color: var(--bg);
     color: var(--fg);

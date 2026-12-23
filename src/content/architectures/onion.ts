@@ -135,10 +135,13 @@ public class OrderRepository {
   ],
 
   diagram: {
+    runtimeHeading: "UI와 테스트 모두 같은 주문 서비스를 실행합니다.",
+    dependencyHeading: "저장 계약은 안쪽에 있고 DB 구현이 그 계약에 맞춥니다.",
     cols: 4,
     rows: 3,
     nodes: [
       {
+        icon: "web",
         id: "ui",
         label: "UI",
         sublabel: "가장자리",
@@ -149,6 +152,7 @@ public class OrderRepository {
           "컨트롤러와 화면입니다. 어니언의 특징으로, UI는 애플리케이션 서비스를 거치지 않고 도메인 모델이나 리포지토리 인터페이스를 직접 호출할 수도 있습니다. Palermo는 '바깥 계층이 어떤 안쪽 계층이든 직접 호출할 수 있다'고 명시했습니다.",
       },
       {
+        icon: "test",
         id: "tests",
         label: "Tests",
         shortLabel: "테스트",
@@ -160,6 +164,7 @@ public class OrderRepository {
           "Palermo는 테스트를 가장자리에 두고 '애플리케이션 코어가 테스트에 결합되지 않기 때문'이라고 설명했습니다. 테스트는 코어를 알지만 코어는 테스트를 모릅니다.",
       },
       {
+        icon: "repo",
         id: "infra",
         label: "JdbcOrderRepository",
         shortLabel: "DB 구현",
@@ -171,6 +176,7 @@ public class OrderRepository {
           "리포지토리 인터페이스의 구현입니다. Palermo의 정의로 인프라는 '흔한 것이고 애플리케이션에 경쟁 우위를 주지 않는 코드'입니다. 그래서 중심이 아니라 가장자리에 둡니다.",
       },
       {
+        icon: "core",
         id: "appsvc",
         label: "CreateOrderService",
         shortLabel: "주문 처리",
@@ -182,6 +188,7 @@ public class OrderRepository {
           "유스케이스의 절차를 조율합니다. 도메인 모델과 리포지토리 인터페이스만 사용하고, 어느 DB인지는 모릅니다.",
       },
       {
+        icon: "contract",
         id: "repoif",
         label: "OrderRepository",
         shortLabel: "저장 계약",
@@ -193,6 +200,7 @@ public class OrderRepository {
           "Palermo: '도메인 모델을 감싸는 첫 계층에는 보통 객체 저장과 조회 행위를 제공하는 인터페이스가 있다.' 이 인터페이스가 안쪽에 있고 구현이 바깥에 있다는 점이 결합 방향을 중심으로 모읍니다.",
       },
       {
+        icon: "model",
         id: "domain",
         label: "Order · Product",
         shortLabel: "도메인",
@@ -204,6 +212,7 @@ public class OrderRepository {
           "Palermo: '가장 중심에 도메인 모델이 보이며, 이것은 조직에 대한 진실을 모델링하는 상태와 행위의 조합이다.' 아무것도 의존하지 않습니다.",
       },
       {
+        icon: "db",
         id: "db",
         label: "PostgreSQL",
         shortLabel: "DB",
@@ -217,6 +226,7 @@ public class OrderRepository {
     ],
     groups: [
       {
+        shortLabel: "앱 코어",
         label: "애플리케이션 코어 (인프라 없이 빌드 가능)",
         fromCol: 1,
         toCol: 2,
@@ -252,6 +262,8 @@ public class OrderRepository {
 
   flow: [
     {
+      action: "주문 입력 받기",
+      trace: [],
       id: "o1",
       title: "가장자리에서 요청 수신",
       actor: "UI",
@@ -262,6 +274,8 @@ public class OrderRepository {
       highlight: "ui",
     },
     {
+      action: "주문 생성 명령",
+      trace: [["ui", "appsvc"]],
       id: "o2",
       title: "애플리케이션 서비스 호출",
       actor: "UI → 애플리케이션 서비스",
@@ -273,6 +287,8 @@ public class OrderRepository {
       highlight: "appsvc",
     },
     {
+      action: "상품과 재고 판정",
+      trace: [["appsvc", "domain"]],
       id: "o3",
       title: "도메인 모델이 규칙을 판정",
       actor: "애플리케이션 서비스 → 도메인 모델",
@@ -284,6 +300,8 @@ public class OrderRepository {
       highlight: "domain",
     },
     {
+      action: "저장 계약 호출",
+      trace: [["appsvc", "repoif"]],
       id: "o4",
       title: "리포지토리 인터페이스로 저장 요청",
       actor: "애플리케이션 서비스 → 리포지토리 인터페이스",
@@ -295,6 +313,8 @@ public class OrderRepository {
       highlight: "repoif",
     },
     {
+      action: "주문을 SQL로 저장",
+      trace: [["repoif", "infra"], ["infra", "db"]],
       id: "o5",
       title: "인프라가 실제 저장",
       actor: "Infrastructure → DB",
@@ -791,31 +811,23 @@ app.listen(3000, () => console.log('listening on :3000'));`,
   changes: [
     {
       id: "swap-orm",
+      label: "ORM 교체",
       trigger:
-        "ORM을 교체해야 합니다. Palermo의 표현대로 '데이터 접근은 2년쯤마다 바뀌는' 일이 실제로 일어났습니다.",
+        "주문 저장에 쓰던 JDBC 구현을 ORM 기반으로 전환합니다.",
       before:
-        "core가 OrderRepository 인터페이스를 정의하고 infrastructure가 구현합니다. core 모듈의 의존성 목록에는 ORM이 없습니다.",
-      impactPoint: "infrastructure 모듈 안에서 시작하고 끝납니다.",
+        "core에 OrderRepository가 있고, infrastructure의 JdbcOrderRepository가 SQL을 실행합니다.",
+      impactPoint: "주문 저장 계약을 유지하면서 인프라 계층에 ORM 구현을 추가하고 연결 대상을 바꿉니다.",
       touched: [
         {
-          path: "infrastructure/jdbc/JdbcOrderRepository.java",
-          why: "새 ORM API로 다시 씁니다.",
+          path: "infrastructure/orm/OrmOrderRepository.java",
+          why: "기존 JDBC 구현을 대신할 저장소를 만들고 같은 계약으로 테스트합니다.",
         },
-        {
-          path: "infrastructure/jdbc/OrderRow.java",
-          why: "매핑 방식이 바뀝니다.",
-        },
-        { path: "infrastructure/build.gradle", why: "의존성 교체." },
+        { path: "infrastructure/orm/OrderEntity.java", why: "도메인 객체와 저장 모델 사이의 변환을 처리합니다." },
+        { path: "인프라 의존성과 조립 설정", why: "ORM 의존성을 추가하고 새 구현을 주입합니다." },
       ],
       untouched: [
-        {
-          path: "core/** 전체",
-          why: "core 모듈의 의존성 목록에 ORM이 없으므로 빌드 설정이 보장합니다. 눈으로 확인할 필요가 없습니다.",
-        },
-        {
-          path: "web/OrderController.java",
-          why: "core의 인터페이스만 보기 때문입니다.",
-        },
+        { path: "core/**", why: "저장 방식에 따라 정해지는 타입이 계약에 없으면 업무 코드는 그대로 쓸 수 있습니다." },
+        { path: "web/OrderController.java", why: "core의 인터페이스만 보기 때문입니다." },
       ],
       caveat:
         "'core는 전혀 안 바뀐다'가 깨지는 경우가 있습니다. ① ORM마다 트랜잭션·지연 로딩 동작이 달라서, 'save 호출 후 바로 findById하면 보인다' 같은 암묵적 가정에 서비스가 기대고 있었다면 그 가정이 깨집니다. ② 인터페이스에 findAllByStatusOrderByCreatedAt 같은 메서드가 쌓여 있었다면 새 ORM에서 비효율적일 수 있고, 그러면 계약을 다시 설계하게 됩니다. ③ 도메인 모델을 ORM 엔티티로 겸용하고 있었다면 core가 이미 ORM에 묶여 있으므로 이 시나리오 자체가 성립하지 않습니다. 세 번째는 core 모듈만 빌드해 보면 즉시 드러납니다.",
@@ -826,12 +838,13 @@ app.listen(3000, () => console.log('listening on :3000'));`,
     },
     {
       id: "read-path",
+      label: "목록 조회 최적화",
       trigger:
         "주문 목록 조회가 느려졌습니다. 도메인 모델로 재구성하는 비용이 크고, 화면에는 몇 개 필드만 필요합니다.",
       before:
         "모든 조회가 리포지토리를 통해 도메인 Order를 만들고, 서비스가 그것을 화면용으로 변환합니다.",
       impactPoint:
-        "읽기 경로를 중심을 거치지 않고 가장자리에서 처리하도록 바꿉니다. 어니언은 이 변경을 구조적으로 허용합니다.",
+        "목록에 필요한 필드만 읽는 전용 쿼리를 추가합니다. 상태를 변경하는 서비스의 검증은 기존 경로에 남깁니다.",
       touched: [
         {
           path: "infrastructure/query/OrderListQuery.java (신규)",

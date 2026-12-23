@@ -148,10 +148,13 @@ cd ../admin-web
   ],
 
   diagram: {
+    runtimeHeading: "한 저장소에서 함께 바꾸고 영향받은 프로젝트만 빌드합니다.",
+    dependencyHeading: "각 앱이 선언한 패키지 의존성에서 프로젝트 그래프가 만들어집니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "folder",
         id: "repo",
         label: "하나의 저장소",
         shortLabel: "단일 저장소",
@@ -164,6 +167,7 @@ cd ../admin-web
           "monorepo.tools 는 공유 라이브러리의 깨는 변경과 모든 소비자의 수정이 같은 PR 에 담기며 모든 커밋에서 전부가 함께 동작한다고 적습니다.",
       },
       {
+        icon: "app",
         id: "app-a",
         label: "apps/seller-web",
         shortLabel: "판매자 웹",
@@ -175,6 +179,7 @@ cd ../admin-web
           "저장소가 하나여도 배포는 따로입니다. 한 저장소에 있다는 것이 한 덩어리로 나간다는 뜻이 아닙니다.",
       },
       {
+        icon: "app",
         id: "app-b",
         label: "apps/admin-web",
         shortLabel: "관리자 웹",
@@ -186,6 +191,7 @@ cd ../admin-web
           "같은 공용 패키지를 쓰지만 서로를 모릅니다. 프로젝트 사이의 경계는 그대로 남습니다.",
       },
       {
+        icon: "network",
         id: "graph",
         label: "프로젝트 그래프",
         sublabel: "누가 누구를 쓰는가",
@@ -197,6 +203,7 @@ cd ../admin-web
           "선언에서 계산됩니다. Nx 문서는 모든 것이 어떻게 연결되는지 보여 주는 프로젝트 그래프와 태스크 그래프를 만든다고 설명합니다.",
       },
       {
+        icon: "tile",
         id: "pkg-ds",
         label: "packages/design-system",
         shortLabel: "디자인 체계",
@@ -208,6 +215,7 @@ cd ../admin-web
           "monorepo.tools 는 모든 소비자가 같은 저장소에 있으면 버전이 붙은 패키지가 필요 없다고 적습니다.",
       },
       {
+        icon: "contract",
         id: "pkg-types",
         label: "packages/types",
         shortLabel: "공유 타입",
@@ -219,6 +227,7 @@ cd ../admin-web
           "타입이 어긋나는 순간이 커밋 시점에 드러납니다. 배포하고 설치한 뒤가 아니라.",
       },
       {
+        icon: "cache",
         id: "cache",
         label: "캐시 · 영향 분석",
         sublabel: "안 바뀐 것은 안 돌림",
@@ -230,6 +239,8 @@ cd ../admin-web
           "이것이 없으면 저장소가 커질수록 모든 작업이 느려집니다. 도구가 필요해지는 지점이 바로 여기입니다.",
       },
       {
+        shortLabel: "프로젝트 경계와 빌드 관리",
+        icon: "bad",
         id: "cost",
         label: "대가",
         sublabel: "도구 필요 · CI 설계 · 경계가 흐려지기 쉬움",
@@ -260,6 +271,7 @@ cd ../admin-web
       "프로젝트 그래프가 가운데 있습니다. 이것은 사람이 그리는 그림이 아니라 각 워크스페이스의 의존 선언에서 도구가 계산해 내는 것입니다. 그래서 선언이 실제와 다르면 — 선언하지 않은 패키지를 상대 경로로 import 하면 — 그래프가 틀리고, 영향 분석과 캐시가 함께 틀립니다. 겉보기에는 잘 돌아가므로 발견이 아주 늦습니다.",
     groups: [
       {
+        shortLabel: "독립 프로젝트",
         label: "독립적으로 남는 프로젝트들",
         fromCol: 0,
         toCol: 1,
@@ -274,6 +286,8 @@ cd ../admin-web
 
   flow: [
     {
+      action: "두 앱의 공유 패키지 선언",
+      trace: [["app-a", "pkg-ds"], ["app-b", "pkg-ds"], ["app-a", "pkg-types"], ["app-b", "pkg-types"]],
       id: "declare",
       title: "관계를 선언합니다",
       actor: "각 워크스페이스",
@@ -282,9 +296,11 @@ cd ../admin-web
       codeLocation: "apps/*/package.json",
       failure:
         "선언하지 않고 상대 경로로 import 하면 그래프가 틀립니다. 빌드는 되지만 영향 분석과 캐시가 조용히 어긋나며, 그것이 드러나는 것은 '왜 이 테스트가 안 돌았지'를 묻는 사고 이후입니다.",
-      highlight: "graph",
+      highlight: "app-a",
     },
     {
+      action: "관련 변경을 한 커밋에 반영",
+      trace: [["repo", "app-a"], ["repo", "app-b"]],
       id: "change",
       title: "하나의 커밋에서 함께 바꿉니다",
       actor: "개발자",
@@ -296,6 +312,8 @@ cd ../admin-web
       highlight: "repo",
     },
     {
+      action: "영향받는 프로젝트 찾기",
+      trace: [["graph", "cache"]],
       id: "affected",
       title: "영향받는 것만 골라냅니다",
       actor: "도구",
@@ -307,6 +325,8 @@ cd ../admin-web
       highlight: "cache",
     },
     {
+      action: "의존하는 패키지부터 실행",
+      trace: [],
       id: "order",
       title: "올바른 순서로 실행합니다",
       actor: "태스크 실행기",
@@ -318,6 +338,8 @@ cd ../admin-web
       highlight: "graph",
     },
     {
+      action: "입력이 같으면 캐시 사용",
+      trace: [["graph", "cache"]],
       id: "cache",
       title: "같은 입력은 다시 돌리지 않습니다",
       actor: "캐시",
@@ -329,6 +351,8 @@ cd ../admin-web
       highlight: "cache",
     },
     {
+      action: "판매자 웹만 따로 배포",
+      trace: [],
       id: "deploy",
       title: "배포는 여전히 따로입니다",
       actor: "배포 파이프라인",
@@ -597,11 +621,12 @@ export default [
   changes: [
     {
       id: "shared-fix",
+      label: "버튼 접근성",
       trigger: "디자인 시스템의 버튼 접근성 문제를 고칩니다.",
       before:
-        "버전을 올리고 배포하고 두 저장소를 따라다니며 올리느라 사흘이 걸렸고, 그사이 검증되지 않은 조합이 존재했습니다.",
+        "판매자 웹과 관리자 웹이 같은 워크스페이스의 버튼을 사용합니다. 두 앱 모두 아이콘 버튼의 접근 가능한 이름이 빠져 있습니다.",
       impactPoint:
-        "하나의 PR 에서 패키지와 두 앱을 함께 고칩니다. 그 조합이 그 자리에서 검증됩니다.",
+        "공통 버튼에서 접근 가능한 이름을 전달할 수 있게 하고 두 앱의 사용처에 맞는 이름을 지정해 함께 검증합니다.",
       touched: [
         { path: "packages/design-system/", why: "버튼을 고칩니다." },
         { path: "apps/seller-web/", why: "영향받은 부분을 함께 고칩니다." },
@@ -619,6 +644,7 @@ export default [
     },
     {
       id: "ci-slow",
+      label: "CI 시간 단축",
       trigger: "프로젝트가 네 개에서 서른 개로 늘어 CI 가 40분이 됐습니다.",
       before:
         "모든 PR 에서 저장소 전체를 빌드하고 테스트했습니다.",
@@ -640,17 +666,19 @@ export default [
     },
     {
       id: "boundary-erosion",
+      label: "경계 위반",
       trigger:
         "관리자 웹에서 판매자 웹의 컴포넌트를 상대 경로로 가져다 씁니다.",
       before:
-        "저장소가 나뉘어 있을 때는 물리적으로 불가능했습니다.",
+        "두 앱이 같은 저장소에 있어 패키지 의존성을 선언하지 않고도 상대 경로로 소스를 참조할 수 있습니다.",
       impactPoint:
-        "빌드는 성공하지만 그래프가 틀어집니다. 린트 규칙으로 막고, 공유가 필요하면 패키지로 올립니다.",
+        "공용 UI를 공유 패키지로 분리하고 두 앱 모두 패키지 이름으로 참조합니다. 경계를 넘는 상대 경로는 린트에서 검사합니다.",
       touched: [
         { path: "eslint.config.mjs", why: "경계를 넘는 import 를 막습니다." },
+        { path: "packages/design-system/", why: "정말 공유가 필요하면 여기로 옮깁니다." },
         {
-          path: "packages/design-system/",
-          why: "정말 공유가 필요하면 여기로 옮깁니다.",
+          path: "apps/admin-web/ · apps/seller-web/",
+          why: "기존 경로를 새 패키지의 공개 API로 바꾸고 의존성을 선언합니다.",
         },
       ],
       untouched: [

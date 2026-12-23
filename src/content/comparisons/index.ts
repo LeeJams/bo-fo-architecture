@@ -22,6 +22,7 @@ export type Comparability = "same-level" | "partial" | "different-level";
 
 export interface Comparison {
   id: string;
+  question: string;
   /** 목록을 조립할 때 붙습니다. 개별 비교에는 적지 않습니다. */
   domain?: DomainId;
   title: string;
@@ -43,6 +44,7 @@ const BACKEND_COMPARISONS: Comparison[] = [
   // ───────────────────────────────────────────────────────── 1
   {
     id: "layered-vs-hexagonal",
+    question: "DB를 바꾸면 업무 코드까지 고쳐야 할까?",
     title: "레이어드 vs 헥사고날",
     slugs: ["layered", "hexagonal"],
     situation:
@@ -154,6 +156,7 @@ const BACKEND_COMPARISONS: Comparison[] = [
   // ───────────────────────────────────────────────────────── 2
   {
     id: "hexagonal-vs-clean-vs-onion",
+    question: "외부 기술에서 업무 규칙을 어떻게 지킬까?",
     title: "헥사고날 vs 클린 vs 어니언",
     slugs: ["hexagonal", "clean", "onion"],
     situation:
@@ -255,6 +258,7 @@ const BACKEND_COMPARISONS: Comparison[] = [
   // ───────────────────────────────────────────────────────── 3
   {
     id: "layered-vs-vertical-slice",
+    question: "주문 취소를 추가할 때 몇 군데를 고칠까?",
     title: "레이어드 vs 수직 슬라이스",
     slugs: ["layered", "vertical-slice"],
     situation:
@@ -366,6 +370,7 @@ const BACKEND_COMPARISONS: Comparison[] = [
   // ───────────────────────────────────────────────────────── 4
   {
     id: "monolith-vs-modular-vs-microservices",
+    question: "코드 경계와 배포 단위를 함께 나눌까?",
     title: "모놀리스 vs 모듈형 모놀리스 vs 마이크로서비스",
     slugs: ["monolith", "modular-monolith", "microservices"],
     situation:
@@ -500,6 +505,7 @@ const BACKEND_COMPARISONS: Comparison[] = [
   // ───────────────────────────────────────────────────────── 5
   {
     id: "microservices-vs-serverless",
+    question: "서비스 분리와 서버 관리는 어떤 관계일까?",
     title: "마이크로서비스 vs 서버리스",
     slugs: ["microservices", "serverless"],
     situation:
@@ -611,6 +617,7 @@ const BACKEND_COMPARISONS: Comparison[] = [
   // ───────────────────────────────────────────────────────── 6
   {
     id: "event-driven-vs-message-queue",
+    question: "주문 소식을 알릴까, 처리할 일을 맡길까?",
     title: "이벤트 기반 vs 메시지 큐 기반 비동기",
     slugs: ["event-driven", "message-queue"],
     situation:
@@ -722,6 +729,7 @@ const BACKEND_COMPARISONS: Comparison[] = [
   // ───────────────────────────────────────────────────────── 7
   {
     id: "cqrs-vs-event-sourcing",
+    question: "빠른 조회와 변경 이력에 각각 무엇이 필요할까?",
     title: "CQRS vs 이벤트 소싱",
     slugs: ["cqrs", "event-sourcing"],
     situation:
@@ -826,6 +834,7 @@ const BACKEND_COMPARISONS: Comparison[] = [
   // ───────────────────────────────────────────────────────── 8
   {
     id: "bff-vs-api-gateway",
+    question: "공통 인증과 화면별 응답은 어디서 처리할까?",
     title: "BFF vs API 게이트웨이",
     slugs: ["bff", "api-gateway"],
     situation:
@@ -929,6 +938,7 @@ const BACKEND_COMPARISONS: Comparison[] = [
   // ───────────────────────────────────────────────────────── 9
   {
     id: "layered-vs-three-tier",
+    question: "코드를 세 층으로 나누면 서버도 세 대일까?",
     title: "레이어드 vs 3계층 (N-티어)",
     slugs: ["layered", "three-tier"],
     situation:
@@ -1016,6 +1026,7 @@ const BACKEND_COMPARISONS: Comparison[] = [
   // ───────────────────────────────────────────────────────── 10
   {
     id: "event-driven-vs-microservices",
+    question: "서비스를 나누면 꼭 이벤트를 써야 할까?",
     title: "이벤트 기반 vs 마이크로서비스",
     slugs: ["event-driven", "microservices"],
     situation:

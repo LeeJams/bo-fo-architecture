@@ -158,10 +158,13 @@ function recomputeAll() {
   ],
 
   diagram: {
+    runtimeHeading: "값이 바뀌면 그 값을 읽었던 계산과 화면만 갱신합니다.",
+    dependencyHeading: "값을 읽는 순간 의존 관계가 생깁니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "order",
         id: "orders",
         label: "orders",
         shortLabel: "주문",
@@ -173,6 +176,7 @@ function recomputeAll() {
           "읽기와 쓰기가 가로채지는 값입니다. 읽히면 읽은 쪽을 기억하고, 바뀌면 그들에게 알립니다.",
       },
       {
+        icon: "filter",
         id: "filters",
         label: "filters",
         shortLabel: "필터",
@@ -184,6 +188,7 @@ function recomputeAll() {
           "역시 출발점입니다. 이 둘 말고는 아무것도 직접 쓰이지 않습니다 — 나머지는 전부 계산된 값입니다.",
       },
       {
+        icon: "network",
         id: "track",
         label: "의존 추적",
         sublabel: "읽는 순간 연결",
@@ -195,6 +200,7 @@ function recomputeAll() {
           "'누가 이 값을 읽었는가'를 실행 중에 기록합니다. 손으로 적는 연결이 아니므로 빠뜨릴 수가 없습니다. Vue 문서는 이 시스템이 주로 런타임 기반이라고 밝힙니다.",
       },
       {
+        icon: "list",
         id: "visible",
         label: "걸러진 목록",
         sublabel: "computed",
@@ -206,6 +212,7 @@ function recomputeAll() {
           "orders 와 filters 를 읽습니다. 그 읽기가 곧 의존 선언이고, 따로 적는 곳이 없습니다.",
       },
       {
+        icon: "money",
         id: "total",
         label: "합계 금액",
         sublabel: "computed",
@@ -216,6 +223,7 @@ function recomputeAll() {
           "걸러진 목록만 읽습니다. 필터가 바뀌어도 걸러진 결과가 같으면 다시 계산되지 않습니다.",
       },
       {
+        icon: "rules",
         id: "warn",
         label: "경고 여부",
         sublabel: "computed",
@@ -226,6 +234,7 @@ function recomputeAll() {
           "합계만 읽습니다. 사슬의 끝이고, 앞의 두 단계가 바뀌어야만 따라옵니다. 이 연결을 사람이 적지 않는다는 것이 핵심입니다.",
       },
       {
+        icon: "table",
         id: "table",
         label: "표 그리기",
         shortLabel: "표 렌더링",
@@ -238,6 +247,7 @@ function recomputeAll() {
           "걸러진 목록을 읽습니다. Vue 문서는 각 컴포넌트 인스턴스가 화면을 그리고 갱신하기 위한 반응형 이펙트를 만든다고 설명합니다.",
       },
       {
+        icon: "bell",
         id: "banner",
         label: "경고 띠 그리기",
         shortLabel: "경고 표시",
@@ -250,6 +260,7 @@ function recomputeAll() {
           "경고 여부만 읽습니다. 주문이 추가돼도 경고가 그대로면 이 부분은 다시 그려지지 않습니다.",
       },
       {
+        icon: "branch",
         id: "cond",
         label: "조건부로 읽으면 연결도 조건부",
         shortLabel: "조건부 의존 관계",
@@ -285,6 +296,7 @@ function recomputeAll() {
       "import 관계가 아니라 '읽기'로 생기는 연결이라는 점이 특이합니다. 파일 어디에도 '합계가 걸러진 목록에 의존한다'고 적혀 있지 않고, 합계를 계산하는 식이 목록을 읽는다는 사실만 있습니다. 덕분에 연결을 빠뜨릴 수 없지만, 동시에 정적 분석으로는 전체 그래프를 알 수 없습니다 — 실행해 봐야 알 수 있습니다.",
     groups: [
       {
+        shortLabel: "원본",
         label: "직접 쓰는 값",
         fromCol: 0,
         toCol: 1,
@@ -293,6 +305,7 @@ function recomputeAll() {
         tone: "store",
       },
       {
+        shortLabel: "계산된 값",
         label: "계산되는 값 — 사슬",
         fromCol: 0,
         toCol: 3,
@@ -307,6 +320,8 @@ function recomputeAll() {
 
   flow: [
     {
+      action: "걸러진 주문의 합계 정의",
+      trace: [["visible", "total"]],
       id: "declare",
       title: "관계를 식으로 적습니다",
       actor: "개발자",
@@ -318,6 +333,8 @@ function recomputeAll() {
       highlight: "total",
     },
     {
+      action: "계산에 쓰인 값 기록",
+      trace: [["orders", "track"], ["filters", "track"], ["track", "visible"]],
       id: "first-run",
       title: "처음 읽힐 때 연결이 만들어집니다",
       actor: "의존 추적",
@@ -329,6 +346,8 @@ function recomputeAll() {
       highlight: "track",
     },
     {
+      action: "원본 주문 변경",
+      trace: [],
       id: "write",
       title: "출발점 값을 바꿉니다",
       actor: "주문 추가 · 필터 변경",
@@ -340,6 +359,8 @@ function recomputeAll() {
       highlight: "orders",
     },
     {
+      action: "목록 다시 계산",
+      trace: [["orders", "track"], ["track", "visible"]],
       id: "propagate",
       title: "읽었던 쪽만 낡은 것이 됩니다",
       actor: "의존 추적",
@@ -351,6 +372,8 @@ function recomputeAll() {
       highlight: "visible",
     },
     {
+      action: "합계가 바뀌면 경고 재판정",
+      trace: [["visible", "total"], ["total", "warn"]],
       id: "stop",
       title: "값이 실제로 달라졌을 때만 더 갑니다",
       actor: "파생 값",
@@ -362,6 +385,8 @@ function recomputeAll() {
       highlight: "warn",
     },
     {
+      action: "바뀐 값을 읽는 화면만 갱신",
+      trace: [["visible", "table"], ["warn", "banner"]],
       id: "render",
       title: "낡아진 것을 읽는 쪽만 다시 실행됩니다",
       actor: "화면",
@@ -671,11 +696,12 @@ export function persistFilters(statusFilter) {
   changes: [
     {
       id: "new-derived",
+      label: "평균 금액",
       trigger: "'평균 주문 금액'이 추가로 필요합니다.",
       before:
-        "갱신 함수에 한 줄을 더하고, 주문을 바꾸는 다섯 경로가 모두 그 함수를 부르는지 확인해야 했습니다.",
+        "useOrderSummary에서 필터를 통과한 주문과 합계를 계산하고 OrderSummary가 두 값을 읽습니다.",
       impactPoint:
-        "식 하나를 더 선언하면 끝입니다. 언제 다시 계산할지는 적지 않습니다.",
+        "합계를 주문 수로 나누는 계산을 추가합니다. 주문이 없을 때는 평균 대신 빈 상태를 표시합니다.",
       touched: [
         {
           path: "composables/useOrderSummary.js",
@@ -699,11 +725,12 @@ export function persistFilters(statusFilter) {
     },
     {
       id: "new-writer",
+      label: "일괄 삭제",
       trigger: "주문을 일괄 삭제하는 새 경로가 생깁니다.",
       before:
-        "새 경로를 만든 사람이 갱신 호출 세 줄을 함께 적어야 했고, 한 줄을 빠뜨려 경고가 남아 있는 버그가 났습니다.",
+        "주문 저장소가 원본 배열을 관리하고 요약 컴포넌트는 그 배열에서 계산한 합계와 경고를 읽습니다. 일괄 처리 화면은 이미 있습니다.",
       impactPoint:
-        "값만 바꿉니다. 파생 값들이 알아서 따라오므로 빠뜨릴 줄 자체가 없습니다.",
+        "저장소에서 삭제에 성공한 주문만 배열에서 제거합니다. 배열을 읽는 계산값도 갱신됩니다.",
       touched: [
         { path: "stores/useOrders.js", why: "배열을 바꾸는 함수를 더합니다." },
       ],
@@ -723,6 +750,7 @@ export function persistFilters(statusFilter) {
     },
     {
       id: "perf",
+      label: "계산 비용",
       trigger: "주문이 늘자 필터를 바꿀 때마다 화면이 눈에 띄게 느려집니다.",
       before:
         "걸러진 목록이 매번 새 배열을 만들고, 그것을 읽는 계산들이 전부 다시 돌았습니다.",

@@ -10,6 +10,8 @@ import type { DomainId } from "@/content/types";
 import { DOMAIN_META } from "@/components/DomainFilter";
 import { useExamRecords } from "@/lib/exam-record";
 import { useHydrated } from "@/lib/use-hydrated";
+import { ConceptStrip } from "@/components/study/ConceptStrip";
+import { scenarios } from "@/content/glossary/illustrations";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -62,6 +64,9 @@ export function ExamIndex({ exams, levels }: { exams: ExamCard[]; levels: ExamLe
                 <p className="mt-2 flex-1 text-[0.9375rem] leading-relaxed text-fg-muted">
                   {e.subtitle}
                 </p>
+                <div className="mt-4">
+                  <ConceptStrip sketch={scenarios[e.domain]} />
+                </div>
                 <ul className="mt-4 flex flex-wrap gap-2">
                   {(Object.keys(TIER_META) as ExamTier[]).map((t) => (
                     <li key={t}>
@@ -112,7 +117,7 @@ export function ExamIndex({ exams, levels }: { exams: ExamCard[]; levels: ExamLe
           등급별 복습 가이드
         </h2>
         <p className="mb-4 max-w-[44rem] text-[0.875rem] leading-relaxed text-[var(--fg-muted)]">
-          정답률에 따라 다음에 연습할 내용을 추천합니다.
+          {exams[0].count}문항 중 맞힌 개수로 등급과 다음 연습을 확인하세요.
         </p>
 
         <Card asChild>
@@ -121,7 +126,7 @@ export function ExamIndex({ exams, levels }: { exams: ExamCard[]; levels: ExamLe
               <li
                 key={l.grade}
                 className={cn(
-                  "grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-2 gap-y-1 p-4 md:grid-cols-[3rem_9rem_5rem_1fr] md:px-6",
+                  "grid grid-cols-[2.5rem_1fr_auto] items-center gap-x-2 gap-y-1 p-4 md:grid-cols-[3rem_9rem_7rem_1fr] md:px-6",
                   i > 0 && "border-t border-[var(--border)]",
                 )}
               >
@@ -139,7 +144,12 @@ export function ExamIndex({ exams, levels }: { exams: ExamCard[]; levels: ExamLe
                 </span>
                 <span className="text-[0.9375rem] font-semibold">{l.title}</span>
                 <span className="text-sm tabular-nums text-[var(--fg-subtle)]">
-                  {l.min}% 이상
+                  {Math.ceil((l.min * exams[0].count) / 100)}~
+                  {i === 0
+                    ? exams[0].count
+                    : Math.ceil((levels[i - 1].min * exams[0].count) / 100) - 1}
+                  개 정답
+                  <span className="block text-xs">{l.min}% 이상</span>
                 </span>
                 <span className="col-span-full text-sm leading-relaxed text-fg-muted md:col-span-1">
                   {l.taunt}
@@ -173,12 +183,7 @@ export function ExamIndex({ exams, levels }: { exams: ExamCard[]; levels: ExamLe
               </span>
             </div>
           ) : (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setConfirming(true)}
-              className="-ml-3"
-            >
+            <Button variant="ghost" size="sm" onClick={() => setConfirming(true)} className="-ml-3">
               <RotateCcw aria-hidden />
               시험 기록 지우기
             </Button>

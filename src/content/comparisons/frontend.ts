@@ -10,6 +10,7 @@ export const FRONTEND_COMPARISONS: Comparison[] = [
   // ───────────────────────────────────────────────────────── F1
   {
     id: "csr-vs-ssr-vs-static",
+    question: "첫 화면의 HTML은 언제, 어디서 만들까?",
     title: "클라이언트 렌더링 vs 서버 렌더링 vs 정적 렌더링",
     slugs: ["csr-spa", "ssr", "static-rendering"],
     situation:
@@ -134,6 +135,7 @@ export const FRONTEND_COMPARISONS: Comparison[] = [
   // ───────────────────────────────────────────────────────── F2
   {
     id: "state-placement",
+    question: "필터와 주문 목록을 누가 관리할까?",
     title: "상태를 어디에 둘 것인가 — 끌어올리기 vs 중앙 스토어 vs 서버 상태",
     slugs: ["lifting-state", "central-store", "server-state"],
     situation:
@@ -249,6 +251,7 @@ export const FRONTEND_COMPARISONS: Comparison[] = [
   // ───────────────────────────────────────────────────────── F3
   {
     id: "server-components-vs-islands",
+    question: "브라우저에서 실행할 코드를 어떻게 줄일까?",
     title: "서버 컴포넌트 vs 아일랜드",
     slugs: ["server-components", "islands"],
     situation:
@@ -370,6 +373,7 @@ export const FRONTEND_COMPARISONS: Comparison[] = [
   // ───────────────────────────────────────────────────────── F4
   {
     id: "atomic-vs-feature-sliced",
+    question: "버튼을 묶을까, 주문 기능을 묶을까?",
     title: "아토믹 디자인 vs 기능 단위 분할 설계",
     slugs: ["atomic-design", "feature-sliced"],
     situation:
@@ -478,6 +482,7 @@ export const FRONTEND_COMPARISONS: Comparison[] = [
   // ───────────────────────────────────────────────────────── F5
   {
     id: "micro-frontends-vs-monorepo-vs-federation",
+    question: "팀마다 배포하려면 저장소도 나눠야 할까?",
     title: "마이크로 프론트엔드 vs 모노레포 vs 모듈 페더레이션",
     slugs: ["micro-frontends", "monorepo", "module-federation"],
     situation:
@@ -593,6 +598,7 @@ export const FRONTEND_COMPARISONS: Comparison[] = [
   // ───────────────────────────────────────────────────────── F6
   {
     id: "static-vs-isr-vs-streaming",
+    question: "가격이 자주 바뀌고 리뷰가 늦게 뜬다면?",
     title: "정적 렌더링 vs 증분 정적 재생성 vs 스트리밍",
     slugs: ["static-rendering", "incremental-regeneration", "streaming-ssr"],
     situation:

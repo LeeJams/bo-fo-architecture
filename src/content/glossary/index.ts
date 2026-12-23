@@ -32,7 +32,7 @@ const BACKEND_GLOSSARY: GlossaryTerm[] = [
     term: "도메인",
     english: "Domain",
     plain:
-      "소프트웨어가 다루는 '업무 영역' 그 자체입니다. 기술이 아니라 사람들이 실제로 하는 일을 가리킵니다.",
+      "소프트웨어가 다루는 업무 영역입니다. 주문 관리에서는 접수부터 취소까지의 업무와 규칙이 여기에 속합니다.",
     oms: "주문 관리 시스템의 도메인은 '주문'입니다. 주문이 언제 생기고, 어떤 상태를 거치고, 언제 취소할 수 있는지에 관한 규칙 전부가 도메인에 속합니다. PostgreSQL을 쓰는지 MySQL을 쓰는지는 도메인이 아닙니다.",
     related: [
       { slug: "ddd", label: "도메인 주도 설계 기반 구조" },
@@ -44,7 +44,7 @@ const BACKEND_GLOSSARY: GlossaryTerm[] = [
     term: "도메인 모델",
     english: "Domain Model",
     plain:
-      "업무 영역의 개념과 규칙을 코드로 옮긴 객체들의 집합입니다. 데이터뿐 아니라 행위도 함께 가집니다.",
+      "업무 개념과 규칙을 코드로 표현한 모델입니다. 주문이 어떤 값을 가지고 언제 확정될 수 있는지 함께 표현합니다.",
     oms: "Order 클래스가 '확정된 주문은 다시 확정할 수 없다'는 규칙을 confirm() 메서드 안에 가지고 있다면, Order는 도메인 모델입니다. 반대로 getter와 setter만 있고 모든 규칙이 Service에 있다면 그건 빈약한 도메인 모델입니다.",
     related: [
       { slug: "onion", label: "어니언 아키텍처" },
@@ -123,7 +123,7 @@ const BACKEND_GLOSSARY: GlossaryTerm[] = [
     term: "포트",
     english: "Port",
     plain:
-      "애플리케이션이 바깥 세계와 나누는 '대화의 종류'를 나타내는 인터페이스입니다. Cockburn은 포트를 '목적이 있는 대화를 식별하는 것'이라고 했습니다.",
+      "애플리케이션이 외부와 주고받을 수 있는 작업을 정의한 계약입니다. 입력 포트는 앱이 제공하는 기능을, 출력 포트는 앱에 필요한 외부 기능을 정합니다.",
     oms: "'주문을 접수한다'는 들어오는 쪽 포트이고, '주문을 저장한다'는 나가는 쪽 포트입니다. HTTP인지 메시지 큐인지, PostgreSQL인지 Mongo인지는 포트가 아니라 어댑터의 문제입니다.",
     related: [{ slug: "hexagonal", label: "헥사고날 아키텍처" }],
     notToConfuse:
@@ -146,7 +146,7 @@ const BACKEND_GLOSSARY: GlossaryTerm[] = [
     term: "인바운드",
     english: "Inbound / Driving",
     plain:
-      "바깥에서 애플리케이션을 '불러 쓰는' 방향입니다. Cockburn은 이쪽을 주요(primary) 또는 구동(driving) 측이라 부르고 보통 왼쪽이나 위쪽에 그립니다.",
+      "사용자나 외부 시스템이 애플리케이션의 기능을 호출하는 방향입니다.",
     oms: "쇼핑몰의 HTTP 호출, 운영자의 관리 화면, 야간 배치 스크립트가 전부 인바운드입니다. 전부 다른 어댑터지만 같은 유스케이스를 호출합니다.",
     related: [{ slug: "hexagonal", label: "헥사고날 아키텍처" }],
   },
@@ -155,7 +155,7 @@ const BACKEND_GLOSSARY: GlossaryTerm[] = [
     term: "아웃바운드",
     english: "Outbound / Driven",
     plain:
-      "애플리케이션이 바깥의 무언가를 '불러 쓰는' 방향입니다. 피구동(driven) 측이라고도 하며 보통 오른쪽이나 아래쪽에 그립니다.",
+      "애플리케이션이 데이터를 저장하거나 알림을 보내려고 외부 기능을 호출하는 방향입니다.",
     oms: "DB에 저장하기, 알림 서버 호출하기, 택배사 API 부르기가 아웃바운드입니다. 이쪽 인터페이스는 애플리케이션이 소유하고, 구현은 바깥에 둡니다.",
     related: [{ slug: "hexagonal", label: "헥사고날 아키텍처" }],
   },
@@ -293,7 +293,7 @@ const BACKEND_GLOSSARY: GlossaryTerm[] = [
     term: "아웃박스 패턴",
     english: "Transactional Outbox",
     plain:
-      "DB 저장과 메시지 발행을 원자적으로 묶을 수 없는 문제를, 보낼 메시지를 같은 트랜잭션 안에서 DB 테이블에 먼저 기록해 두고 별도 프로세스가 발행하는 방식으로 푸는 패턴입니다.",
+      "업무 데이터와 발행할 메시지를 같은 트랜잭션에 저장합니다. 별도 작업이 이 기록을 읽어 메시지를 발행합니다.",
     oms: "주문을 orders 테이블에 저장하면서 같은 트랜잭션으로 outbox 테이블에 'OrderCreated 발행 필요'를 기록합니다. 커밋되면 둘 다 남고, 롤백되면 둘 다 사라집니다. 릴레이 프로세스가 outbox를 읽어 브로커로 보냅니다.",
     related: [
       { slug: "saga", label: "사가 패턴" },
@@ -313,6 +313,15 @@ const BACKEND_GLOSSARY: GlossaryTerm[] = [
       { slug: "microservices", label: "마이크로서비스 아키텍처" },
       { slug: "event-driven", label: "이벤트 기반 아키텍처" },
     ],
+  },
+  {
+    id: "cqrs",
+    term: "명령과 조회의 분리",
+    english: "CQRS · Command Query Responsibility Segregation",
+    plain: "상태를 바꾸는 명령과 데이터를 읽는 조회에 서로 다른 모델을 씁니다.",
+    oms: "주문 확정은 재고와 결제 조건을 확인하는 주문 모델을 거칩니다. 주문 목록은 화면에 필요한 상품명과 배송 상태를 모아 둔 조회 모델에서 읽습니다.",
+    notToConfuse: "두 모델은 같은 데이터베이스를 쓸 수 있습니다. 저장소를 분리하더라도 읽기와 쓰기에 같은 모델을 쓰면 두 모델을 분리한 효과를 얻기 어렵습니다.",
+    related: [{ slug: "cqrs", label: "CQRS" }, { slug: "event-sourcing", label: "이벤트 소싱" }],
   },
 ];
 

@@ -1,9 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { ArrowRight, Info, Table2, X } from "lucide-react";
-import type { DiagramEdge, DiagramModel, DiagramNode, EdgeKind, NodeKind } from "@/content/types";
+import { ArrowRight, ChevronDown, ScanLine, Table2, X } from "lucide-react";
+import type {
+  DiagramEdge,
+  DiagramModel,
+  DiagramNode,
+  EdgeKind,
+  NodeKind,
+  FlowStep,
+} from "@/content/types";
 import { diagramLayout } from "./diagramLayout";
+import { nodeIcons } from "./nodeIcons";
 import styles from "./diagram.module.css";
 
 const kinds: Record<NodeKind, string> = {
@@ -38,22 +46,48 @@ function relates(edge: DiagramEdge, id?: string) {
 interface Props {
   model: DiagramModel;
   title: string;
-  activeNodeId?: string;
+  step: FlowStep;
+  stepNumber: number;
+  onPause: () => void;
   selected: string | null;
   onSelect: (id: string | null) => void;
   children: React.ReactNode;
 }
 
-export function ArchDiagram({ model, title, activeNodeId, selected, onSelect, children }: Props) {
+export function ArchDiagram({
+  model,
+  title,
+  step,
+  stepNumber,
+  onPause,
+  selected,
+  onSelect,
+  children,
+}: Props) {
+  const [isolated, setIsolated] = React.useState(false);
   const [view, setView] = React.useState<Mode>("runtime");
   const [showTable, setShowTable] = React.useState(false);
   const id = React.useId();
   const nodes = React.useMemo(() => new Map(model.nodes.map((n) => [n.id, n])), [model.nodes]);
   const edges = view === "runtime" ? model.runtimeEdges : model.dependencyEdges;
   const layout = React.useMemo(() => diagramLayout(model, edges), [model, edges]);
-  const current = selected ?? activeNodeId;
+  const current = selected ?? step.highlight;
   const focus = current ? nodes.get(current) : undefined;
-  const related = edges.filter((e) => relates(e, current));
+  const following = view === "runtime" && !selected;
+  const isolatedStep = following && isolated;
+  function isLinked(e: DiagramEdge) {
+    return following
+      ? step.trace.some(([from, to]) => e.from === from && e.to === to)
+      : relates(e, current);
+  }
+  const related = following
+    ? step.trace.flatMap(([from, to]) => edges.filter((e) => e.from === from && e.to === to))
+    : edges.filter(isLinked);
+  const participants = new Set(related.flatMap((e) => [e.from, e.to]));
+  function switchView(mode: Mode) {
+    onPause();
+    setView(mode);
+  }
   const edgeKinds = [...new Set(edges.map((e) => e.kind))];
   const graph = React.useRef<HTMLDivElement>(null);
   const description = React.useRef<HTMLParagraphElement>(null);
@@ -67,7 +101,7 @@ export function ArchDiagram({ model, title, activeNodeId, selected, onSelect, ch
     if (!keys.includes(event.key)) return;
     event.preventDefault();
     const index = event.key === "Home" ? 0 : event.key === "End" ? 1 : view === "runtime" ? 1 : 0;
-    setView(modes[index].id);
+    switchView(modes[index].id);
     event.currentTarget.parentElement?.querySelectorAll("button")[index].focus();
   }
 
@@ -90,7 +124,7 @@ export function ArchDiagram({ model, title, activeNodeId, selected, onSelect, ch
               aria-checked={mode === view}
               tabIndex={mode === view ? 0 : -1}
               onKeyDown={changeView}
-              onClick={() => setView(mode)}
+              onClick={() => switchView(mode)}
             >
               {label}
             </button>
@@ -99,7 +133,10 @@ export function ArchDiagram({ model, title, activeNodeId, selected, onSelect, ch
         <button
           type="button"
           className={styles.tableButton}
-          onClick={() => setShowTable(!showTable)}
+          onClick={() => {
+            onPause();
+            setShowTable(!showTable);
+          }}
           aria-expanded={showTable}
           aria-controls={id}
         >
@@ -107,17 +144,37 @@ export function ArchDiagram({ model, title, activeNodeId, selected, onSelect, ch
           {showTable ? "표 닫기" : "표로 보기"}
         </button>
       </div>
-      <p className={styles.note}>
-        <Info size={16} aria-hidden />
-        <span>{view === "runtime" ? model.runtimeNote : model.dependencyNote}</span>
-      </p>
-      <div className={styles.panel} id={id}>
+      <details className={styles.note} key={view}>
+        <summary>
+          <span>{view === "runtime" ? model.runtimeHeading : model.dependencyHeading}</span>
+          <ChevronDown size={17} aria-hidden />
+        </summary>
+        <p>{view === "runtime" ? model.runtimeNote : model.dependencyNote}</p>
+      </details>
+      <div
+        className={styles.panel}
+        id={id}
+        onKeyDown={(e) => {
+          if (e.key === "Escape" && selected && !showTable) closeDetail();
+        }}
+      >
         {showTable ? (
-          <DiagramTables nodes={nodes} edges={edges} current={current} />
+          <DiagramTables nodes={nodes} edges={edges} current={current} isLinked={isLinked} />
         ) : (
           <div data-diagram={view}>
             <div className={styles.guide}>
-              <span>구성 요소를 눌러 역할과 연결을 확인하세요.</span>
+              {following ? (
+                <button
+                  className={styles.isolate}
+                  type="button"
+                  aria-pressed={isolated}
+                  onClick={() => setIsolated(!isolated)}
+                >
+                  <ScanLine size={16} aria-hidden />이 단계만 보기
+                </button>
+              ) : (
+                <span>{selected ? "선택한 요소의 모든 연결" : "참조하는 쪽 → 참조되는 쪽"}</span>
+              )}
               <div className={styles.key}>
                 {edgeKinds.map((kind) => (
                   <span key={kind} data-kind={kind}>
@@ -142,7 +199,7 @@ export function ArchDiagram({ model, title, activeNodeId, selected, onSelect, ch
                   className={styles.boundary}
                   style={{ ...layout.groups?.[i], ...tone(g.tone) }}
                 >
-                  <span>{String.fromCharCode(65 + i)}</span>
+                  <span title={g.label}>{g.shortLabel}</span>
                 </div>
               ))}
               <svg
@@ -169,14 +226,13 @@ export function ArchDiagram({ model, title, activeNodeId, selected, onSelect, ch
                   ))}
                 </defs>
                 {layout.paths
-                  .toSorted(
-                    (a, b) => Number(relates(a.edge, current)) - Number(relates(b.edge, current)),
-                  )
+                  .toSorted((a, b) => Number(isLinked(a.edge)) - Number(isLinked(b.edge)))
                   .map(({ edge, points }) => {
                     const path = points
                       .map(({ x, y }, i) => (i ? "L" : "M") + x + " " + y)
                       .join(" ");
-                    const active = relates(edge, current);
+                    const active = isLinked(edge);
+                    if (isolatedStep && !active) return null;
                     return (
                       <g
                         key={edge.from + "-" + edge.to}
@@ -184,7 +240,8 @@ export function ArchDiagram({ model, title, activeNodeId, selected, onSelect, ch
                         data-from={edge.from}
                         data-to={edge.to}
                         data-linked={active}
-                        opacity={related.length && !active ? 0.63 : 1}
+                        data-travel={active && following && edge.kind === "async"}
+                        opacity={current && !active ? 0.6 : 1}
                       >
                         <title>{`${nodes.get(edge.from)?.label} → ${nodes.get(edge.to)?.label} · ${edge.label ?? relations[edge.kind]}`}</title>
                         <path
@@ -196,7 +253,7 @@ export function ArchDiagram({ model, title, activeNodeId, selected, onSelect, ch
                         <path
                           d={path}
                           stroke="var(--line)"
-                          strokeWidth={active ? 2.3 : 1.85}
+                          strokeWidth={active ? 3 : 1.8}
                           vectorEffect="non-scaling-stroke"
                           strokeDasharray={
                             edge.kind === "async"
@@ -207,54 +264,86 @@ export function ArchDiagram({ model, title, activeNodeId, selected, onSelect, ch
                           }
                           markerEnd={`url(#${id}${edge.kind})`}
                         />
+                        {active && following && edge.kind !== "async" && (
+                          <path
+                            d={path}
+                            className={styles.travel}
+                            vectorEffect="non-scaling-stroke"
+                          />
+                        )}
                       </g>
                     );
                   })}
               </svg>
-              {model.nodes.map((node, i) => (
-                <button
-                  key={node.id}
-                  type="button"
-                  className={styles.node}
-                  data-node={node.id}
-                  data-active={node.id === current}
-                  data-external={node.kind === "external"}
-                  aria-pressed={selected === node.id}
-                  aria-label={[node.label, node.sublabel].filter(Boolean).join(" · ")}
-                  aria-current={!selected && node.id === activeNodeId ? "step" : undefined}
-                  onClick={() => onSelect(selected === node.id ? null : node.id)}
-                  style={{ ...layout.nodes[i], ...tone(node.kind) }}
-                >
-                  <span className={styles.full}>
-                    {node.label.replace(/([a-z])([A-Z])/g, "$1\u200b$2")}
-                  </span>
-                  <span className={styles.short}>
-                    {(node.shortLabel ?? node.label).replace(
-                      /(게이트|유스)(웨이|케이스)/,
-                      "$1\u200b$2",
+              {model.nodes.map((node, i) => {
+                const Icon = nodeIcons[node.icon];
+                const label = node.shortLabel ?? node.label;
+                const caption =
+                  node.sublabel && node.sublabel.length <= 15
+                    ? node.sublabel
+                    : node.label !== label && node.label.length <= 16 && node.label !== "대가"
+                      ? node.label
+                      : null;
+                const active = node.id === current;
+                return (
+                  <button
+                    key={node.id}
+                    type="button"
+                    className={styles.node}
+                    data-node={node.id}
+                    data-active={active}
+                    data-participant={participants.has(node.id)}
+                    data-muted={isolatedStep && !active && !participants.has(node.id)}
+                    data-icon={node.icon}
+                    data-external={node.kind === "external"}
+                    aria-pressed={selected === node.id}
+                    aria-label={[...new Set([label, node.label, node.sublabel])]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    aria-current={!selected && active ? "step" : undefined}
+                    onClick={() => onSelect(selected === node.id ? null : node.id)}
+                    style={{ ...layout.nodes[i], ...tone(node.kind) }}
+                  >
+                    {following && active && (
+                      <span className={styles.number} aria-hidden>
+                        {stepNumber}
+                      </span>
                     )}
-                  </span>
-                  {node.sublabel && <span className={styles.sub}>{node.sublabel}</span>}
-                </button>
-              ))}
+                    <Icon className={styles.symbol} size={19} aria-hidden />
+                    <span className={styles.label}>
+                      {label.replace(/(게이트|유스|하이드)(웨이|케이스|레이션)/, "$1\u200b$2")}
+                    </span>
+                    {caption && caption !== label && (
+                      <span className={styles.sub} data-compact={caption.length <= 10}>
+                        {caption}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
             <p id={id + "-desc"} className="sr-only">
               {model.altText}
             </p>
-            {model.groups?.length ? (
-              <ul className={styles.groups}>
-                {model.groups.map((g, i) => (
-                  <li key={g.label} style={tone(g.tone)}>
-                    <span>{String.fromCharCode(65 + i)}</span>
-                    {g.label}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
           </div>
         )}
         {children}
-        {!showTable && focus && (
+        {!showTable && focus && following && (
+          <div className={styles.trace} aria-live="polite">
+            {related.length ? (
+              <>
+                <strong>이동 경로</strong>
+                <TracePaths edges={related} nodes={nodes} />
+              </>
+            ) : (
+              <>
+                <strong>{step.actor}</strong>
+                <span>{step.title}</span>
+              </>
+            )}
+          </div>
+        )}
+        {!showTable && focus && !following && (
           <div className={styles.detail} aria-live="polite">
             <div className={styles.name}>
               <span>{selected ? "선택한 요소" : "현재 단계"}</span>
@@ -288,14 +377,45 @@ export function ArchDiagram({ model, title, activeNodeId, selected, onSelect, ch
   );
 }
 
+function TracePaths({ edges, nodes }: { edges: DiagramEdge[]; nodes: Map<string, DiagramNode> }) {
+  // Merge consecutive hops. Keep separate branches in the order of the step.
+  const paths: DiagramEdge[][] = [];
+  for (const edge of edges) {
+    const last = paths.at(-1);
+    if (last?.at(-1)?.to === edge.from) last.push(edge);
+    else paths.push([edge]);
+  }
+  function label(id: string) {
+    const node = nodes.get(id);
+    return node?.shortLabel ?? node?.label;
+  }
+  return (
+    <ul aria-label="이 단계의 이동 경로">
+      {paths.map((path) => (
+        <li key={path[0].from + ">" + path[0].to}>
+          <span>{label(path[0].from)}</span>
+          {path.map((edge) => (
+            <span key={edge.from + ">" + edge.to} data-kind={edge.kind}>
+              <ArrowRight size={16} aria-label="에서" />
+              {label(edge.to)}
+            </span>
+          ))}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function DiagramTables({
   nodes,
   edges,
   current,
+  isLinked,
 }: {
   nodes: Map<string, DiagramNode>;
   edges: DiagramEdge[];
   current?: string;
+  isLinked: (edge: DiagramEdge) => boolean;
 }) {
   return (
     <div className={styles.tables}>
@@ -310,7 +430,7 @@ function DiagramTables({
         </thead>
         <tbody>
           {edges.map((e) => (
-            <tr key={e.from + ">" + e.to} data-linked={relates(e, current)}>
+            <tr key={e.from + ">" + e.to} data-linked={isLinked(e)}>
               <td>{nodes.get(e.from)?.label}</td>
               <td>{nodes.get(e.to)?.label}</td>
               <td>

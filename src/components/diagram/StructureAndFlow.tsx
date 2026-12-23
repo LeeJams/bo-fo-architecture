@@ -9,6 +9,8 @@ import {
   ChevronRight,
   Code2,
   MapPin,
+  Play,
+  Pause,
 } from "lucide-react";
 import type { DiagramModel, FlowStep } from "@/content/types";
 import styles from "./diagram.module.css";
@@ -26,11 +28,40 @@ interface StructureAndFlowProps {
 export function StructureAndFlow({ model, flow, title }: StructureAndFlowProps) {
   const [activeStep, setActiveStep] = React.useState(0);
   const [selected, setSelected] = React.useState<string | null>(null);
+  const [playing, setPlaying] = React.useState(false);
   const step = flow[activeStep];
+  const last = flow.length - 1;
+
+  React.useEffect(() => {
+    if (!playing) return;
+    const timer = window.setTimeout(() => {
+      if (activeStep + 1 === last) setPlaying(false);
+      setActiveStep(activeStep + 1);
+    }, 3500);
+    function pauseWhenHidden() {
+      if (document.hidden) setPlaying(false);
+    }
+    document.addEventListener("visibilitychange", pauseWhenHidden);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", pauseWhenHidden);
+    };
+  }, [activeStep, last, playing]);
+
+  function selectNode(id: string | null) {
+    setPlaying(false);
+    setSelected(id);
+  }
+
+  function togglePlayback() {
+    if (!playing && activeStep === last) setActiveStep(0);
+    setSelected(null);
+    setPlaying(!playing);
+  }
 
   function goTo(index: number) {
     setActiveStep(index);
-    setSelected(null);
+    selectNode(null);
   }
 
   return (
@@ -38,9 +69,11 @@ export function StructureAndFlow({ model, flow, title }: StructureAndFlowProps) 
       <ArchDiagram
         model={model}
         title={title}
-        activeNodeId={step?.highlight}
+        step={step}
+        stepNumber={activeStep + 1}
+        onPause={() => setPlaying(false)}
         selected={selected}
-        onSelect={setSelected}
+        onSelect={selectNode}
       >
         <div className={styles.navigator}>
           <Button
@@ -57,17 +90,19 @@ export function StructureAndFlow({ model, flow, title }: StructureAndFlowProps) 
               <strong>
                 {activeStep + 1}/{flow.length}
               </strong>
-              <span>{step?.title}</span>
+              <span>{step?.action}</span>
               <ChevronDown size={16} />
             </div>
             <select
               aria-label="요청 흐름 단계"
               value={activeStep}
+              onPointerDown={() => setPlaying(false)}
+              onKeyDown={() => setPlaying(false)}
               onChange={(event) => goTo(Number(event.target.value))}
             >
               {flow.map((s, i) => (
                 <option key={s.id} value={i}>
-                  {i + 1}/{flow.length} {s.title}
+                  {i + 1}/{flow.length} {s.action}
                 </option>
               ))}
             </select>
@@ -86,6 +121,18 @@ export function StructureAndFlow({ model, flow, title }: StructureAndFlowProps) 
           >
             <ChevronRight aria-hidden />
           </Button>
+          {last > 0 && (
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label={playing ? "일시정지" : "요청 흐름 재생"}
+              title={playing ? "일시정지" : "요청 흐름 재생"}
+              onClick={togglePlayback}
+            >
+              {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
+            </Button>
+          )}
         </div>
       </ArchDiagram>
       <div>

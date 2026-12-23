@@ -44,10 +44,74 @@ export type NodeKind =
   | "external"
   | "store";
 
+export type DiagramIcon =
+  | "api"
+  | "app"
+  | "bad"
+  | "bell"
+  | "book"
+  | "box"
+  | "branch"
+  | "cache"
+  | "check"
+  | "client"
+  | "clock"
+  | "cloud"
+  | "code"
+  | "config"
+  | "contract"
+  | "core"
+  | "db"
+  | "download"
+  | "edit"
+  | "event"
+  | "eye"
+  | "file"
+  | "filter"
+  | "focus"
+  | "folder"
+  | "glue"
+  | "image"
+  | "list"
+  | "lock"
+  | "mobile"
+  | "model"
+  | "money"
+  | "network"
+  | "order"
+  | "output"
+  | "package"
+  | "port"
+  | "power"
+  | "queue"
+  | "registry"
+  | "repo"
+  | "router"
+  | "rules"
+  | "save"
+  | "search"
+  | "send"
+  | "server"
+  | "ship"
+  | "stat"
+  | "stock"
+  | "sync"
+  | "table"
+  | "tag"
+  | "test"
+  | "tile"
+  | "undo"
+  | "user"
+  | "view"
+  | "web"
+  | "wifi"
+  | "worker";
+
 export interface DiagramNode {
+  icon: DiagramIcon;
   id: string;
   label: string;
-  /** 좁은 화면의 구조도에 쓰는 이름. 상세 설명과 표에는 전체 이름을 유지한다. */
+  /** 구조도에 표시하는 짧은 이름. 상세 설명과 표에는 전체 이름을 유지한다. */
   shortLabel?: string;
   sublabel?: string;
   kind: NodeKind;
@@ -68,6 +132,7 @@ export interface DiagramEdge {
 }
 
 export interface DiagramGroup {
+  shortLabel: string;
   label: string;
   fromCol: number;
   toCol: number;
@@ -77,6 +142,8 @@ export interface DiagramGroup {
 }
 
 export interface DiagramModel {
+  runtimeHeading: string;
+  dependencyHeading: string;
   cols: number;
   rows: number;
   nodes: DiagramNode[];
@@ -94,6 +161,9 @@ export interface DiagramModel {
 /* ── 요청 흐름 ────────────────────────────────────────────── */
 
 export interface FlowStep {
+  action: string;
+  /** 이 단계에서 지나는 실행 경로. 요소 안에서 끝나는 단계는 빈 배열이다. */
+  trace: [from: string, to: string][];
   id: string;
   title: string;
   actor: string;
@@ -214,6 +284,8 @@ export interface CodeWalkthrough {
 
 export interface ChangeScenario {
   id: string;
+  /** 좁은 화면에서도 각 시나리오를 구별할 수 있는 짧은 제목. */
+  label: string;
   trigger: string;
   before: string;
   impactPoint: string;

@@ -146,10 +146,13 @@ export const staticRendering: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "배포 전에 HTML을 만들고 방문 때는 파일을 그대로 보냅니다.",
+    dependencyHeading: "빌드할 때만 원본 콘텐츠와 경로 목록이 필요합니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "book",
         id: "content",
         label: "콘텐츠 원본",
         sublabel: "마크다운 · CMS · DB",
@@ -160,6 +163,7 @@ export const staticRendering: Architecture = {
           "빌드 시점에 읽을 수 있어야 합니다. 요청 시점에만 알 수 있는 값은 여기 들어올 수 없습니다.",
       },
       {
+        icon: "list",
         id: "manifest",
         label: "경로 목록",
         sublabel: "무엇을 만들지",
@@ -170,6 +174,7 @@ export const staticRendering: Architecture = {
           "빌드 시점에 전체 주소를 알아야 합니다. 이 제약이 이 방식의 경계를 정합니다.",
       },
       {
+        icon: "worker",
         id: "build",
         label: "빌드 시점 렌더러",
         shortLabel: "빌드 렌더링",
@@ -182,6 +187,7 @@ export const staticRendering: Architecture = {
           "서버 렌더링과 같은 코드가 돕니다. 다른 것은 '언제' 도는가뿐입니다.",
       },
       {
+        icon: "file",
         id: "files",
         label: "정적 파일",
         sublabel: "HTML + 자산",
@@ -193,6 +199,7 @@ export const staticRendering: Architecture = {
           "그 자체로 완결된 결과물입니다. Next.js 문서는 빌드 시점 프리렌더링의 출력이 런타임 인프라 없이 어떤 CDN 이나 파일 서버에서도 제공될 수 있는 정적 파일이라고 설명합니다.",
       },
       {
+        icon: "cloud",
         id: "cdn",
         label: "CDN · 파일 서버",
         shortLabel: "CDN",
@@ -205,6 +212,7 @@ export const staticRendering: Architecture = {
           "요청 시점에 계산이 없습니다. 응답 시간이 일정하고, 사용자와 가까운 곳에 복사해 두기도 쉽습니다.",
       },
       {
+        icon: "user",
         id: "visitor",
         label: "방문자",
         sublabel: "즉시 내용",
@@ -216,6 +224,7 @@ export const staticRendering: Architecture = {
           "받자마자 내용이 보입니다. 서버 렌더링과 같지만, 서버가 그리는 시간이 빠져 있습니다.",
       },
       {
+        icon: "focus",
         id: "gap",
         label: "미리 만들 수 없는 부분",
         shortLabel: "개인화 영역",
@@ -228,6 +237,7 @@ export const staticRendering: Architecture = {
           "화면이 뜬 뒤 브라우저가 따로 가져오거나, 그 부분만 다른 방식으로 넘깁니다. 모든 방문자에게 같은 HTML 이라는 전제의 뒷면입니다.",
       },
       {
+        icon: "sync",
         id: "rebuild",
         label: "내용이 바뀌면",
         shortLabel: "콘텐츠 변경",
@@ -260,6 +270,7 @@ export const staticRendering: Architecture = {
       "빌드 렌더러가 콘텐츠 원본과 경로 목록을 읽습니다. 요청 쪽에는 의존이 아예 없습니다 — CDN 은 파일을 내줄 뿐 어떤 코드도 부르지 않습니다. 이 '요청 시점 의존 없음'이 운영을 단순하게 만드는 동시에, 요청 시점에만 알 수 있는 값을 전혀 쓸 수 없다는 제약이 됩니다.",
     groups: [
       {
+        shortLabel: "빌드 시점",
         label: "배포 전에 한 번",
         fromCol: 0,
         toCol: 3,
@@ -268,6 +279,7 @@ export const staticRendering: Architecture = {
         tone: "core",
       },
       {
+        shortLabel: "방문 시점",
         label: "요청마다 — 계산 없음",
         fromCol: 0,
         toCol: 3,
@@ -282,6 +294,8 @@ export const staticRendering: Architecture = {
 
   flow: [
     {
+      action: "생성할 URL 목록 수집",
+      trace: [["content", "manifest"]],
       id: "collect",
       title: "만들 경로를 모읍니다",
       actor: "빌드",
@@ -293,6 +307,8 @@ export const staticRendering: Architecture = {
       highlight: "manifest",
     },
     {
+      action: "경로마다 HTML 저장",
+      trace: [["manifest", "build"], ["build", "files"]],
       id: "render",
       title: "경로마다 화면을 그려 파일로 저장합니다",
       actor: "빌드 시점 렌더러",
@@ -304,6 +320,8 @@ export const staticRendering: Architecture = {
       highlight: "build",
     },
     {
+      action: "저장된 정적 파일 확인",
+      trace: [],
       id: "verify",
       title: "만들어진 결과를 확인합니다",
       actor: "빌드",
@@ -315,6 +333,8 @@ export const staticRendering: Architecture = {
       highlight: "files",
     },
     {
+      action: "완성된 파일을 CDN에 배포",
+      trace: [["files", "cdn"]],
       id: "deploy",
       title: "파일을 올립니다",
       actor: "배포",
@@ -326,6 +346,8 @@ export const staticRendering: Architecture = {
       highlight: "cdn",
     },
     {
+      action: "계산 없이 파일 전달",
+      trace: [["cdn", "visitor"]],
       id: "serve",
       title: "요청이 오면 파일을 그대로 보냅니다",
       actor: "CDN",
@@ -337,6 +359,8 @@ export const staticRendering: Architecture = {
       highlight: "visitor",
     },
     {
+      action: "개인화 영역만 추가 조회",
+      trace: [["visitor", "gap"]],
       id: "fill",
       title: "미리 만들 수 없던 부분을 채웁니다",
       actor: "브라우저",
@@ -631,31 +655,33 @@ export function AccountChip() {
   changes: [
     {
       id: "traffic",
+      label: "검색 유입 급증",
       trigger: "검색 유입이 열 배로 늘었습니다.",
       before:
-        "요청마다 서버가 변환했기 때문에 서버를 늘려야 했고, 응답 시간도 함께 흔들렸습니다.",
+        "가이드 본문은 빌드할 때 HTML로 만들어 CDN으로 배포합니다. 현재 전송 용량과 원본 저장소에 여유가 있습니다.",
       impactPoint:
-        "요청 시점에 계산이 없으므로 할 일이 없습니다. CDN 이 파일을 더 많이 내줄 뿐입니다.",
+        "추가 코드 변경 없이 정적 파일을 제공합니다. 캐시 적중률과 전송 비용을 확인합니다.",
       touched: [],
       untouched: [
         { path: "app/guides/[slug]/page.tsx", why: "빌드 시점 코드입니다." },
         { path: "콘텐츠", why: "그대로입니다." },
-        { path: "서버", why: "애초에 요청을 받지 않습니다." },
+        { path: "애플리케이션 서버", why: "페이지를 요청할 때마다 HTML을 생성하지 않습니다." },
       ],
       caveat:
         "전송량 비용은 늘어납니다. 계산 비용이 사라질 뿐 공짜가 되는 것은 아니며, 이미지가 많은 페이지라면 그쪽이 더 큰 비용이 됩니다.",
       condition:
         "모든 방문자에게 같은 내용일 때만 성립합니다. 개인화된 영역이 HTML 안에 있었다면 이 이점이 없습니다.",
       versus:
-        "요청마다 그리는 방식이었다면 서버 대수와 비용이 유입에 비례해 늘었습니다.",
+        "요청마다 서버에서 렌더링한다면 캐시 적중률에 따라 서버 부하와 응답 시간을 함께 점검해야 합니다.",
     },
     {
       id: "many-pages",
+      label: "페이지 증가",
       trigger: "가이드가 80개에서 4,000개로 늘었습니다.",
       before:
         "빌드가 2분이면 끝났고, 오타 하나를 고쳐도 그 2분이면 반영됐습니다.",
       impactPoint:
-        "전체 빌드 시간이 페이지 수에 비례해 늘어납니다. 한 페이지를 고쳐도 전부 다시 만들게 됩니다.",
+        "전체를 매번 다시 만드는 빌드에서 병목을 측정하고, 독립된 페이지 작업은 병렬로 실행하거나 변경분만 빌드합니다.",
       touched: [
         { path: "빌드 설정", why: "병렬화하거나 증분 빌드를 도입합니다." },
       ],
@@ -671,23 +697,21 @@ export function AccountChip() {
     },
     {
       id: "needs-fresh",
+      label: "실시간 공지",
       trigger: "가이드 상단에 '최근 업데이트 공지'를 실시간으로 보여 줘야 합니다.",
       before:
         "모든 내용이 빌드 시점에 고정되어 있어, 공지를 바꾸려면 4,000페이지를 다시 만들어야 했습니다.",
       impactPoint:
-        "그 영역만 브라우저에서 가져오거나, 페이지 단위로 일부만 다시 만드는 방식으로 넘깁니다.",
+        "본문은 정적으로 유지하고, 공지 영역만 브라우저에서 최신 내용을 받아 갱신합니다.",
       touched: [
-        {
-          path: "components/client/NoticeBar.tsx",
-          why: "브라우저에서 가져오는 영역으로 만듭니다.",
-        },
+        { path: "app/components/client/NoticeBar.tsx", why: "공지 데이터를 조회하고 오류와 로딩 상태를 표시합니다." },
+        { path: "app/guides/[slug]/page.tsx", why: "가이드 상단에 공지 컴포넌트를 배치합니다." },
       ],
       untouched: [
-        { path: "app/guides/[slug]/page.tsx", why: "본문은 그대로 정적입니다." },
-        { path: "content/", why: "콘텐츠는 무관합니다." },
+        { path: "content/", why: "가이드 원문과 정적 본문은 그대로 둡니다." },
       ],
       caveat:
-        "브라우저에서 가져오면 그 영역은 검색 엔진에 보이지 않고, 도착 전까지 빈자리입니다. 중요한 내용이라면 그 맞바꿈이 받아들여지지 않을 수 있고, 그때는 페이지 자체를 다시 만드는 쪽 — 일부만 다시 만드는 방식 — 이 답이 됩니다.",
+        "처음 받은 HTML에 최신 공지 내용이 없으므로 스크립트가 동작하지 않으면 보이지 않을 수 있습니다. 반드시 보여야 하는 공지라면 초기 HTML에도 기본 문구를 둡니다.",
       condition:
         "그 영역이 검색이나 첫인상에 중요하지 않을 때 성립합니다.",
       versus:

@@ -171,10 +171,13 @@ export const ddd: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "판매팀이 발행한 주문 이벤트를 각 업무가 자기 방식으로 해석합니다.",
+    dependencyHeading: "각 업무는 다른 팀의 내부 모델 대신 이벤트 계약을 참조합니다.",
     cols: 4,
-    rows: 4,
+    rows: 3,
     nodes: [
       {
+        icon: "order",
         id: "sales",
         label: "Sales Context",
         shortLabel: "판매",
@@ -186,56 +189,61 @@ export const ddd: Architecture = {
           "판매 컨텍스트의 Order입니다. 쿠폰, 할인, 결제 승인을 압니다. 창고나 수수료율은 모릅니다. 이 안에서 '주문 확정'은 결제 승인을 뜻합니다.",
       },
       {
+        icon: "stock",
         id: "inventory",
         label: "Inventory Context",
         shortLabel: "재고",
         sublabel: "Stock · Reservation",
         kind: "domain",
-        col: 1,
+        col: 2,
         row: 0,
         detail:
           "재고 컨텍스트입니다. 여기에는 Order가 아예 없고 Reservation(예약)이 있습니다. 같은 사건을 다른 개념으로 봅니다.",
       },
       {
+        icon: "ship",
         id: "shipping",
         label: "Shipping Context",
         shortLabel: "배송",
         sublabel: "Shipment · Warehouse",
         kind: "domain",
-        col: 1,
-        row: 2,
+        col: 2,
+        row: 1,
         detail:
           "배송 컨텍스트입니다. 여기의 중심 개념은 Shipment이고, 판매 쪽 Order의 쿠폰이나 할인은 알 필요가 없습니다. 필요한 것은 배송지와 품목뿐입니다.",
       },
       {
+        icon: "money",
         id: "settlement",
         label: "Settlement Context",
         shortLabel: "정산",
         sublabel: "SettlementItem",
         kind: "domain",
         col: 2,
-        row: 1,
+        row: 2,
         detail:
           "정산 컨텍스트입니다. 주문을 '정산 대상 항목'으로 봅니다. 여기서 '완료'는 정산 확정을 뜻하며, 판매 쪽 '완료'와 시점이 다릅니다.",
       },
       {
+        icon: "sync",
         id: "acl",
         label: "번역 계층 (ACL)",
         shortLabel: "번역 계층",
         sublabel: "경계의 통역",
         kind: "outbound",
-        col: 2,
-        row: 2,
+        col: 3,
+        row: 1,
         detail:
           "한 컨텍스트의 개념을 다른 컨텍스트의 언어로 옮기는 자리입니다. 여기가 없으면 상류 모델이 하류로 그대로 새어 들어와 경계가 무너집니다. 이 자리가 있다는 것이 '컨텍스트 사이 관계를 명시한다'의 실제 모습입니다.",
       },
       {
+        icon: "event",
         id: "events",
         label: "OrderPlaced 등",
         shortLabel: "도메인 이벤트",
         sublabel: "도메인 이벤트",
         kind: "core",
-        col: 3,
+        col: 1,
         row: 1,
         detail:
           "컨텍스트가 서로의 모델을 참조하지 않고 협력하는 수단입니다. 주의: 이벤트를 발행한다고 이벤트 소싱이 되는 것이 아니고, 이벤트를 쓴다고 반드시 메시지 브로커가 필요한 것도 아닙니다.",
@@ -243,8 +251,9 @@ export const ddd: Architecture = {
     ],
     groups: [
       {
-        label: "각 컨텍스트는 자기 모델과 자기 언어를 가짐",
-        fromCol: 0,
+        shortLabel: "업무 경계",
+        label: "각자 다른 모델을 쓰는 구독 컨텍스트",
+        fromCol: 2,
         toCol: 2,
         fromRow: 0,
         toRow: 2,
@@ -270,11 +279,13 @@ export const ddd: Architecture = {
     dependencyNote:
       "컨텍스트가 서로의 모델 클래스를 import하지 않는다는 점이 핵심입니다. 의존하는 것은 이벤트의 계약(필드 몇 개짜리 단순 구조)이거나 번역 계층입니다. 만약 정산 컨텍스트가 판매 컨텍스트의 Order 클래스를 직접 쓰고 있다면, 폴더를 아무리 나눠도 바운디드 컨텍스트는 존재하지 않습니다. 모델이 경계를 넘는 순간 두 컨텍스트는 하나입니다.",
     altText:
-      "네 개의 바운디드 컨텍스트가 있습니다. 왼쪽에 판매(Order, Coupon), 가운데 위에 재고(Stock, Reservation), 가운데 아래에 배송(Shipment, Warehouse), 오른쪽에 정산(SettlementItem)입니다. 판매가 도메인 이벤트를 발행하고 나머지 셋이 구독합니다. 배송과 정산 사이에는 번역 계층이 있어 한쪽의 개념을 다른 쪽 언어로 옮깁니다. 컨텍스트끼리 모델 클래스를 직접 참조하는 선은 없습니다.",
+      "판매 컨텍스트가 주문 이벤트를 발행하고 오른쪽의 재고·배송·정산 컨텍스트가 구독합니다. 배송에서 정산으로 넘어가는 정보는 번역 계층이 변환합니다. 네 컨텍스트가 서로의 모델 클래스를 직접 참조하지 않습니다.",
   },
 
   flow: [
     {
+      action: "판매 주문 접수",
+      trace: [],
       id: "d1",
       title: "판매 컨텍스트가 주문을 받음",
       actor: "Sales Context",
@@ -286,6 +297,8 @@ export const ddd: Architecture = {
       highlight: "sales",
     },
     {
+      action: "OrderPlaced 발행",
+      trace: [["sales", "events"]],
       id: "d2",
       title: "도메인 이벤트 발행",
       actor: "Sales Context",
@@ -297,6 +310,8 @@ export const ddd: Architecture = {
       highlight: "events",
     },
     {
+      action: "재고 예약",
+      trace: [["events", "inventory"]],
       id: "d3",
       title: "재고 컨텍스트가 자기 개념으로 해석",
       actor: "Inventory Context",
@@ -308,6 +323,8 @@ export const ddd: Architecture = {
       highlight: "inventory",
     },
     {
+      action: "배송 준비",
+      trace: [["events", "shipping"]],
       id: "d4",
       title: "배송 컨텍스트가 Shipment를 만듦",
       actor: "Shipping Context",
@@ -319,6 +336,8 @@ export const ddd: Architecture = {
       highlight: "shipping",
     },
     {
+      action: "배송 정보를 정산 용어로 변환",
+      trace: [["shipping", "acl"], ["acl", "settlement"]],
       id: "d5",
       title: "번역 계층을 거쳐 정산으로",
       actor: "ACL → Settlement Context",
@@ -725,11 +744,12 @@ module.exports = { wire };`,
   changes: [
     {
       id: "settlement-rule",
+      label: "수수료 변경",
       trigger:
         "정산 수수료 규칙이 판매처별로 달라집니다. 정산팀만의 요구입니다.",
       before:
         "정산 컨텍스트가 SettlementItem과 자기 수수료 규칙을 들고 있습니다.",
-      impactPoint: "정산 컨텍스트 내부.",
+      impactPoint: "정산 컨텍스트에서 판매처별 정책을 선택하고 수수료를 계산합니다.",
       touched: [
         {
           path: "contexts/settlement/domain/SettlementItem.java",
@@ -759,12 +779,13 @@ module.exports = { wire };`,
     },
     {
       id: "split-context",
+      label: "정산 서비스 분리",
       trigger:
         "주문량이 늘어 정산 처리가 다른 기능의 성능에 영향을 줍니다. 정산을 별도 서비스로 떼어내려 합니다.",
       before:
         "네 컨텍스트가 하나의 애플리케이션 안에서 인메모리 이벤트 버스로 연결되어 있습니다.",
       impactPoint:
-        "정산 컨텍스트의 경계는 그대로 두고, 이벤트 전달 수단과 데이터 소유만 바꿉니다.",
+        "정산 컨텍스트의 업무 규칙을 유지하면서 이벤트 전달 방식, 데이터 저장소와 배포 구성을 분리합니다.",
       touched: [
         {
           path: "shared/events/EventBus",

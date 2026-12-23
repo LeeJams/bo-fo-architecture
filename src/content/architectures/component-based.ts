@@ -190,10 +190,13 @@ function OrderListPage() {
   ],
 
   diagram: {
+    runtimeHeading: "부모가 값을 내려보내고 자식이 변경을 알립니다.",
+    dependencyHeading: "부모가 필요한 자식 컴포넌트를 불러옵니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "user",
         id: "user",
         label: "사용자",
         sublabel: "클릭 · 입력",
@@ -204,6 +207,7 @@ function OrderListPage() {
           "필터를 바꾸거나 검색어를 칩니다. 이 입력은 가장 가까운 컴포넌트가 받지만, 값을 실제로 바꾸는 것은 그 값을 가진 페이지 컴포넌트입니다.",
       },
       {
+        icon: "app",
         id: "page",
         label: "OrderListPage",
         shortLabel: "주문 목록",
@@ -216,6 +220,7 @@ function OrderListPage() {
           "필터 값과 주문 목록을 가집니다. 이 화면에서 '지금 무엇이 보이는가'를 결정하는 유일한 자리입니다. 자식들은 이 값을 받아서 그릴 뿐입니다.",
       },
       {
+        icon: "cloud",
         id: "api",
         label: "/api/orders",
         shortLabel: "주문 API",
@@ -227,6 +232,7 @@ function OrderListPage() {
           "주문 목록을 돌려줍니다. 컴포넌트 구조와는 무관한 바깥 세계입니다. 어떤 컴포넌트가 이것을 부를지는 설계의 선택입니다.",
       },
       {
+        icon: "filter",
         id: "filters",
         label: "OrderFilters",
         shortLabel: "필터",
@@ -238,6 +244,7 @@ function OrderListPage() {
           "지금 걸린 필터 값을 받아 그리고, 사용자가 바꾸면 콜백을 부릅니다. 자기가 필터 값을 소유하지 않습니다 — 그래서 어느 화면에 놓아도 같습니다.",
       },
       {
+        icon: "table",
         id: "table",
         label: "OrderTable",
         shortLabel: "주문 표",
@@ -250,6 +257,7 @@ function OrderListPage() {
           "주문 배열을 받아 표의 뼈대를 그립니다. 줄 하나가 어떻게 생겼는지는 OrderRow에게 맡깁니다.",
       },
       {
+        icon: "list",
         id: "pager",
         label: "Pagination",
         shortLabel: "쪽 이동",
@@ -261,6 +269,7 @@ function OrderListPage() {
           "현재 쪽 번호와 전체 쪽수를 받아 그립니다. 다음 쪽으로 가는 '행위'는 콜백으로 부모에게 넘깁니다.",
       },
       {
+        icon: "order",
         id: "row",
         label: "OrderRow",
         shortLabel: "주문 행",
@@ -273,6 +282,7 @@ function OrderListPage() {
           "주문 하나를 받아 한 줄로 그립니다. 주문이라는 개념은 알지만, 그 주문이 어디서 왔는지는 모릅니다.",
       },
       {
+        icon: "stock",
         id: "badge",
         label: "StockBadge",
         shortLabel: "재고 배지",
@@ -284,6 +294,7 @@ function OrderListPage() {
           "재고가 모자라는지만 받습니다. 주문도, 상품도 모릅니다. 그래서 주문 상세·알림 목록에서도 그대로 쓸 수 있습니다.",
       },
       {
+        icon: "tag",
         id: "tag",
         label: "StatusTag",
         shortLabel: "상태 태그",
@@ -295,6 +306,7 @@ function OrderListPage() {
           "상태 코드를 한국어 라벨과 색으로 바꿉니다. 상태 코드가 하나 늘면 고칠 곳이 이 파일 하나입니다.",
       },
       {
+        icon: "money",
         id: "money",
         label: "Money",
         shortLabel: "금액",
@@ -334,6 +346,7 @@ function OrderListPage() {
       "import 방향은 언제나 부모에서 자식으로만 갑니다. StockBadge는 OrderRow를 모르고, OrderRow는 OrderTable을 모릅니다. 이 한 방향 덕분에 아래쪽 조각을 다른 화면에 떼어 놓아도 아무것도 따라오지 않습니다. 반대 방향 import가 한 줄이라도 생기면 그 조각은 이 화면 전용이 됩니다.",
     groups: [
       {
+        shortLabel: "상태 관리",
         label: "상태를 가진 층",
         fromCol: 1,
         toCol: 2,
@@ -342,6 +355,7 @@ function OrderListPage() {
         tone: "core",
       },
       {
+        shortLabel: "화면 표시",
         label: "받은 값만 그리는 층",
         fromCol: 0,
         toCol: 3,
@@ -356,6 +370,8 @@ function OrderListPage() {
 
   flow: [
     {
+      action: "주문 목록 불러오기",
+      trace: [["page", "api"], ["api", "page"]],
       id: "mount",
       title: "화면이 처음 열립니다",
       actor: "OrderListPage",
@@ -368,6 +384,8 @@ function OrderListPage() {
       highlight: "page",
     },
     {
+      action: "표에 주문 배열 전달",
+      trace: [["page", "table"]],
       id: "pass-down",
       title: "값이 아래로 내려갑니다",
       actor: "OrderListPage → 자식들",
@@ -380,6 +398,8 @@ function OrderListPage() {
       highlight: "table",
     },
     {
+      action: "주문마다 한 행 생성",
+      trace: [["table", "row"]],
       id: "render-row",
       title: "줄마다 같은 조각이 반복됩니다",
       actor: "OrderTable → OrderRow",
@@ -391,6 +411,8 @@ function OrderListPage() {
       highlight: "row",
     },
     {
+      action: "재고 부족을 배지로 표시",
+      trace: [["row", "badge"]],
       id: "leaf",
       title: "가장 작은 조각이 의미를 모양으로 바꿉니다",
       actor: "StockBadge · StatusTag · Money",
@@ -402,6 +424,8 @@ function OrderListPage() {
       highlight: "badge",
     },
     {
+      action: "필터 변경을 부모에게 알림",
+      trace: [["user", "filters"], ["filters", "page"]],
       id: "event-up",
       title: "사용자가 필터를 바꿉니다",
       actor: "OrderFilters → OrderListPage",
@@ -413,6 +437,8 @@ function OrderListPage() {
       highlight: "filters",
     },
     {
+      action: "새 값으로 화면 갱신",
+      trace: [["page", "filters"], ["page", "table"], ["page", "pager"]],
       id: "rerender",
       title: "바뀐 값이 다시 아래로 흐릅니다",
       actor: "OrderListPage",
@@ -865,11 +891,12 @@ defineProps({ status: { type: String, required: true } });
   changes: [
     {
       id: "badge-everywhere",
+      label: "배지 재사용",
       trigger: "재고 부족 배지를 주문 상세와 알림 목록에도 붙여 주세요.",
       before:
-        "배지가 주문 목록의 테이블 셀 안에 표현식으로만 존재했습니다. 다른 화면에 붙이려면 조건식과 스타일을 복사해야 했습니다.",
+        "목록의 OrderRow는 재고가 부족할 때 공용 StockBadge를 표시합니다. 상세와 알림 화면에도 재고 정보가 있습니다.",
       impactPoint:
-        "StockBadge 가 이미 따로 있으므로, 두 화면에서 import 해서 쓰기만 하면 됩니다.",
+        "두 화면에서 StockBadge를 가져와 재고가 부족할 때 표시합니다.",
       touched: [
         {
           path: "pages/OrderDetailPage.jsx",
@@ -899,11 +926,12 @@ defineProps({ status: { type: String, required: true } });
     },
     {
       id: "new-status",
+      label: "주문 상태 추가",
       trigger: "주문 상태에 '취소 요청'이 추가되었습니다.",
       before:
-        "상태 코드를 한국어로 바꾸는 삼항 연산자가 목록·상세·알림에 각각 있었습니다.",
+        "목록과 상세 화면은 상태 코드를 StatusTag에 넘기고, StatusTag의 LABELS가 문구와 색을 결정합니다.",
       impactPoint:
-        "StatusTag 의 LABELS 표에 한 줄을 더합니다. 그 표를 보는 모든 화면이 함께 바뀝니다.",
+        "새 상태 코드의 한국어 문구와 색을 LABELS에 추가합니다.",
       touched: [
         {
           path: "components/ui/StatusTag.jsx",
@@ -923,10 +951,11 @@ defineProps({ status: { type: String, required: true } });
     },
     {
       id: "virtual-scroll",
+      label: "가상 스크롤",
       trigger: "주문이 한 번에 5,000건까지 조회됩니다. 스크롤이 버벅입니다.",
       before: "orders 배열 전체를 DOM 에 그리고 있었습니다.",
       impactPoint:
-        "OrderTable 안을 가상 스크롤로 바꿉니다. 보이는 줄만 그리도록 바뀌지만, 줄 하나를 그리는 방법은 그대로입니다.",
+        "OrderTable에서 화면에 보이는 행과 앞뒤 일부만 렌더링합니다. OrderRow에 전달하는 주문 형식은 유지합니다.",
       touched: [
         {
           path: "components/order/OrderTable.jsx",

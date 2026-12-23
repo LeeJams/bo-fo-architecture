@@ -150,10 +150,13 @@ export const csrSpa: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "첫 문서를 받은 뒤에는 브라우저가 화면을 교체합니다.",
+    dependencyHeading: "초기 문서가 불러온 JS 안에 라우터와 화면 코드가 있습니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "client",
         id: "browser",
         label: "브라우저",
         sublabel: "첫 요청",
@@ -164,6 +167,7 @@ export const csrSpa: Architecture = {
           "문서를 한 번만 요청합니다. 그 뒤로는 이 문서가 끝까지 유지됩니다.",
       },
       {
+        icon: "file",
         id: "shell",
         label: "껍데기 문서",
         shortLabel: "첫 문서",
@@ -175,6 +179,7 @@ export const csrSpa: Architecture = {
           "내용이 거의 없습니다. 받은 직후의 화면은 비어 있고, 스크립트가 실행되어야 무언가 보입니다.",
       },
       {
+        icon: "package",
         id: "bundle",
         label: "자바스크립트 묶음",
         shortLabel: "JS 묶음",
@@ -187,6 +192,7 @@ export const csrSpa: Architecture = {
           "첫 화면까지의 시간이 여기에 달려 있습니다. web.dev 는 클라이언트 측 JavaScript 가 늘어나면 페이지의 INP 에 영향을 줄 수 있다고 지적합니다.",
       },
       {
+        icon: "router",
         id: "router",
         label: "라우터",
         sublabel: "주소 → 화면",
@@ -198,6 +204,7 @@ export const csrSpa: Architecture = {
           "서버가 아니라 브라우저 안에서 주소를 해석합니다. 뒤로 가기와 앞으로 가기도 여기서 처리합니다.",
       },
       {
+        icon: "app",
         id: "screen",
         label: "화면 컴포넌트",
         shortLabel: "화면 구성",
@@ -210,6 +217,7 @@ export const csrSpa: Architecture = {
           "교체되는 것은 이 부분뿐입니다. 상단 바와 메뉴는 그대로 남습니다.",
       },
       {
+        icon: "cache",
         id: "kept",
         label: "유지되는 것",
         shortLabel: "유지 상태",
@@ -222,6 +230,7 @@ export const csrSpa: Architecture = {
           "문서가 바뀌지 않으므로 메모리에 쌓아 둔 것이 살아남습니다. 이것이 이 방식의 가장 큰 이점입니다.",
       },
       {
+        icon: "cloud",
         id: "api",
         label: "데이터 요청",
         sublabel: "JSON",
@@ -233,6 +242,7 @@ export const csrSpa: Architecture = {
           "HTML 이 아니라 데이터만 오갑니다. 같은 서버가 여러 종류의 클라이언트를 받칠 수 있게 됩니다.",
       },
       {
+        icon: "code",
         id: "own",
         label: "직접 만들게 되는 것",
         shortLabel: "직접 구현하는 기능",
@@ -266,6 +276,7 @@ export const csrSpa: Architecture = {
       "껍데기 문서는 묶음 하나만 가리키고, 그 묶음 안에 라우터와 모든 화면이 들어 있습니다. 이 한 덩어리 구조가 첫 화면까지의 시간을 결정하므로, 실제로는 화면별로 나눠 필요할 때 받아오는 설계가 거의 필수가 됩니다. 데이터 요청은 화면에서만 나가고 라우터는 서버를 모릅니다.",
     groups: [
       {
+        shortLabel: "첫 접속",
         label: "한 번만 일어나는 일",
         fromCol: 0,
         toCol: 3,
@@ -274,6 +285,7 @@ export const csrSpa: Architecture = {
         tone: "inbound",
       },
       {
+        shortLabel: "브라우저 안",
         label: "그 뒤로 계속 브라우저 안에서",
         fromCol: 0,
         toCol: 3,
@@ -288,6 +300,8 @@ export const csrSpa: Architecture = {
 
   flow: [
     {
+      action: "빈 화면 틀 받기",
+      trace: [["browser", "shell"]],
       id: "first",
       title: "껍데기 문서를 받습니다",
       actor: "브라우저",
@@ -299,6 +313,8 @@ export const csrSpa: Architecture = {
       highlight: "shell",
     },
     {
+      action: "JS 묶음 내려받기",
+      trace: [["shell", "bundle"]],
       id: "load-js",
       title: "자바스크립트를 받아 실행합니다",
       actor: "브라우저",
@@ -310,6 +326,8 @@ export const csrSpa: Architecture = {
       highlight: "bundle",
     },
     {
+      action: "주소에 맞는 화면 선택",
+      trace: [["bundle", "router"], ["router", "screen"]],
       id: "mount",
       title: "라우터가 주소를 보고 화면을 고릅니다",
       actor: "라우터",
@@ -321,6 +339,8 @@ export const csrSpa: Architecture = {
       highlight: "router",
     },
     {
+      action: "데이터 요청 후 JSON 반영",
+      trace: [["screen", "api"], ["api", "screen"]],
       id: "fetch",
       title: "화면이 데이터를 요청합니다",
       actor: "화면 컴포넌트",
@@ -332,6 +352,8 @@ export const csrSpa: Architecture = {
       highlight: "api",
     },
     {
+      action: "문서를 유지하며 화면 전환",
+      trace: [["router", "screen"], ["screen", "kept"]],
       id: "navigate",
       title: "화면을 옮깁니다 — 문서는 그대로",
       actor: "라우터",
@@ -343,6 +365,8 @@ export const csrSpa: Architecture = {
       highlight: "screen",
     },
     {
+      action: "스크롤과 초점 직접 관리",
+      trace: [["router", "own"]],
       id: "announce",
       title: "브라우저가 해 주던 일을 대신합니다",
       actor: "앱 코드",
@@ -637,38 +661,38 @@ export function useRouteAnnounce(title) {
   changes: [
     {
       id: "keep-filter",
+      label: "목록 복원",
       trigger: "상세에 갔다 돌아와도 필터와 스크롤이 유지되어야 합니다.",
       before:
-        "문서가 교체되는 방식이라 돌아올 때마다 처음 상태였습니다. 유지하려면 주소나 저장소에 옮겨 두어야 했습니다.",
+        "상세 화면으로 이동하면 목록 컴포넌트가 해제됩니다. 같은 문서 안에서도 지역 상태와 스크롤 위치가 사라질 수 있습니다.",
       impactPoint:
-        "문서가 바뀌지 않으므로 메모리에 그대로 남아 있습니다. 목록 컴포넌트를 떼지 않고 숨기기만 하면 스크롤까지 유지됩니다.",
+        "필터는 URL에서 복원하고 스크롤 위치는 방문 기록별로 저장합니다. 목록 데이터를 표시한 뒤 이전 위치로 이동합니다.",
       touched: [
-        {
-          path: "app/routes.jsx",
-          why: "상세를 목록 위에 겹쳐 띄우거나, 목록을 살려 둡니다.",
-        },
+        { path: "app/router.jsx", why: "목록과 상세 경로를 연결하고 방문 기록별 스크롤 복원을 설정합니다." },
+        { path: "routes/OrderListRoute.jsx", why: "URL에서 필터를 읽고 결과가 준비된 시점에 복원합니다." },
       ],
       untouched: [
         { path: "features/orders/useOrders.js", why: "데이터는 그대로입니다." },
         { path: "server/", why: "서버는 무관합니다." },
       ],
       caveat:
-        "화면을 떼지 않으면 메모리에 계속 남습니다. 화면이 열 개 넘게 쌓이면 그 자체가 비용이 되고, 각 화면이 들고 있는 구독과 타이머도 함께 살아 있습니다. 무엇을 살려 두고 무엇을 뗄지 정해야 합니다.",
+        "목록 순서나 행 높이가 바뀌면 같은 픽셀 위치에도 다른 주문이 보입니다. 정확한 복귀가 필요하면 기준 행의 ID도 함께 기록합니다.",
       condition:
-        "문서가 유지되는 구조에서만 성립합니다. 이 방식이 주는 이점이 가장 분명하게 드러나는 지점입니다.",
+        "필터와 페이지 번호를 URL에 담고 복원 시점을 데이터 로딩과 맞춰야 합니다.",
       versus:
-        "서버가 문서를 교체하는 방식이었다면 필터를 주소에, 스크롤을 저장소에 일일이 옮겨 두고 돌아올 때 복원해야 했습니다.",
+        "여러 문서 사이의 이동에서는 브라우저가 이전 화면을 복원하기도 합니다. SPA에서도 라우터가 어떤 상태를 유지하는지 확인해야 합니다.",
     },
     {
       id: "slow-first",
+      label: "첫 화면 지연",
       trigger: "첫 화면이 보이기까지 너무 오래 걸린다는 지적이 들어옵니다.",
       before:
         "모든 화면의 코드가 한 덩어리였고, 데이터 요청은 그 코드가 실행된 뒤에야 시작됐습니다.",
       impactPoint:
         "화면별로 코드를 나누고, 빈 화면 대신 뼈대를 먼저 보여 줍니다. 그래도 '묶음 → 실행 → 요청 → 응답'이 직렬이라는 구조는 그대로입니다.",
       touched: [
-        { path: "app/routes.jsx", why: "동적 import 로 나눕니다." },
-        { path: "index.html", why: "최소한의 뼈대를 넣습니다." },
+        { path: "app/router.jsx", why: "화면별 동적 import로 필요한 코드부터 불러옵니다." },
+        { path: "public/index.html", why: "초기 로딩 중임을 알리는 최소한의 마크업을 넣습니다." },
       ],
       untouched: [
         { path: "features/", why: "데이터 가져오는 방식은 같습니다." },
@@ -682,28 +706,29 @@ export function useRouteAnnounce(title) {
     },
     {
       id: "to-ssr",
-      trigger: "검색 결과에 주문 상세 페이지가 전혀 잡히지 않습니다.",
+      label: "검색 노출",
+      trigger: "검색 결과에 공개용 주문 상세 예시가 나타나지 않습니다.",
       before:
-        "받은 HTML 이 비어 있어서, 내용은 JavaScript 를 실행해야만 생겼습니다.",
+        "주문 관리 SPA의 공개 데모는 가상 주문으로 구성됩니다. 첫 HTML에는 본문이 없고 실제 주문은 로그인 후에만 볼 수 있습니다.",
       impactPoint:
-        "첫 요청에 대해 서버가 HTML 을 만들어 보내도록 바꿉니다. 화면 컴포넌트는 그대로 쓰되, 실행 환경이 둘이 됩니다.",
+        "공개 데모의 첫 요청에만 본문을 담은 HTML을 제공합니다. 실제 주문 상세는 접근 권한이 있는 사용자에게만 보여 줍니다.",
       touched: [
-        { path: "server/", why: "서버에서 화면을 그리는 경로를 만듭니다." },
+        { path: "server/", why: "공개 데모 요청에 한해 예제 HTML을 반환합니다." },
         {
-          path: "routes/",
-          why: "브라우저 전용 API 를 쓰는 부분을 찾아 고칩니다.",
+          path: "routes/OrderDetailRoute.jsx",
+          why: "브라우저 전용 동작을 분리하고 가상 데이터를 받아 렌더링할 수 있게 합니다.",
         },
+        { path: "app/router.jsx", why: "공개 데모의 초기 렌더링과 브라우저 탐색을 연결합니다." },
       ],
       untouched: [
-        { path: "features/orders/useOrders.js", why: "데이터 가져오기는 공유됩니다." },
-        { path: "app/routes.jsx", why: "경로 정의는 그대로 쓸 수 있습니다." },
+        { path: "features/orders/useOrders.js", why: "실제 주문을 조회하는 경로는 기존 접근 제어를 유지합니다." },
       ],
       caveat:
-        "MDN 은 단일 페이지 앱의 단점으로 검색 엔진 최적화를 듭니다. 다만 옮기는 비용은 작지 않습니다 — window 나 localStorage 를 그리는 중에 읽는 코드는 서버에서 터지고, 그런 코드는 보통 여기저기 흩어져 있습니다. 처음부터 서버에서도 돌아가게 쓰는 편이 나중에 옮기는 것보다 훨씬 쌉니다.",
+        "초기 HTML이 있어도 검색 노출은 보장되지 않습니다. 공개할 수 있는 가상 데이터만 사용하고 실제 주문이 검색 결과에 포함되지 않는지 확인합니다.",
       condition:
         "화면 컴포넌트가 브라우저 전용 API 에 기대지 않을 때 옮기기 쉽습니다.",
       versus:
-        "클라이언트에만 머무르면 검색과 첫 화면 속도를 계속 포기하게 되고, 그 대가는 방문자가 늘수록 커집니다.",
+        "변경이 드문 공개 데모라면 빌드할 때 정적 HTML로 만드는 방식도 가능합니다.",
     },
   ],
 

@@ -116,10 +116,13 @@ export const microkernel: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "몰 코드로 플러그인을 선택하고 공통 처리는 코어에 맡깁니다.",
+    dependencyHeading: "각 쇼핑몰 플러그인이 같은 계약을 구현합니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "api",
         id: "api",
         label: "주문 수신 API",
         shortLabel: "주문 API",
@@ -131,6 +134,7 @@ export const microkernel: Architecture = {
           "어느 몰에서 온 주문이든 같은 입구로 들어옵니다. 입구에서 몰별로 나뉘기 시작하면 분기가 핵심으로 새어 듭니다.",
       },
       {
+        icon: "core",
         id: "core",
         label: "핵심 시스템",
         shortLabel: "주문 코어",
@@ -143,6 +147,7 @@ export const microkernel: Architecture = {
           "시스템을 동작하게 만드는 최소 기능만 담습니다. 몰이 열두 개로 늘어도 이 부분의 코드량은 늘지 않아야 합니다. 늘고 있다면 변동이 핵심으로 새고 있다는 신호입니다.",
       },
       {
+        icon: "registry",
         id: "registry",
         label: "레지스트리",
         shortLabel: "등록소",
@@ -154,6 +159,7 @@ export const microkernel: Architecture = {
           "핵심이 플러그인을 찾는 자리입니다. 레지스트리가 없으면 핵심이 구체적인 플러그인을 직접 알아야 하고, 그러면 플러그인을 추가할 때마다 핵심이 바뀝니다.",
       },
       {
+        icon: "contract",
         id: "contract",
         label: "MallAdapter 계약",
         shortLabel: "몰 계약",
@@ -165,6 +171,7 @@ export const microkernel: Architecture = {
           "구조 전체가 이 계약에 달려 있습니다. 계약이 좁으면 플러그인이 할 수 있는 일이 제한되고, 넓으면 계약이 자주 바뀌어 모든 플러그인이 함께 깨집니다. 이 균형을 맞추는 것이 이 패턴에서 가장 어려운 일입니다.",
       },
       {
+        icon: "glue",
         id: "plug-a",
         label: "A몰 플러그인",
         shortLabel: "A몰 확장",
@@ -176,6 +183,7 @@ export const microkernel: Architecture = {
           "\"stand-alone, independent components\". A몰의 데이터 형식, 수수료 규칙, 취소 정책을 담습니다. 다른 몰 플러그인을 참조하지 않습니다.",
       },
       {
+        icon: "glue",
         id: "plug-b",
         label: "B몰 플러그인",
         shortLabel: "B몰 확장",
@@ -187,6 +195,7 @@ export const microkernel: Architecture = {
           "B몰은 부분 취소를 지원하지 않습니다. 그 사실을 이 플러그인만 알고, 핵심은 계약을 통해 '지원하는가'를 물을 뿐입니다.",
       },
       {
+        icon: "glue",
         id: "plug-c",
         label: "C몰 플러그인",
         shortLabel: "C몰 확장",
@@ -198,6 +207,7 @@ export const microkernel: Architecture = {
           "새 몰을 붙일 때 추가되는 것은 이 하나입니다. 핵심과 다른 플러그인은 바뀌지 않습니다 — 이 패턴이 약속하는 것이 정확히 이것입니다.",
       },
       {
+        icon: "db",
         id: "db",
         label: "주문 저장소",
         shortLabel: "주문 DB",
@@ -211,6 +221,7 @@ export const microkernel: Architecture = {
     ],
     groups: [
       {
+        shortLabel: "확장",
         label: "플러그인 — 서로를 모름",
         fromCol: 3,
         toCol: 3,
@@ -220,11 +231,12 @@ export const microkernel: Architecture = {
       },
     ],
     runtimeEdges: [
+      { from: "core", to: "contract", kind: "runtime", label: "어댑터 호출" },
       { from: "api", to: "core", kind: "runtime", label: "주문 수신" },
       { from: "core", to: "registry", kind: "runtime", label: "플러그인 조회" },
-      { from: "core", to: "plug-a", kind: "runtime", label: "계약으로 호출" },
-      { from: "core", to: "plug-b", kind: "runtime" },
-      { from: "core", to: "plug-c", kind: "runtime" },
+      { from: "contract", to: "plug-a", kind: "runtime", label: "계약으로 호출" },
+      { from: "contract", to: "plug-b", kind: "runtime" },
+      { from: "contract", to: "plug-c", kind: "runtime" },
       { from: "core", to: "db", kind: "runtime", label: "저장" },
     ],
     dependencyEdges: [
@@ -243,6 +255,8 @@ export const microkernel: Architecture = {
 
   flow: [
     {
+      action: "쇼핑몰 주문 접수",
+      trace: [["api", "core"]],
       id: "mk1",
       title: "주문이 들어옴",
       actor: "주문 수신 API → 핵심",
@@ -254,6 +268,8 @@ export const microkernel: Architecture = {
       highlight: "api",
     },
     {
+      action: "몰 코드 검색",
+      trace: [["core", "registry"]],
       id: "mk2",
       title: "레지스트리에서 플러그인을 찾음",
       actor: "핵심",
@@ -265,6 +281,8 @@ export const microkernel: Architecture = {
       highlight: "registry",
     },
     {
+      action: "B몰 주문 변환",
+      trace: [["core", "contract"], ["contract", "plug-b"]],
       id: "mk3",
       title: "플러그인이 변환과 몰별 판단을 수행",
       actor: "플러그인",
@@ -276,6 +294,8 @@ export const microkernel: Architecture = {
       highlight: "plug-b",
     },
     {
+      action: "공통 검증 후 저장",
+      trace: [["core", "db"]],
       id: "mk4",
       title: "핵심이 공통 검증과 저장을 수행",
       actor: "핵심",
@@ -287,6 +307,8 @@ export const microkernel: Architecture = {
       highlight: "core",
     },
     {
+      action: "주문 상태 변경",
+      trace: [],
       id: "mk5",
       title: "상태 전이는 핵심이 관리",
       actor: "핵심",
@@ -646,11 +668,12 @@ module.exports = { createRegistry, createOrderService };`,
   changes: [
     {
       id: "new-mall",
+      label: "쇼핑몰 추가",
       trigger:
         "C몰과 계약했습니다. 데이터 형식이 다르고 수수료 체계도 다릅니다.",
       before:
         "핵심은 계약만 알고, A·B몰 플러그인이 등록되어 있습니다.",
-      impactPoint: "플러그인 추가와 등록 한 줄.",
+      impactPoint: "C몰 전용 변환과 수수료 계산을 플러그인으로 구현하고 등록합니다.",
       touched: [
         {
           path: "plugins/cmall/index.js (신규)",
@@ -684,16 +707,15 @@ module.exports = { createRegistry, createOrderService };`,
     },
     {
       id: "shared-logic",
+      label: "수수료 중복",
       trigger:
         "A몰과 C몰의 수수료 계산이 거의 같습니다. 코드가 중복됩니다.",
       before:
-        "두 플러그인이 각자 비슷한 계산 코드를 갖고 있습니다.",
-      impactPoint: "중복을 어떻게 다룰지 결정해야 합니다.",
+        "두 플러그인이 같은 세금 계산식을 중복 구현하고, 각 몰의 수수료율은 따로 관리합니다.",
+      impactPoint: "변경 사유까지 같은 세금 계산만 공유하고 수수료율은 플러그인별로 유지합니다.",
       touched: [
-        {
-          path: "contract/support/FeeCalculators.java (선택)",
-          why: "공통 계산을 공유 유틸로 뺄 수 있습니다.",
-        },
+        { path: "contract/support/FeeCalculators.java", why: "두 몰에 똑같이 적용되는 계산을 분리합니다." },
+        { path: "plugins/amall/ · plugins/cmall/", why: "공통 계산 함수를 호출하고 몰별 수수료 규칙은 각자 처리합니다." },
       ],
       untouched: [
         {
@@ -706,7 +728,7 @@ module.exports = { createRegistry, createOrderService };`,
       condition:
         "공유하려는 것이 몰별 정책이 아니라 도메인 공통 규칙일 것.",
       versus:
-        "일반적인 코드베이스라면 중복 제거가 거의 항상 옳습니다. 플러그인 구조에서는 그 기본값이 흔들립니다 — 독립성이 더 비싼 가치이기 때문입니다.",
+        "공통 코드에 몰별 분기까지 넣으면 한 몰의 정책 변경을 다른 플러그인에서도 검증해야 합니다.",
     },
   ],
 

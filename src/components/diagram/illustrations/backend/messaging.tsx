@@ -1,17 +1,34 @@
 import {
+  Bell,
+  ChartColumn,
+  ClipboardList,
+  CopyMinus,
+  CreditCard,
+  Database,
+  FileChartColumn,
+  FileCheck,
+  Hourglass,
+  Inbox,
+  ListFilter,
+  Mail,
+  RadioTower,
+  ShieldCheck,
+  Ticket,
+} from "lucide-react";
+import {
   type Illustration,
   paper,
-  ink,
   muted,
   blue,
   violet,
   green,
+  gold,
   red,
   tint,
   text,
   note,
   rect,
-  node,
+  zone,
   dot,
   stroke,
   tip,
@@ -19,134 +36,179 @@ import {
   label,
   chip,
   step,
+  glyph,
 } from "../drawing";
 
 export const requestResponse: Illustration = {
-  height: 303,
+  height: 337,
   caption:
-    "주문 서비스는 결제 응답을 받은 뒤 주문을 확정합니다. 응답을 기다리는 동안 다른 요청을 처리할 수도 있습니다.",
+    "주문 서비스는 결제 결과를 받은 뒤 주문을 확정합니다. 아래로 갈수록 시간이 흐르고, 점선은 원래 요청에 대한 응답입니다.",
   description:
-    "위에서 아래로 시간이 지납니다. 주문 서비스가 승인 요청을 보내면 결제 서비스가 승인 결과를 돌려줍니다. 주문 서비스가 이 결과를 확인한 후 주문을 확정합니다.",
+    "왼쪽 주문 서비스가 오른쪽 결제 서비스에 승인 요청을 보냅니다. 대기 구간 뒤에 승인 응답이 돌아오고 주문이 확정됩니다.",
   draw: () => (
     <>
-      {label(40, 77, "시간", muted)}
-      {arrow(40, 100, 40, 231)}
       {[blue, violet].map((c, i) => {
-        const x = i ? 352 : 113;
+        const x = i ? 355 : 93;
         return (
           <g key={c}>
-            {chip(x, 33, 144, i ? "결제 서비스" : "주문 서비스", c, true)}
-            {stroke(`M${x} 52 V278`, muted, true, 1.5)}
-            {rect(x - 7, i ? 91 : 67, 14, i ? 120 : 184, tint(c, 22), 6, c)}
+            {rect(x - 77, 16, 154, 47, c, 11)}
+            {glyph(i ? CreditCard : ClipboardList, x - 54, 40, 23, paper)}
+            {text(x + 16, 40, i ? "결제 서비스" : "주문 서비스", 18, paper)}
+            {stroke(`M${x} 64 V${i ? 305 : 290}`, muted, true)}
+            {rect(x - 7, i ? 112 : 80, 14, i ? 121 : 205, tint(c, 20), 7, c)}
           </g>
         );
       })}
-      {arrow(124, 94, 342, 94, blue)}
-      {label(232, 74, "요청 · 결제 승인", blue)}
-      {chip(232, 149, 149, "결제 결과 대기", muted)}
-      {arrow(342, 207, 124, 207, violet, true)}
-      {label(232, 187, "응답 · 승인 완료", violet)}
-      {chip(113, 265, 117, "주문 확정", green, true)}
+      {arrow(35, 119, 35, 265, muted)}
+      {note(35, 96, "시간")}
+      {step(143, 93, 1, blue)}
+      {text(238, 93, "결제 승인 요청", 18, blue)}
+      {arrow(104, 119, 344, 119, blue)}
+      {rect(132, 145, 184, 56, tint(gold, 10), 10)}
+      {glyph(Hourglass, 158, 173, 22, gold)}
+      {label(240, 173, "결제 결과 대기", gold)}
+      {arrow(344, 229, 104, 229, violet, true)}
+      {step(143, 257, 2, violet)}
+      {text(238, 257, "승인 완료 응답", 18, violet)}
+      {chip(94, 305, 141, "주문 확정", green, true)}
     </>
   ),
 };
 
 export const eventDriven: Illustration = {
-  height: 281,
-  caption: "주문 서비스가 생성 사실을 한 번 알리면 구독자들이 같은 이벤트를 받아 각자 처리합니다.",
+  height: 327,
+  caption:
+    "주문 서비스가 ‘주문 생성됨’을 한 번 발행합니다. 구독자 세 곳은 같은 이벤트를 받아 서로 기다리지 않고 각자의 일을 합니다.",
   description:
-    "주문 생성 이벤트가 발행자에서 브로커로 이동합니다. 브로커가 같은 이벤트를 알림, 통계, 쿠폰 구독자에게 각각 전달합니다.",
+    "주문 생성 이벤트가 브로커에서 알림, 통계, 쿠폰 구독자로 분기합니다. 각 경로에 같은 봉투가 그려져 하나의 사실을 모두 전달받는다는 점을 나타냅니다.",
   draw: () => (
     <>
-      {node(69, 136, 116, "주문 서비스", blue, "발행자")}
-      {arrow(130, 136, 171, 136, blue)}
-      {dot(223, 136, 49, tint(violet, 14), violet)}
-      {dot(223, 136, 40, paper, tint(violet, 55))}
-      {text(223, 136, "브로커", 18, violet)}
-      {chip(149, 70, 114, "주문 생성됨", violet)}
-      {stroke("M149 90 V129", violet, true)}
-      {[46, 136, 226].map((y, i) => (
-        <g key={y}>
-          {arrow(i === 1 ? 276 : 262, [100, 136, 172][i], 322, y, green, true)}
-          {rect(326, y - 30, 109, 60, tint(green, 9), 10, tint(green, 62))}
-          {text(380, y - 11, ["알림 발송", "통계 집계", "쿠폰 지급"][i], 18, green)}
-          {note(380, y + 12, "구독자 " + (i + 1), ink)}
-        </g>
-      ))}
-      {label(148, 234, "이벤트 하나를 여러 곳에 전달", violet)}
+      {label(69, 34, "발행자", blue)}
+      {label(209, 34, "이벤트 브로커", violet)}
+      {label(369, 34, "구독자", green)}
+      {zone(14, 108, 106, 92, blue, false)}
+      {glyph(ClipboardList, 67, 135, 30, blue)}
+      {label(67, 176, "주문 서비스", blue)}
+      {arrow(122, 154, 155, 154, blue)}
+      {dot(209, 154, 49, tint(violet), violet)}
+      {glyph(RadioTower, 209, 145, 32, violet)}
+      {label(209, 177, "분배", violet)}
+      {[80, 154, 228].map((y, i) => {
+        const mailY = [97, 154, 211][i];
+        return (
+          <g key={y}>
+            {arrow(i === 1 ? 260 : 245, i === 1 ? 154 : i ? 190 : 118, 306, y, violet, true)}
+            {rect(262, mailY - 12, 25, 24, paper, 4)}
+            {glyph(Mail, 274, mailY, 20, violet)}
+            {rect(310, y - 29, 124, 58, tint(green, 10), 10, tint(green, 58))}
+            {glyph(i === 0 ? Bell : i === 1 ? ChartColumn : Ticket, 331, y, 21, green)}
+            {label(385, y, ["알림 발송", "통계 집계", "쿠폰 지급"][i], green)}
+          </g>
+        );
+      })}
+      {rect(55, 218, 162, 36, tint(blue), 9)}
+      {glyph(Mail, 81, 236, 20, blue)}
+      {label(154, 236, "주문 생성됨", blue)}
+      {stroke("M137 218 V158", blue, true)}
+      {text(224, 295, "한 번 발행 · 모든 구독자가 수신", 18)}
     </>
   ),
 };
 
 export const messageQueue: Illustration = {
-  height: 274,
+  height: 331,
   caption:
-    "두 워커가 같은 큐에서 서로 다른 보고서 작업을 꺼내 처리합니다. 완료 확인이 없으면 같은 작업이 다시 전달될 수 있습니다.",
+    "보고서 작업 하나는 한 번에 한 워커가 가져갑니다. 완료 확인을 받지 못하면 같은 작업을 다른 워커가 다시 처리할 수 있습니다.",
   description:
-    "생산자가 보고서 작업을 큐에 넣습니다. 워커 A가 1번을, 워커 B가 2번을 처리하는 동안 3번과 4번은 큐에서 대기합니다. 처리 후 워커가 완료를 알립니다.",
+    "보고서 API가 작업을 큐에 넣습니다. 워커 A는 1번, 워커 B는 2번을 처리하고 3번과 4번은 대기합니다. 점선은 완료 확인입니다.",
   draw: () => (
     <>
-      {label(213, 75, "작업 큐 · Queue", violet)}
-      {rect(14, 104, 102, 67, tint(blue), 10, tint(blue, 60))}
-      {text(65, 124, "보고서 API", 18, blue)}
-      {note(65, 150, "생산자", ink)}
-      {arrow(120, 138, 151, 138, blue)}
-      {stroke("M156 99 H269 M156 176 H269", violet, false, 3)}
+      {label(66, 39, "생산자", blue)}
+      {label(206, 39, "작업 큐", violet)}
+      {label(371, 39, "소비자", green)}
+      {glyph(FileChartColumn, 62, 128, 38, blue)}
+      {label(63, 175, "보고서 API", blue)}
+      {arrow(114, 150, 140, 150, blue)}
+      {stroke("M147 115 H261 M147 185 H261", violet, false, 3)}
       {[4, 3].map((n, i) => (
         <g key={n}>
-          {rect(166 + i * 51, 112, 42, 51, tint(violet, 12), 7, tint(violet, 58))}
-          {text(187 + i * 51, 137, String(n), 22, violet)}
+          {rect(153 + 55 * i, 126, 46, 48, tint(violet, 12), 7, violet)}
+          {text(176 + 55 * i, 150, String(n), 22, violet)}
         </g>
       ))}
-      {note(212, 200, "대기 중", violet)}
-      {[58, 216].map((y, i) => (
+      {note(204, 208, "대기 중")}
+      {[91, 209].map((y, i) => (
         <g key={y}>
-          {arrow(269, i ? 153 : 121, 316, y, green)}
-          {rect(320, y - 36, 113, 72, tint(green, 10), 10, tint(green, 60))}
-          {label(376, y - 15, "워커 " + (i ? "B" : "A"), green)}
-          {step(346, y + 13, i + 1, green)}
+          {arrow(262, i ? 174 : 126, 305, y, green)}
+          {zone(310, y - 37, 123, 74, green, false)}
+          {label(371, y - 14, i ? "워커 B" : "워커 A", green)}
+          {step(342, y + 13, i + 1, green)}
           {label(389, y + 13, "처리 중")}
         </g>
       ))}
-      {stroke("M410 96 V179 M410 137 H282", green, true)}
-      {dot(410, 137, 3, green)}
-      {tip(273, 137, 180, green)}
-      {label(355, 117, "완료 확인", green)}
+      {stroke("M335 129 V171 M335 150 H274", green, true)}
+      {tip(267, 150, 180, green)}
+      {dot(335, 150, 3.5, green)}
+      {label(387, 150, "완료 확인", green)}
+      {rect(17, 266, 414, 49, tint(violet, 9), 11)}
+      {text(224, 290, "대기 중인 작업을 워커가 나눠 처리", 18, violet)}
     </>
   ),
 };
 
 export const pipeline: Illustration = {
-  height: 255,
+  height: 299,
   caption:
-    "각 단계의 출력이 다음 단계의 입력이 됩니다. 형식이나 업무 규칙을 통과하지 못한 주문은 따로 보관합니다.",
+    "업무 검증까지 통과한 주문만 저장합니다. 형식 오류와 규칙 위반은 발견한 단계에서 정상 경로를 벗어납니다.",
   description:
-    "수신한 주문이 형식 검사, 정규화, 중복 제거, 업무 검증을 거쳐 저장됩니다. 형식 오류와 규칙 위반은 아래의 거부 보관함으로 갈라집니다.",
+    "주문이 형식 검사, 정규화, 중복 제거, 업무 검증, 저장 순으로 진행합니다. 두 검증 단계에서 거부된 주문은 아래의 보관함으로 이동합니다.",
   draw: () => (
     <>
-      {label(64, 35, "주문 수신", blue)}
-      {arrow(117, 35, 420, 35, blue)}
+      {label(66, 32, "주문 수신", blue)}
+      {arrow(118, 32, 332, 32, muted)}
+      {label(390, 32, "처리 완료", green)}
       {[blue, violet, violet, green, green].map((c, i) => {
-        const x = 14 + 85 * i;
+        const x = 11 + i * 84;
         return (
           <g key={i}>
             <path
-              d={`M${x} 66 h71 l14 33 -14 33 h-71 l10 -33 Z`}
-              fill={tint(c, 14)}
+              d={`M${x} 65 h72 l16 50 -16 50 h-72 l14 -50 Z`}
+              fill={i === 4 ? green : tint(c, 12)}
               stroke={c}
               strokeWidth={1.5}
             />
-            {label(x + 45, 99, ["형식 검사", "정규화", "중복 제거", "업무 검증", "저장"][i], c)}
+            {glyph(
+              i === 0
+                ? FileCheck
+                : i === 1
+                  ? ListFilter
+                  : i === 2
+                    ? CopyMinus
+                    : i === 3
+                      ? ShieldCheck
+                      : Database,
+              x + 44,
+              97,
+              27,
+              i === 4 ? paper : c,
+            )}
+            {label(
+              x + 44,
+              137,
+              ["형식 검사", "정규화", "중복 제거", "업무 검증", "저장"][i],
+              i === 4 ? paper : c,
+            )}
           </g>
         );
       })}
-      {stroke("M58 135 V207 H148 M314 135 V207 H299", red, true)}
-      {tip(155, 207, 0, red)}
-      {tip(293, 207, 180, red)}
-      {label(109, 168, "형식 오류", red)}
-      {label(371, 168, "규칙 위반", red)}
-      {rect(158, 185, 132, 44, tint(red, 10), 10, tint(red, 65))}
-      {text(224, 207, "거부 보관함", 18, red)}
+      {stroke("M55 168 V250 H121 M308 168 V239 Q308 250 297 250 H291", red, true)}
+      {tip(128, 250, 0, red)}
+      {tip(288, 250, 180, red)}
+      {label(104, 203, "형식 오류", red)}
+      {label(363, 203, "규칙 위반", red)}
+      {rect(134, 222, 148, 55, tint(red, 10), 11, tint(red, 64))}
+      {glyph(Inbox, 156, 249, 23, red)}
+      {text(223, 250, "거부 보관함", 18, red)}
     </>
   ),
 };

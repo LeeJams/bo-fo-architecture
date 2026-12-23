@@ -11,7 +11,12 @@ export const FRONTEND_PATHS: LearningPath[] = [
   {
     id: "frontend-intro",
     title: "프론트엔드 입문 경로",
-    subtitle: "컴포넌트에서 시작해, 상태와 렌더링을 '고르는' 감각까지",
+    subtitle: "주문 화면을 나누고 데이터와 첫 화면을 만드는 위치를 정합니다.",
+    stages: [
+      { start: 1, label: "화면 분리", icon: "tile" },
+      { start: 2, label: "상태 관리", icon: "cache" },
+      { start: 4, label: "렌더링", icon: "client" },
+    ],
     audience: [
       "React 나 Vue 로 화면은 만들어 봤지만 구조를 설명하기는 어려운 사람",
       "상태를 어디에 둘지 매번 고민하고, 전역 스토어를 써야 할지 판단이 안 서는 사람",
@@ -24,7 +29,7 @@ export const FRONTEND_PATHS: LearningPath[] = [
     steps: [
       {
         slug: "component-based",
-        heading: "화면을 나누는 단위 — 왜 컴포넌트인가",
+        heading: "주문 목록에서 반복되는 부분을 어떤 단위로 분리할까?",
         prereqTerms: ["component", "props"],
         prereqSkills: [
           "HTML 과 CSS 로 화면을 만들어 본 경험",
@@ -42,7 +47,7 @@ export const FRONTEND_PATHS: LearningPath[] = [
       },
       {
         slug: "lifting-state",
-        heading: "공유되는 값을 어디에 둘 것인가 — 가장 먼저 배우는 답",
+        heading: "필터와 목록이 같은 값을 쓰면 어느 컴포넌트에 둘까?",
         prereqTerms: ["ui-state", "single-source-of-truth"],
         prereqSkills: ["컴포넌트 안에서 상태를 쓰고 바꿔 본 경험"],
         why:
@@ -57,11 +62,11 @@ export const FRONTEND_PATHS: LearningPath[] = [
       },
       {
         slug: "server-state",
-        heading: "서버 데이터는 다른 종류의 상태 — 가장 자주 틀리는 구분",
+        heading: "서버의 주문 목록이 바뀌면 화면의 사본은 언제 갱신할까?",
         prereqTerms: ["staleness", "single-source-of-truth"],
         prereqSkills: ["fetch 로 API 를 호출하고 결과를 화면에 그려 본 경험"],
         why:
-          "프론트엔드에서 가장 흔한 설계 실수가 서버 데이터를 전역 스토어에 넣는 것입니다. 그 값의 원본은 서버에 있고 우리가 가진 것은 낡을 수 있는 사본인데, 전역 스토어는 '우리가 주인인 값'을 위한 도구입니다. 이 구분을 지금 해 두면 다음 단계들이 전부 쉬워집니다.",
+          "필터 값은 이 화면이 정하지만 주문 목록의 원본은 서버에 있습니다. 스토어나 캐시에 목록을 담았다면 언제 다시 불러오고 어떻게 최신 상태를 유지할지도 정해야 합니다. 두 값의 차이부터 살펴봅니다.",
         canAnswer: [
           "원본이 어디 있느냐가 왜 상태 관리 방식을 가르는가",
           "로딩·오류·재시도·무효화를 직접 만들면 무엇이 문제인가",
@@ -76,7 +81,7 @@ export const FRONTEND_PATHS: LearningPath[] = [
       },
       {
         slug: "csr-spa",
-        heading: "브라우저가 전부 그리는 구조 — 그 대가까지",
+        heading: "스크립트가 클수록 첫 화면이 늦게 보이는 이유는 뭘까?",
         prereqTerms: ["bundle", "code-splitting"],
         prereqSkills: ["빌드 결과물을 올려 배포해 본 경험(로컬이어도 괜찮습니다)"],
         why:
@@ -91,7 +96,7 @@ export const FRONTEND_PATHS: LearningPath[] = [
       },
       {
         slug: "ssr",
-        heading: "서버가 먼저 그려 보내면 — 그리고 하이드레이션",
+        heading: "버튼이 보이는데 아직 클릭할 수 없는 이유는 뭘까?",
         prereqTerms: ["hydration", "render-boundary"],
         prereqSkills: ["클라이언트 렌더링 앱을 하나 이상 만들어 본 경험"],
         why:
@@ -106,7 +111,7 @@ export const FRONTEND_PATHS: LearningPath[] = [
       },
       {
         slug: "static-rendering",
-        heading: "미리 만들어 두기 — 그리고 '고르는' 감각",
+        heading: "누구에게나 같은 화면이라면 언제 만들어 두는 게 좋을까?",
         prereqTerms: ["staleness"],
         prereqSkills: ["빌드와 배포를 한 번이라도 돌려 본 경험"],
         why:
@@ -132,7 +137,12 @@ export const FRONTEND_PATHS: LearningPath[] = [
   {
     id: "frontend-practice",
     title: "프론트엔드 실무 확장 경로",
-    subtitle: "번들이 커지고 팀이 늘어날 때 마주치는 문제들",
+    subtitle: "첫 화면이 늦을 때와 팀별 배포가 필요할 때의 해법을 비교합니다.",
+    stages: [
+      { start: 1, label: "응답 속도", icon: "clock" },
+      { start: 3, label: "실행 위치", icon: "server" },
+      { start: 5, label: "팀과 배포", icon: "package" },
+    ],
     audience: [
       "빌드 시간과 번들 크기가 실제 문제가 되기 시작한 사람",
       "컴포넌트가 수백 개가 되어 폴더 구조를 다시 짜야 하는 사람",
@@ -145,7 +155,7 @@ export const FRONTEND_PATHS: LearningPath[] = [
     steps: [
       {
         slug: "incremental-regeneration",
-        heading: "정적의 두 한계 — 길어지는 빌드와 낡는 내용",
+        heading: "가격이 바뀐 상품만 새 페이지로 만들 수 있을까?",
         prereqTerms: ["staleness"],
         prereqSkills: ["정적으로 빌드해 배포해 본 경험"],
         why:
@@ -160,7 +170,7 @@ export const FRONTEND_PATHS: LearningPath[] = [
       },
       {
         slug: "streaming-ssr",
-        heading: "느린 데이터 하나가 전부를 막을 때",
+        heading: "리뷰를 기다리지 않고 상품 정보를 먼저 보여 줄 수 있을까?",
         prereqTerms: ["hydration", "render-boundary"],
         prereqSkills: ["서버 렌더링을 쓰는 애플리케이션을 다뤄 본 경험"],
         why:
@@ -179,7 +189,7 @@ export const FRONTEND_PATHS: LearningPath[] = [
       },
       {
         slug: "server-components",
-        heading: "경계를 컴포넌트 단위로 — 브라우저로 안 가는 코드",
+        heading: "목록을 만드는 코드까지 브라우저에 보내야 할까?",
         prereqTerms: ["render-boundary", "bundle"],
         prereqSkills: ["번들 크기를 재어 보고 무엇이 들어 있는지 확인해 본 경험"],
         why:
@@ -194,7 +204,7 @@ export const FRONTEND_PATHS: LearningPath[] = [
       },
       {
         slug: "islands",
-        heading: "다른 기준으로 그은 같은 경계",
+        heading: "정적인 상품 소개에서 구매 버튼만 활성화하려면?",
         prereqTerms: ["hydration", "code-splitting"],
         prereqSkills: ["정적 사이트나 콘텐츠 중심 페이지를 만들어 본 경험"],
         why:
@@ -213,7 +223,7 @@ export const FRONTEND_PATHS: LearningPath[] = [
       },
       {
         slug: "feature-sliced",
-        heading: "코드가 커질 때 — 레이어와 슬라이스로 나누기",
+        heading: "주문 취소 코드를 한곳에 모으면 어떤 의존을 피해야 할까?",
         prereqTerms: ["layer-slice", "dependency"],
         prereqSkills: [
           "컴포넌트가 백 개 이상인 코드베이스를 다뤄 본 경험",
@@ -235,7 +245,7 @@ export const FRONTEND_PATHS: LearningPath[] = [
       },
       {
         slug: "monorepo",
-        heading: "저장소를 하나로 — 경계를 바깥에서 안쪽으로",
+        heading: "앱과 공용 패키지가 같은 저장소를 써도 경계를 지키려면?",
         prereqTerms: ["module", "independent-deployability"],
         prereqSkills: ["여러 저장소에 걸친 변경을 해 본 경험", "CI 설정을 다뤄 본 경험"],
         why:
@@ -250,7 +260,7 @@ export const FRONTEND_PATHS: LearningPath[] = [
       },
       {
         slug: "micro-frontends",
-        heading: "배포를 나눌 것인가 — 조직의 문제를 아키텍처로 푸는 일",
+        heading: "주문 팀과 결제 팀이 따로 배포할 때 어떤 비용이 생길까?",
         prereqTerms: ["independent-deployability", "bundle"],
         prereqSkills: [
           "여러 팀과 함께 하나의 프론트엔드를 운영해 본 경험",
@@ -259,7 +269,7 @@ export const FRONTEND_PATHS: LearningPath[] = [
         why:
           "마지막 단계로 둔 이유는, 여기서 '중복을 받아들이는 설계'가 다시 나오기 때문입니다. 같은 라이브러리가 여러 번 내려오고 일관성이 저절로 유지되지 않는 비용을 치르면서 얻는 것은 팀의 속도입니다. 그 거래가 값하는 조건이 무엇인지 판단할 수 있어야 합니다.",
         canAnswer: [
-          "독립 배포가 왜 이 방식의 전부인가",
+          "팀별 독립 배포가 유용한 때와 그 비용이 더 큰 때를 어떻게 구분하는가",
           "조각끼리 상태를 공유하면 무엇이 무너지는가",
           "이 방식이 빠르게 만드는 것은 화면인가 팀인가",
         ],

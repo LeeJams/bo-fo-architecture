@@ -120,10 +120,13 @@ export const cqrs: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "변경은 쓰기 모델로, 조회는 읽기 모델로 보냅니다.",
+    dependencyHeading: "쓰기 모델은 업무 규칙을, 조회 API는 목록 뷰를 참조합니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "edit",
         id: "cmd-api",
         label: "명령 API",
         sublabel: "POST /orders",
@@ -134,6 +137,7 @@ export const cqrs: Architecture = {
           "상태를 바꾸는 요청입니다. 응답으로 데이터를 돌려주지 않고 식별자나 접수 결과만 줍니다.",
       },
       {
+        icon: "search",
         id: "qry-api",
         label: "조회 API",
         sublabel: "GET /orders",
@@ -144,6 +148,7 @@ export const cqrs: Architecture = {
           "데이터를 읽는 요청입니다. 도메인 모델을 거치지 않고 읽기 모델을 직접 조회합니다.",
       },
       {
+        icon: "worker",
         id: "handler",
         label: "명령 처리기",
         shortLabel: "명령 처리",
@@ -155,6 +160,7 @@ export const cqrs: Architecture = {
           "도메인 모델을 불러와 명령을 적용하고 저장합니다. 결과 데이터를 만들지 않습니다.",
       },
       {
+        icon: "order",
         id: "domain",
         label: "주문 도메인 모델",
         shortLabel: "주문 모델",
@@ -166,6 +172,7 @@ export const cqrs: Architecture = {
           "취소 가능 여부, 상태 전이, 금액 계산 같은 업무 규칙을 담습니다. 화면이 무엇을 필요로 하는지 전혀 모릅니다 — 그것이 이 모델이 단순하게 유지되는 이유입니다.",
       },
       {
+        icon: "db",
         id: "wdb",
         label: "쓰기 저장소",
         shortLabel: "쓰기 DB",
@@ -177,6 +184,7 @@ export const cqrs: Architecture = {
           "도메인 모델에 맞춘 구조입니다. 중복이 없고 일관성을 지키기 좋지만, 화면에 뿌리려면 여러 번 조인해야 합니다.",
       },
       {
+        icon: "sync",
         id: "sync",
         label: "동기화",
         sublabel: "같은 트랜잭션 또는 이벤트",
@@ -187,6 +195,7 @@ export const cqrs: Architecture = {
           "이 선택이 CQRS 도입 비용의 대부분을 결정합니다. 같은 트랜잭션에서 함께 갱신하면 데이터가 항상 맞지만 쓰기가 느려지고, 이벤트로 나중에 갱신하면 쓰기가 가벼워지는 대신 '방금 바꿨는데 목록에 안 보이는' 구간이 생깁니다.",
       },
       {
+        icon: "list",
         id: "readmodel",
         label: "주문 목록 뷰",
         shortLabel: "목록 뷰",
@@ -198,6 +207,7 @@ export const cqrs: Architecture = {
           "화면이 필요한 모양 그대로입니다. 고객 이름과 상품 요약이 이미 들어 있어 조인이 없습니다. 업무 규칙은 전혀 담지 않습니다 — 그냥 데이터입니다.",
       },
       {
+        icon: "db",
         id: "rdb",
         label: "읽기 저장소",
         shortLabel: "읽기 DB",
@@ -211,6 +221,7 @@ export const cqrs: Architecture = {
     ],
     groups: [
       {
+        shortLabel: "쓰기 경로",
         label: "쓰기 경로 — 규칙을 지킨다",
         fromCol: 1,
         toCol: 3,
@@ -219,6 +230,7 @@ export const cqrs: Architecture = {
         tone: "domain",
       },
       {
+        shortLabel: "읽기 경로",
         label: "읽기 경로 — 화면에 맞춘다",
         fromCol: 2,
         toCol: 3,
@@ -250,6 +262,8 @@ export const cqrs: Architecture = {
 
   flow: [
     {
+      action: "생성 명령 접수",
+      trace: [["cmd-api", "handler"]],
       id: "cq1",
       title: "명령이 들어옴",
       actor: "명령 API → 처리기",
@@ -261,6 +275,8 @@ export const cqrs: Architecture = {
       highlight: "handler",
     },
     {
+      action: "주문 규칙 적용",
+      trace: [["handler", "domain"]],
       id: "cq2",
       title: "도메인 모델이 규칙을 판단",
       actor: "주문 도메인 모델",
@@ -272,6 +288,8 @@ export const cqrs: Architecture = {
       highlight: "domain",
     },
     {
+      action: "쓰기 모델 저장",
+      trace: [["domain", "wdb"]],
       id: "cq3",
       title: "쓰기 저장소에 반영",
       actor: "저장소",
@@ -283,6 +301,8 @@ export const cqrs: Architecture = {
       highlight: "wdb",
     },
     {
+      action: "조회용 데이터 반영",
+      trace: [["wdb", "sync"], ["sync", "readmodel"], ["readmodel", "rdb"]],
       id: "cq4",
       title: "읽기 모델을 갱신",
       actor: "동기화",
@@ -294,6 +314,8 @@ export const cqrs: Architecture = {
       highlight: "sync",
     },
     {
+      action: "목록 조회",
+      trace: [["qry-api", "readmodel"], ["readmodel", "rdb"]],
       id: "cq5",
       title: "조회는 읽기 모델만 봄",
       actor: "조회 API",
@@ -653,11 +675,12 @@ module.exports = { createOrderListQuery };`,
   changes: [
     {
       id: "new-screen",
+      label: "조회 화면 추가",
       trigger:
         "CS팀이 '최근 7일 내 취소된 주문을 취소 사유별로 묶어 보는' 화면을 요청했습니다.",
       before:
-        "주문 목록 뷰 하나가 있습니다.",
-      impactPoint: "읽기 모델 추가. 쓰기 쪽은 건드리지 않습니다.",
+        "현재 주문 목록 뷰는 하나입니다. 원본에 취소 시각과 사유가 모두 기록되어 있습니다.",
+      impactPoint: "기존 취소 정보를 사유별로 집계하는 읽기 경로를 추가합니다.",
       touched: [
         {
           path: "order/query/CancellationSummaryQuery.java (신규)",
@@ -687,11 +710,12 @@ module.exports = { createOrderListQuery };`,
     },
     {
       id: "read-load",
+      label: "읽기 부하",
       trigger:
         "조회 부하가 커져 주문 생성까지 느려졌습니다.",
       before:
         "쓰기 테이블과 읽기 뷰가 같은 데이터베이스에 있습니다.",
-      impactPoint: "저장소 분리 — 모델 분리와 별개의 결정입니다.",
+      impactPoint: "읽기 모델을 별도 저장소로 옮기고 쓰기 결과를 전달하는 동기화 경로를 구성합니다.",
       touched: [
         {
           path: "읽기 저장소 설정",
@@ -721,11 +745,12 @@ module.exports = { createOrderListQuery };`,
     },
     {
       id: "stale-view",
+      label: "반영 지연",
       trigger:
         "사용자가 주문을 취소했는데 목록에 몇 초간 '배송 준비 중'으로 남아 있어 문의가 들어옵니다.",
       before:
         "이벤트 기반으로 읽기 모델을 갱신합니다.",
-      impactPoint: "사용자 경험 설계 — 기술만으로 해결되지 않습니다.",
+      impactPoint: "취소 요청이 승인된 시점과 목록에 반영된 시점을 구분해 화면에 표시합니다.",
       touched: [
         {
           path: "프론트엔드 동작",

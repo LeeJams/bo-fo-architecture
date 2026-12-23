@@ -159,10 +159,13 @@ export const centralStore: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "리듀서가 새 상태를 계산하면 한 스토어가 이를 교체합니다.",
+    dependencyHeading: "스토어가 리듀서를 가져오고 화면은 선택자를 사용합니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "app",
         id: "view",
         label: "화면",
         sublabel: "주문 확인 버튼",
@@ -173,6 +176,7 @@ export const centralStore: Architecture = {
           "상태를 직접 고칠 수 없습니다. 액션을 보내거나, 비동기 처리 함수를 부를 뿐입니다.",
       },
       {
+        icon: "clock",
         id: "thunk",
         label: "비동기 처리",
         sublabel: "서버 호출 · 현재 시각",
@@ -183,6 +187,7 @@ export const centralStore: Architecture = {
           "매번 결과가 달라지는 일을 전부 여기서 끝냅니다. 리듀서를 순수하게 유지하려면 이 경계가 필요합니다.",
       },
       {
+        icon: "event",
         id: "action",
         label: "액션",
         sublabel: "{ type, payload }",
@@ -194,6 +199,7 @@ export const centralStore: Architecture = {
           "무슨 일이 일어났는지 기술하는 객체입니다. 서버가 준 시각처럼 '바깥에서 온 값'도 여기 실어 보내면 리듀서는 계속 순수합니다.",
       },
       {
+        icon: "db",
         id: "store",
         label: "스토어",
         sublabel: "하나의 객체 트리",
@@ -205,6 +211,7 @@ export const centralStore: Architecture = {
           "앱의 전역 상태가 여기 하나에 모입니다. 통째로 떠서 버그 보고에 붙이거나, 저장해 두었다가 그대로 되살릴 수 있습니다.",
       },
       {
+        icon: "worker",
         id: "reducer",
         label: "리듀서",
         sublabel: "(이전 상태, 액션) → 다음 상태",
@@ -216,6 +223,7 @@ export const centralStore: Architecture = {
           "순수 함수입니다. 바깥을 모르므로 단독으로 테스트되고, 같은 액션 목록을 같은 순서로 넣으면 언제나 같은 상태가 나옵니다.",
       },
       {
+        icon: "box",
         id: "newstate",
         label: "새 상태 객체",
         shortLabel: "새 상태",
@@ -228,6 +236,7 @@ export const centralStore: Architecture = {
           "이전 상태를 고치지 않고 새로 만듭니다. 그래서 이전과 지금을 비교할 수 있고, 되돌리기와 변경 감지가 가능해집니다.",
       },
       {
+        icon: "filter",
         id: "selector",
         label: "선택자",
         sublabel: "트리 → 화면이 원하는 모양",
@@ -238,6 +247,7 @@ export const centralStore: Architecture = {
           "트리의 구조를 화면들로부터 숨깁니다. 트리 모양을 바꿔도 선택자만 고치면 화면은 그대로입니다.",
       },
       {
+        icon: "sync",
         id: "rerender",
         label: "다시 그리기",
         sublabel: "바뀐 부분만",
@@ -271,6 +281,7 @@ export const centralStore: Architecture = {
       "리듀서는 아무것도 import 하지 않습니다 — 스토어도, API 모듈도, 화면도 모릅니다. 거꾸로 스토어가 리듀서를 부릅니다. 이 방향 덕분에 리듀서는 브라우저 없이, 서버 없이, 심지어 React 없이 테스트됩니다. 화면은 선택자를 통해서만 상태를 읽으므로 트리 구조에 직접 의존하지 않습니다.",
     groups: [
       {
+        shortLabel: "비동기 처리",
         label: "순수하지 않은 일은 여기까지",
         fromCol: 0,
         toCol: 1,
@@ -279,6 +290,7 @@ export const centralStore: Architecture = {
         tone: "inbound",
       },
       {
+        shortLabel: "상태 계산",
         label: "순수한 영역",
         fromCol: 0,
         toCol: 3,
@@ -293,6 +305,8 @@ export const centralStore: Architecture = {
 
   flow: [
     {
+      action: "주문 확인 요청",
+      trace: [["view", "thunk"]],
       id: "intent",
       title: "화면이 '하고 싶은 일'을 알립니다",
       actor: "화면",
@@ -304,6 +318,8 @@ export const centralStore: Architecture = {
       highlight: "view",
     },
     {
+      action: "서버 결과로 액션 구성",
+      trace: [["thunk", "action"]],
       id: "effect",
       title: "순수하지 않은 일을 먼저 끝냅니다",
       actor: "비동기 처리",
@@ -315,6 +331,8 @@ export const centralStore: Architecture = {
       highlight: "thunk",
     },
     {
+      action: "스토어에 액션 전달",
+      trace: [["action", "store"]],
       id: "dispatch",
       title: "확정된 값을 담아 액션을 보냅니다",
       actor: "액션",
@@ -326,6 +344,8 @@ export const centralStore: Architecture = {
       highlight: "action",
     },
     {
+      action: "기존 상태와 액션으로 계산",
+      trace: [["store", "reducer"], ["reducer", "newstate"]],
       id: "reduce",
       title: "리듀서가 다음 상태를 만듭니다",
       actor: "리듀서",
@@ -337,6 +357,8 @@ export const centralStore: Architecture = {
       highlight: "reducer",
     },
     {
+      action: "새 상태를 저장하고 알림",
+      trace: [["newstate", "store"], ["store", "selector"]],
       id: "swap",
       title: "스토어가 상태를 교체하고 알립니다",
       actor: "스토어",
@@ -348,6 +370,8 @@ export const centralStore: Architecture = {
       highlight: "store",
     },
     {
+      action: "필요한 값만 골라 화면 갱신",
+      trace: [["selector", "rerender"]],
       id: "select",
       title: "선택자가 화면이 원하는 모양으로 꺼냅니다",
       actor: "선택자",
@@ -700,16 +724,14 @@ test('확인된 주문만 상태가 바뀐다', () => {
   changes: [
     {
       id: "repro",
+      label: "오류 재현",
       trigger: "'어제 오후에 목록이 비어 보였다'는 제보를 재현해야 합니다.",
       before:
-        "저장소가 아홉 개로 흩어져 있어, 같은 순서로 클릭을 다시 해 보는 것 말고는 방법이 없었습니다.",
+        "주문과 필터 상태를 한 스토어로 관리하지만, 문제가 생기기 전의 상태나 액션 순서를 기록하지 않습니다.",
       impactPoint:
-        "상태가 하나의 트리이므로 통째로 떠서 보고에 붙일 수 있고, 액션 목록이 있으면 그 순서대로 다시 넣어 같은 화면을 만들 수 있습니다.",
+        "초기 상태와 액션을 기록하고 같은 버전의 리듀서에 순서대로 적용합니다. 기록이 없던 어제의 상황은 단서로 재구성해야 합니다.",
       touched: [
-        {
-          path: "app/store.js",
-          why: "액션을 기록하고 상태를 떠내는 도구를 붙입니다.",
-        },
+        { path: "app/store.js", why: "진단용 기록을 추가하고 개인정보를 제외한 재현 데이터를 만듭니다." },
       ],
       untouched: [
         {
@@ -728,16 +750,14 @@ test('확인된 주문만 상태가 바뀐다', () => {
     },
     {
       id: "undo",
+      label: "되돌리기",
       trigger: "'방금 한 확인을 되돌리기' 기능이 필요합니다.",
       before:
-        "주문 객체를 그 자리에서 고쳤기 때문에 이전 모습이 남아 있지 않았습니다.",
+        "리듀서는 매번 새 주문 상태를 반환합니다. 지금은 스토어가 최신 상태만 보관합니다.",
       impactPoint:
-        "리듀서가 매번 새 상태를 만들므로 이전 상태들이 그대로 남아 있습니다. 그 목록을 들고 있다가 한 칸 뒤로 가면 됩니다.",
+        "주문 확인 직전의 상태를 별도로 보관하고 화면에서 되돌릴 수 있게 합니다. 서버 확정 취소는 별도 요청이 필요합니다.",
       touched: [
-        {
-          path: "app/store.js",
-          why: "이전 상태들을 쌓아 두고 되돌리는 처리를 더합니다.",
-        },
+        { path: "app/store.js", why: "되돌릴 수 있는 주문 변경만 기록하고 기록의 크기를 제한합니다." },
         { path: "components/UndoButton.jsx", why: "새로 만듭니다." },
       ],
       untouched: [
@@ -756,18 +776,21 @@ test('확인된 주문만 상태가 바뀐다', () => {
     },
     {
       id: "server-move",
+      label: "서버 상태 분리",
       trigger:
         "주문 목록이 스토어에 있는데, 다른 사람이 바꾼 내용이 반영되지 않아 새로고침해야 합니다.",
       before:
         "서버에서 받은 주문 배열을 스토어에 넣어 두고 직접 관리했습니다. 언제 다시 가져올지, 언제 오래된 것으로 볼지를 손으로 정해야 했습니다.",
       impactPoint:
-        "서버 데이터를 스토어에서 빼고 서버 상태 전용 수단으로 옮깁니다. 스토어에는 화면이 스스로 만든 값 — 필터, 선택한 행, 열린 모달 — 만 남깁니다.",
+        "서버 주문은 조회 캐시로 옮기고 화면의 필터와 선택 상태는 스토어에 남깁니다. 다른 사용자의 변경은 재조회 시점에 반영합니다.",
       touched: [
         { path: "features/orders/ordersReducer.js", why: "items 를 걷어냅니다." },
+        { path: "features/orders/OrderListPage.jsx", why: "목록을 다른 경로로 읽습니다." },
         {
-          path: "features/orders/OrderListPage.jsx",
-          why: "목록을 다른 경로로 읽습니다.",
+          path: "features/orders/selectors.js",
+          why: "스토어의 items를 직접 읽던 선택자가 조회 결과와 필터를 입력으로 받게 합니다.",
         },
+        { path: "features/orders/ordersThunks.js", why: "확인 성공 시 관련 주문 목록 캐시를 무효화합니다." },
       ],
       untouched: [
         {

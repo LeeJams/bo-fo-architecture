@@ -1,0 +1,264 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+  position: relative;
+  min-width: 0;
+  background: var(--bg-elevated);
+  border-radius: 0.86rem;
+  border: 1px solid var(--border);
+  padding: 1rem;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+  scroll-margin-bottom: 10rem;
+}
+.card:hover,
+.card:focus-within {
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-sm);
+}
+.card[data-selected="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.78rem;
+  color: var(--fg-muted);
+  flex-wrap: wrap;
+}
+.heading a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  font-weight: 700;
+  font-size: 1.06rem;
+  line-height: 1.36;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+.heading a:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0.86rem;
+}
+.heading a:hover,
+.heading a:focus-visible,
+.heading svg {
+  color: var(--accent);
+}
+.heading svg {
+  flex-shrink: 0;
+}
+.heading a:focus-visible:after {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.summary {
+  color: var(--fg-muted);
+  font-size: 0.88rem;
+  line-height: 1.62;
+  overflow-wrap: anywhere;
+  flex: 1;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  justify-content: space-between;
+}
+.actions button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+  min-width: 4.4rem;
+  min-height: 2.1rem;
+  font-size: 0.8rem;
+  font-weight: 610;
+  letter-spacing: -0.02em;
+  border-radius: 0.55rem;
+  background: var(--bg-elevated);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+  padding: 0.32rem 0.6rem;
+}
+.actions button:hover:enabled {
+  background: var(--accent-subtle);
+}
+.actions button[aria-pressed="true"]:enabled {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+.actions button:disabled {
+  color: var(--fg-subtle);
+  border-color: var(--border);
+  opacity: 0.65;
+}
+.list {
+  border-radius: 0.85rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+}
+.list .card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 12rem auto;
+  align-items: center;
+  padding: 0.72rem 1rem;
+  gap: 1.4rem;
+  background: transparent;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+}
+.list .card:first-child {
+  border-radius: 0.85rem 0.85rem 0 0;
+}
+.list .card:last-child {
+  border-radius: 0 0 0.85rem 0.85rem;
+}
+.list .card + .card {
+  border-top: 1px solid var(--border);
+}
+.list .card[data-selected="true"] {
+  background: var(--accent-subtle);
+}
+.list .heading {
+  grid-area: 1/1;
+}
+.list .heading a {
+  font-size: 0.96rem;
+  justify-content: flex-start;
+}
+.list .actions {
+  justify-content: flex-end;
+}
+.tray {
+  position: sticky;
+  z-index: 20;
+  bottom: 0.7rem;
+  bottom: max(0.7rem, env(safe-area-inset-bottom));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1.4rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--accent-border);
+  border-radius: 1rem;
+  padding: 0.85rem 1rem;
+  box-shadow: var(--shadow-md);
+}
+.selection {
+  min-width: 0;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.1rem;
+}
+.selection button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  justify-content: center;
+  min-height: 2.1rem;
+  font-weight: 550;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.8rem;
+  color: var(--accent);
+  background: var(--accent-subtle);
+  border-radius: 0.6rem;
+}
+.selection svg {
+  flex: none;
+}
+@media (max-width: 540px) {
+  .selection button {
+    font-size: 0.73rem;
+    padding-inline: 0.32rem;
+    gap: 0.12rem;
+    align-self: stretch;
+  }
+  .selection svg {
+    width: 0.72rem;
+  }
+  .selection {
+    gap: 0.25rem;
+  }
+}
+@media (max-width: 1023px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 880px) {
+  .tray {
+    gap: 0.4rem;
+    padding: 0.65rem;
+  }
+  .selection {
+    flex-basis: 100%;
+    order: 3;
+  }
+  .list .card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.4rem;
+    padding: 0.85rem;
+  }
+  .list .meta {
+    grid-area: 2/1;
+  }
+  .list .actions {
+    grid-area: 1/2/3/3;
+  }
+  .list .heading svg {
+    display: none;
+  }
+}
+@media (max-width: 659px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+  .card {
+    padding: 0.85rem;
+    gap: 0.6rem;
+  }
+  .heading a {
+    font-size: 1rem;
+  }
+}
+@media (min-width: 660px) {
+  .grid {
+    grid-auto-rows: auto;
+    row-gap: 1rem;
+  }
+  .grid .card {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    row-gap: 0.72rem;
+  }
+  .grid .meta,
+  .grid .heading {
+    align-self: start;
+  }
+}

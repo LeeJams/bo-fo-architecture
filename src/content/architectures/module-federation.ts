@@ -150,10 +150,13 @@ export const moduleFederation: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "셸이 실행 중에 원격 모듈을 받아 공유 라이브러리를 맞춥니다.",
+    dependencyHeading: "셸은 원격 모듈의 주소와 이름으로 연결됩니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "app",
         id: "host",
         label: "셸 컨테이너",
         sublabel: "remotes 에 주소만 적음",
@@ -165,6 +168,7 @@ export const moduleFederation: Architecture = {
           "빌드 시점에 조각의 코드를 갖고 있지 않습니다. 주소만 압니다 — 그래서 조각을 바꿔도 셸을 다시 빌드할 필요가 없습니다.",
       },
       {
+        icon: "package",
         id: "scope",
         label: "공유 스코프",
         sublabel: "React 는 한 번만",
@@ -176,6 +180,7 @@ export const moduleFederation: Architecture = {
           "webpack 문서는 공유 모듈을 빌드가 공유 스코프에 제공하면서 동시에 그 스코프에서 소비하는 모듈이라고 설명하며, 자기만의 사본을 번들에 넣는 대신이라고 적습니다.",
       },
       {
+        icon: "download",
         id: "entry",
         label: "remoteEntry.js",
         shortLabel: "원격 진입점",
@@ -188,6 +193,7 @@ export const moduleFederation: Architecture = {
           "webpack 문서는 컨테이너를 페더레이션된 빌드가 노출하는 원격 컨테이너 진입 객체라고 설명하며 보통 그 원격의 remoteEntry.js 를 통해 노출된다고 적습니다.",
       },
       {
+        icon: "tag",
         id: "version",
         label: "버전 결정",
         sublabel: "범위를 만족하는 최고 버전",
@@ -199,6 +205,7 @@ export const moduleFederation: Architecture = {
           "webpack 문서는 requiredVersion 이 결정한다고 적으며, 소비자는 스코프 안에서 자기 범위를 만족하는 가장 높은 버전을 받는다고 설명합니다. 이미 로드된 버전은 결코 교체되지 않는다고도 적습니다.",
       },
       {
+        icon: "money",
         id: "remote-a",
         label: "정산 컨테이너",
         shortLabel: "정산 앱",
@@ -210,6 +217,7 @@ export const moduleFederation: Architecture = {
           "자기 모듈을 이름 붙여 내보냅니다. 내보낸 이름이 곧 계약이 됩니다.",
       },
       {
+        icon: "ship",
         id: "remote-b",
         label: "배송 컨테이너",
         shortLabel: "배송 앱",
@@ -221,6 +229,7 @@ export const moduleFederation: Architecture = {
           "따로 빌드되고 따로 배포됩니다. 셸의 빌드와 무관합니다.",
       },
       {
+        icon: "clock",
         id: "async",
         label: "비동기 경계",
         sublabel: "먼저 받고, 그다음 실행",
@@ -232,6 +241,7 @@ export const moduleFederation: Architecture = {
           "webpack 문서는 원격 모듈을 불러오는 일이 비동기 작업으로 간주된다고 적고, 청크 로딩 없이 원격 모듈을 쓰는 것은 불가능하며 비동기 경계를 쓸 것을 강력히 권장한다고 밝힙니다.",
       },
       {
+        icon: "bad",
         id: "risk",
         label: "실패 지점",
         sublabel: "원격이 안 뜸 · 이름 충돌 · 버전 무시",
@@ -260,6 +270,7 @@ export const moduleFederation: Architecture = {
       "셸의 빌드 결과물 안에는 조각의 코드가 한 줄도 없습니다. 주소와 모듈 이름뿐입니다. 그래서 정산 조각을 열 번 배포해도 셸은 그대로입니다 — 이것이 공통 패키지를 의존하는 방식과 결정적으로 다른 점입니다. 대신 그 느슨함의 대가로, 상대가 약속을 지키는지 빌드 시점에 확인할 수 없습니다.",
     groups: [
       {
+        shortLabel: "원격 앱",
         label: "따로 빌드·배포되는 원격들",
         fromCol: 0,
         toCol: 1,
@@ -274,6 +285,8 @@ export const moduleFederation: Architecture = {
 
   flow: [
     {
+      action: "공개할 모듈과 가져올 모듈 선언",
+      trace: [],
       id: "declare",
       title: "각자 무엇을 내보내고 무엇을 가져올지 적습니다",
       actor: "각 빌드",
@@ -285,6 +298,8 @@ export const moduleFederation: Architecture = {
       highlight: "host",
     },
     {
+      action: "별도 빌드로 원격 진입점 생성",
+      trace: [],
       id: "build",
       title: "따로 빌드합니다",
       actor: "각 팀의 CI",
@@ -296,6 +311,8 @@ export const moduleFederation: Architecture = {
       highlight: "entry",
     },
     {
+      action: "셸이 원격 진입점 로드",
+      trace: [["host", "entry"]],
       id: "fetch-entry",
       title: "실행 시점에 진입점을 받습니다",
       actor: "브라우저",
@@ -307,6 +324,8 @@ export const moduleFederation: Architecture = {
       highlight: "entry",
     },
     {
+      action: "두 앱에서 공유 라이브러리 요청",
+      trace: [["remote-a", "scope"], ["remote-b", "scope"]],
       id: "share",
       title: "공유 스코프를 맞춥니다",
       actor: "런타임",
@@ -318,6 +337,8 @@ export const moduleFederation: Architecture = {
       highlight: "scope",
     },
     {
+      action: "사용할 버전 선택",
+      trace: [["scope", "version"]],
       id: "resolve",
       title: "버전을 결정합니다",
       actor: "런타임",
@@ -329,6 +350,8 @@ export const moduleFederation: Architecture = {
       highlight: "version",
     },
     {
+      action: "원격 모듈을 받아 비동기로 실행",
+      trace: [["entry", "remote-a"], ["host", "async"]],
       id: "render",
       title: "모듈을 받아 실행합니다",
       actor: "셸",
@@ -592,6 +615,7 @@ export function SettlementSlot() {
   changes: [
     {
       id: "duplicate-react",
+      label: "React 중복",
       trigger: "네 조각이 React 를 각자 내려받고 있습니다.",
       before:
         "조각마다 자기 번들에 React 가 들어 있어 같은 코드를 네 번 받았습니다.",
@@ -613,37 +637,41 @@ export function SettlementSlot() {
     },
     {
       id: "add-remote",
+      label: "원격 앱 추가",
       trigger: "다섯 번째 조각을 추가합니다.",
       before:
-        "셸이 조각을 import 로 알고 있으면 셸을 고치고 다시 빌드해야 했습니다.",
+        "예제의 셸은 webpack 설정의 remotes에 원격 이름과 주소를 선언합니다. 네 개 앱이 이미 연결돼 있습니다.",
       impactPoint:
-        "원격 주소를 실행 시점에 읽게 해 두면 설정 파일에 한 줄 더하는 것으로 끝납니다.",
+        "새 앱에서 모듈을 노출하고 셸에 원격 이름과 로딩 위치를 추가합니다. 정적 설정을 변경했으므로 셸도 다시 빌드합니다.",
       touched: [
-        { path: "원격 목록 설정", why: "주소를 추가합니다." },
-        { path: "oms-shell/src/", why: "라우팅에 자리를 만듭니다." },
+        { path: "새 앱의 webpack.config.js", why: "노출할 모듈과 공유 라이브러리를 설정합니다." },
+        { path: "oms-shell/webpack.config.js", why: "remotes에 새 앱의 이름과 진입점 주소를 등록합니다." },
+        { path: "oms-shell/src/", why: "새 경로에서 모듈을 불러오고 로딩·실패 화면을 제공합니다." },
       ],
       untouched: [
         { path: "다른 조각들", why: "영향 없습니다." },
       ],
       caveat:
-        "주소 목록을 실행 시점에 읽는 것은 편하지만, 그 목록을 바꿀 수 있는 사람은 사용자의 브라우저에서 임의의 코드를 실행시킬 수 있습니다. 누가 그것을 바꿀 수 있는지를 배포 권한과 같은 수준으로 관리해야 하며, 목록을 가져오는 경로도 보호되어야 합니다.",
+        "새 앱이 준비되기 전에 셸을 배포하면 로드에 실패할 수 있습니다. 셸과 새 앱의 배포 순서, 모듈 이름, 공유 버전 범위를 점검합니다.",
       condition:
-        "주소를 빌드에 박지 않았을 때만 성립합니다.",
+        "기존 앱의 공개 모듈 이름과 공유 의존성 계약이 유지되어야 합니다.",
       versus:
-        "일반적인 import 였다면 새 조각을 붙일 때마다 셸을 다시 빌드해야 했습니다.",
+        "주소 목록과 라우팅을 실행 시점에 읽도록 설계한 셸이라면 일부 추가 작업은 구성 변경만으로 처리할 수 있습니다.",
     },
     {
       id: "remote-down",
-      trigger: "배송 조각의 배포가 실패해 remoteEntry.js 가 404 입니다.",
+      label: "원격 로드 실패",
+      trigger: "배송 앱을 배포하는 중 remoteEntry.js가 404를 반환합니다.",
       before:
-        "오류 경계가 없으면 그 자리에서 예외가 나 화면 전체가 멈췄습니다.",
+        "셸이 배송 앱을 지연 로드하지만 해당 영역에 오류 경계가 없어 실패가 상위 화면으로 전파됩니다.",
       impactPoint:
-        "각 자리를 오류 경계로 감싸고 대체 화면을 정합니다.",
+        "배송 영역의 오류를 격리해 나머지 화면은 유지하고, 배포 경로를 복구합니다.",
       touched: [
-        { path: "oms-shell/src/*Slot.jsx", why: "경계와 대체 화면을 둡니다." },
+        { path: "oms-shell/src/ShippingSlot.jsx", why: "배송 앱을 감싸는 오류 경계와 재시도 안내를 추가합니다." },
+        { path: "배송 앱 배포 파일", why: "기존 주소에서 remoteEntry.js와 연결된 청크가 제공되도록 복구합니다." },
       ],
       untouched: [
-        { path: "webpack.config.js", why: "설정은 그대로입니다." },
+        { path: "oms-shell/webpack.config.js", why: "등록된 주소가 정확하고 배포 파일만 누락된 상황입니다." },
       ],
       caveat:
         "webpack 문서는 불러오지 못한 스크립트가 ScriptExternalLoadError 로 거부된다고 적습니다. 네트워크 너머의 코드이므로 이 실패는 예외가 아니라 정상적인 가능성이며, 다루지 않으면 조각 하나의 배포 실수가 전체 화면을 멈추게 합니다 — 따로 배포하는데 함께 죽는 가장 나쁜 조합이 됩니다.",

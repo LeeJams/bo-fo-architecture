@@ -1,3 +1,4 @@
+import { Database, Eye, FileCode2, MousePointerClick, Timer, Zap } from "lucide-react";
 import {
   type Illustration,
   paper,
@@ -10,69 +11,79 @@ import {
   text,
   note,
   rect,
+  zone,
   stroke,
   arrow,
   label,
   chip,
   screen,
+  step,
+  glyph,
 } from "../drawing";
-import { pointer, search, row } from "./ui";
+import { pointer, search, row, skeleton } from "./ui";
 
 export const serverComponents: Illustration = {
-  height: 299,
+  height: 340,
   caption:
-    "주문을 조회하는 서버 컴포넌트 코드는 서버에 남습니다. 브라우저는 렌더링 결과를 받고, 필터에 필요한 JS를 실행합니다.",
+    "주문을 조회하는 컴포넌트 코드는 서버에 남습니다. 브라우저는 렌더링 결과와 필터에 필요한 데이터를 받아 필터를 작동시킵니다.",
   description:
-    "서버에서 주문을 조회하고 목록을 렌더링합니다. RSC 페이로드에는 렌더링 결과, 클라이언트 컴포넌트 참조와 props가 포함됩니다. 브라우저는 필터 코드를 실행합니다.",
+    "서버의 주문 조회와 목록 렌더링에서 RSC 페이로드를 통해 결과, 클라이언트 컴포넌트 참조와 props가 전달됩니다. 브라우저에서 동작하는 부분은 필터입니다.",
   draw: () => (
     <>
-      {label(85, 32, "서버", blue)}
-      {label(362, 32, "브라우저", green)}
-      {rect(14, 58, 143, 218, tint(blue, 6), 11, tint(blue, 45), true)}
-      {chip(85, 91, 115, "주문 조회", blue, true)}
-      {arrow(85, 112, 85, 138, blue)}
-      {label(85, 159, "목록 렌더링", blue)}
-      {stroke("M30 190 H141", tint(blue, 40))}
-      {note(85, 218, "조회 코드는", ink)}
-      {note(85, 244, "서버에만 존재", ink)}
-      {label(222, 109, "RSC", violet)}
-      {note(222, 135, "결과 · props", violet)}
-      {arrow(162, 158, 280, 158, violet)}
-      {screen(286, 58, 148, 218, green)}
-      {chip(360, 113, 114, "필터  ▾", green, true)}
-      {pointer(388, 118)}
-      {row(293, 167, 132, "#1042", "결제")}
-      {row(293, 207, 132, "#1043", "배송", blue)}
-      {label(360, 249, "필터 JS 실행", green)}
+      {text(90, 33, "서버", 19, blue)}
+      {text(354, 33, "브라우저", 19, green)}
+      {zone(14, 60, 149, 257, blue)}
+      {glyph(Database, 88, 95, 33, blue)}
+      {label(88, 133, "주문 조회", blue)}
+      {arrow(88, 153, 88, 179, blue)}
+      {chip(88, 202, 119, "목록 렌더링", blue, true)}
+      {stroke("M34 238 H142", tint(blue, 35))}
+      {label(88, 262, "조회 코드는", blue)}
+      {label(88, 288, "서버에 유지", blue)}
+      {glyph(FileCode2, 224, 98, 30, violet)}
+      {text(224, 137, "RSC", 19, violet)}
+      {arrow(167, 166, 280, 166, violet)}
+      {label(224, 193, "렌더링 결과", violet)}
+      {note(224, 219, "참조 · props", violet)}
+      {screen(285, 60, 149, 257, green)}
+      {chip(359, 122, 118, "필터 ▾", green, true)}
+      {pointer(387, 128)}
+      {row(293, 183, 132, "#1042", "결제")}
+      {row(293, 223, 132, "#1043", "배송", blue)}
+      {glyph(MousePointerClick, 311, 279, 21, green)}
+      {label(375, 279, "필터 JS", green)}
     </>
   ),
 };
 
 export const islands: Illustration = {
-  height: 303,
+  height: 342,
   caption:
-    "검색, 복사, 피드백은 각자 필요한 시점에 활성화됩니다. 그 사이의 안내문은 정적 HTML로 읽을 수 있습니다.",
+    "정적인 안내문 안에서 세 영역만 따로 활성화합니다. 검색은 즉시, 복사는 브라우저가 한가할 때, 피드백은 화면에 들어올 때 동작합니다.",
   description:
-    "안내문 안의 검색 필드는 즉시 활성화됩니다. 복사 버튼은 브라우저가 한가할 때, 피드백은 화면에 보일 때 각기 별개의 JS가 활성화합니다.",
+    "회색 HTML 페이지 안의 검색 폼, 복사 버튼, 피드백 영역을 서로 다른 색과 점선으로 둘렀습니다. 각 영역은 필요한 순간에만 자바스크립트를 실행합니다.",
   draw: () => (
     <>
-      {screen(16, 18, 242, 260)}
-      {search(31, 55, 211, "주문 검색")}
-      {text(35, 112, "배송 조회 안내", 18, ink, 760, "start")}
-      {rect(32, 133, 210, 48, tint(muted, 6), 6)}
-      {label(92, 157, "주문 #1042")}
-      {chip(202, 157, 70, "복사", green, true)}
-      {rect(34, 194, 197, 7, tint(muted, 26), 3)}
-      {rect(34, 207, 153, 7, tint(muted, 18), 3)}
-      {chip(137, 243, 210, "도움이 됐나요?", violet)}
-      {label(348, 28, "JS 실행 시점")}
+      {text(134, 29, "정적 HTML", 18, muted)}
+      {text(354, 29, "JS 활성화", 18)}
+      {screen(14, 54, 242, 271)}
+      {rect(25, 87, 219, 49, tint(blue, 6), 9, blue, true)}
+      {search(35, 96, 199, "주문 검색")}
+      {text(30, 161, "배송 조회 안내", 18, ink, 720, "start")}
+      {label(85, 203, "주문 #1042")}
+      {rect(152, 180, 92, 46, tint(green, 6), 9, green, true)}
+      {chip(198, 203, 74, "복사", green, true)}
+      {skeleton(29, 235, 204)}
+      {rect(25, 267, 219, 46, tint(violet, 8), 9, violet, true)}
+      {label(134, 290, "도움이 됐나요?", violet)}
       {[blue, green, violet].map((c, i) => {
-        const y = [70, 157, 243][i];
+        const y = [111, 203, 290][i];
         return (
-          <g key={i}>
-            {arrow(302, y, 248, y, c, true)}
-            {label(370, y - 12, ["검색", "복사", "피드백"][i], c)}
-            {note(370, y + 15, ["즉시", "유휴 시간에", "화면에 보일 때"][i], ink)}
+          <g key={c}>
+            {arrow(299, y, 249, y, c, true)}
+            {glyph(i === 0 ? Zap : i === 1 ? Timer : Eye, 339, y - 15, 19, c)}
+            {label(384, y - 15, ["검색", "복사", "피드백"][i], c)}
+            {note(367, y + 15, ["즉시", "유휴 시간에", "화면에 보일 때"][i], ink)}
           </g>
         );
       })}
@@ -81,41 +92,47 @@ export const islands: Illustration = {
 };
 
 export const progressiveEnhancement: Illustration = {
-  height: 281,
+  height: 342,
   caption:
-    "주문 필터는 HTML 폼만으로도 작동합니다. JS가 지원되면 페이지 이동 없이 목록만 갱신합니다.",
+    "맨 아래 HTML 폼만으로도 주문을 조회할 수 있습니다. CSS로 보기 좋게 다듬고 JS가 가능하면 페이지 이동 없이 결과만 갱신합니다.",
   description:
-    "아래부터 HTML 폼에 CSS로 스타일을 입히고 JS로 결과를 갱신합니다. CSS와 JS를 쓸 수 없어도 폼을 제출할 수 있습니다.",
+    "아래에서 위로 쌓인 계단입니다. 기본 HTML은 폼을 전송하고, CSS는 모양만 바꿉니다. 자바스크립트 단계에서는 결과 영역만 갱신합니다.",
   draw: () => (
     <>
       {[blue, green, violet].map((c, i) => {
-        const y = 226 - 86 * i,
-          x = 20 + 35 * i;
+        const x = 18 + i * 32,
+          y = 230 - i * 107;
         return (
-          <g key={i}>
-            {rect(x, y - 33, 428 - x, 66, tint(c, 9), 9, tint(c, 43))}
-            {text(x + 18, y - 10, ["HTML", "CSS", "JS"][i], 18, c, 720, "start")}
+          <g key={c}>
+            {rect(x, y, 414 - i * 32, 92, tint(c, 8), 11, tint(c, 62))}
+            {step(x + 24, y + 26, i + 1, c)}
+            {text(x + 47, y + 26, ["HTML", "CSS", "JS"][i], 19, c, 750, "start")}
             {text(
-              x + 18,
-              y + 14,
-              ["서버에 폼 제출", "필터에 스타일 적용", "목록만 갱신"][i],
+              x + 15,
+              y + 63,
+              ["폼 제출로 조회", "스타일 적용", "목록만 갱신"][i],
               16,
               ink,
-              550,
+              600,
               "start",
+            )}
+            {i < 2 ? (
+              <g>
+                {rect(229, y + 28, 107, 36, paper, i ? 8 : 1, i ? green : muted)}
+                {label(282, y + 46, "결제 ▾", i ? green : ink)}
+                {rect(345, y + 28, 70, 36, i ? green : paper, i ? 8 : 1, i ? green : muted)}
+                {label(380, y + 46, "조회", i ? paper : ink)}
+              </g>
+            ) : (
+              <g>
+                {rect(222, y + 19, 194, 54, paper, 8, violet, true)}
+                {row(234, y + 46, 168, "#1042", "결제", violet)}
+              </g>
             )}
           </g>
         );
       })}
-      {rect(242, 211, 93, 29, paper, 2, muted)}
-      {label(288, 225, "결제 ▾")}
-      {rect(343, 211, 66, 29, paper, 2, muted)}
-      {label(376, 225, "조회")}
-      {rect(242, 125, 93, 30, paper, 8, green)}
-      {label(288, 140, "결제 ▾", green)}
-      {chip(376, 140, 66, "조회", green, true)}
-      {row(243, 54, 164, "#1042", "결제", violet)}
-      {arrow(39, 175, 39, 44, blue)}
+      {arrow(28, 215, 28, 41, muted)}
     </>
   ),
 };

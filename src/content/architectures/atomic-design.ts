@@ -166,13 +166,16 @@ export function Button({
   ],
 
   diagram: {
+    runtimeHeading: "버튼부터 페이지까지 조합하고 실제 데이터로 검토합니다.",
+    dependencyHeading: "큰 구성 요소가 더 작은 요소를 가져옵니다.",
     cols: 5,
     rows: 3,
     nodes: [
       {
+        icon: "focus",
         id: "atom",
         label: "원자",
-        sublabel: "Button · Tag · Money",
+        sublabel: "버튼 · 태그",
         kind: "store",
         col: 0,
         row: 1,
@@ -180,9 +183,10 @@ export function Button({
           "더 쪼개면 의미가 없어집니다. 업무를 모르고, 바깥 여백도 스스로 정하지 않습니다. 그래서 어느 화면에서나 쓰입니다.",
       },
       {
+        icon: "tile",
         id: "molecule",
         label: "분자",
-        sublabel: "SearchField · FilterSelect",
+        sublabel: "검색창",
         kind: "domain",
         col: 1,
         row: 1,
@@ -190,9 +194,10 @@ export function Button({
           "원자 몇 개가 모여 한 가지 일을 합니다. '검색어를 입력받아 검색한다'가 하나의 일입니다. 아직 업무 개념은 얕습니다.",
       },
       {
+        icon: "table",
         id: "organism",
         label: "유기체",
-        sublabel: "OrderFilters · OrderTable",
+        sublabel: "주문 표",
         kind: "core",
         col: 2,
         row: 1,
@@ -200,6 +205,7 @@ export function Button({
           "화면의 한 구역입니다. 여기서부터 '주문'이라는 업무 개념이 등장하고, 그만큼 재사용 범위는 좁아집니다.",
       },
       {
+        icon: "view",
         id: "template",
         label: "템플릿",
         sublabel: "배치만, 데이터 없음",
@@ -210,6 +216,7 @@ export function Button({
           "유기체를 어디에 놓을지만 정합니다. 데이터가 없으므로 '구조가 맞는가'만 따로 볼 수 있습니다.",
       },
       {
+        icon: "app",
         id: "page",
         label: "페이지",
         sublabel: "실제 데이터",
@@ -220,6 +227,7 @@ export function Button({
           "템플릿에 실제 값을 넣은 사례입니다. 빈 목록, 긴 상품명, 5,000건 — 같은 템플릿의 여러 사례를 만들어 보는 자리입니다.",
       },
       {
+        icon: "eye",
         id: "whole",
         label: "전체로 보기",
         shortLabel: "전체 보기",
@@ -232,6 +240,7 @@ export function Button({
           "사용자는 조각이 아니라 완성된 화면을 봅니다. 아토믹 디자인은 이 시선을 버리지 않으면서 부분도 함께 보게 하려는 틀입니다.",
       },
       {
+        icon: "search",
         id: "parts",
         label: "부분으로 보기",
         shortLabel: "부분 보기",
@@ -244,6 +253,7 @@ export function Button({
           "만드는 쪽은 반복되는 조각을 봅니다. 이쪽만 보면 완성된 화면이 어떻게 느껴지는지 놓칩니다.",
       },
       {
+        icon: "sync",
         id: "feedback",
         label: "실제 데이터가 설계를 되돌립니다",
         shortLabel: "실제 데이터로 설계 검토",
@@ -257,6 +267,8 @@ export function Button({
       },
     ],
     runtimeEdges: [
+      { from: "whole", to: "parts", kind: "runtime", label: "반복 요소 찾기" },
+      { from: "parts", to: "atom", kind: "runtime", label: "가장 작은 단위 선정" },
       { from: "atom", to: "molecule", kind: "data", label: "조합" },
       { from: "molecule", to: "organism", kind: "data", label: "조합" },
       { from: "organism", to: "template", kind: "data", label: "배치" },
@@ -277,6 +289,7 @@ export function Button({
       "import 는 언제나 큰 쪽에서 작은 쪽으로만 갑니다. 원자는 분자를 모르고, 분자는 유기체를 모릅니다. 이 한 방향이 깨지는 전형적인 사고는 원자에 'isOrderList' 같은 화면별 플래그가 생기는 것입니다 — 코드상 import 는 없지만 원자가 특정 화면을 알게 되므로, 사실상 역방향 의존입니다.",
     groups: [
       {
+        shortLabel: "조합 순서",
         label: "다섯 단계",
         fromCol: 0,
         toCol: 4,
@@ -291,6 +304,8 @@ export function Button({
 
   flow: [
     {
+      action: "반복되는 모양 찾기",
+      trace: [["whole", "parts"]],
       id: "inventory",
       title: "화면에서 반복되는 것을 찾습니다",
       actor: "디자이너 · 개발자 함께",
@@ -302,6 +317,8 @@ export function Button({
       highlight: "parts",
     },
     {
+      action: "버튼의 변형과 크기 정리",
+      trace: [["parts", "atom"]],
       id: "atoms",
       title: "더 쪼갤 수 없는 것을 원자로 정합니다",
       actor: "원자",
@@ -313,6 +330,8 @@ export function Button({
       highlight: "atom",
     },
     {
+      action: "라벨과 입력창 묶기",
+      trace: [["atom", "molecule"]],
       id: "molecules",
       title: "함께 다니는 것을 분자로 묶습니다",
       actor: "분자",
@@ -324,6 +343,8 @@ export function Button({
       highlight: "molecule",
     },
     {
+      action: "필터나 표로 조합",
+      trace: [["molecule", "organism"]],
       id: "organisms",
       title: "화면의 한 구역을 유기체로 만듭니다",
       actor: "유기체",
@@ -335,6 +356,8 @@ export function Button({
       highlight: "organism",
     },
     {
+      action: "콘텐츠 자리 배치",
+      trace: [["organism", "template"]],
       id: "template",
       title: "데이터 없이 배치만 확인합니다",
       actor: "템플릿",
@@ -346,6 +369,8 @@ export function Button({
       highlight: "template",
     },
     {
+      action: "실제 값으로 페이지 확인",
+      trace: [["template", "page"]],
       id: "page",
       title: "실제 데이터를 넣어 봅니다",
       actor: "페이지",
@@ -357,6 +382,8 @@ export function Button({
       highlight: "page",
     },
     {
+      action: "넘치는 문구와 버튼 수정",
+      trace: [["page", "feedback"], ["feedback", "atom"]],
       id: "back",
       title: "발견한 문제를 들고 되돌아갑니다",
       actor: "전 단계",
@@ -689,11 +716,12 @@ const STATUSES = [
   changes: [
     {
       id: "new-variant",
+      label: "버튼 변형",
       trigger: "'위험' 색의 작은 버튼이 필요합니다.",
       before:
-        "화면마다 버튼 스타일을 따로 적었고, 비슷한 빨간 버튼이 세 가지 있었습니다.",
+        "공통 Button은 variant에 danger, size에 sm을 이미 지원합니다. 두 속성을 함께 사용한 화면은 아직 없습니다.",
       impactPoint:
-        "이미 변형과 크기가 축으로 나뉘어 있으므로, danger 와 sm 을 조합하면 끝입니다. 새 플래그가 필요 없습니다.",
+        "버튼을 쓰는 화면에서 기존 두 속성을 조합합니다.",
       touched: [
         {
           path: "사용하는 화면 한 곳",
@@ -716,27 +744,19 @@ const STATUSES = [
     },
     {
       id: "long-name",
+      label: "긴 상품명",
       trigger: "상품명이 아주 긴 주문에서 표가 무너집니다.",
       before:
-        "예시 데이터로만 확인했기 때문에 문제를 모르고 있었습니다. 사용자가 먼저 발견했습니다.",
+        "주문 표는 짧은 상품명으로만 검증했습니다. 긴 이름이 들어오면 상태 태그가 밀려납니다.",
       impactPoint:
         "페이지 단계에 '긴 상품명' 사례를 만들어 두고, 거기서 드러난 문제를 유기체와 원자로 되돌려 고칩니다.",
       touched: [
-        {
-          path: "components/organisms/OrderTable.jsx",
-          why: "열 너비와 줄바꿈 규칙을 정합니다.",
-        },
-        {
-          path: "components/atoms/Tag.jsx",
-          why: "태그가 줄어들지 않게 최소 너비를 둡니다.",
-        },
-        {
-          path: "pages/ 의 사례",
-          why: "이 상황을 앞으로 계속 확인할 수 있게 사례로 남깁니다.",
-        },
+        { path: "components/organisms/OrderTable.jsx", why: "열 너비와 줄바꿈 규칙을 정합니다." },
+        { path: "components/atoms/Tag.jsx", why: "태그가 줄어들지 않게 최소 너비를 둡니다." },
+        { path: "pages/OrderListPage.jsx의 검수 사례", why: "긴 상품명이 있는 주문으로 좁은 화면을 다시 확인합니다." },
       ],
       untouched: [
-        { path: "templates/OrderListTemplate.jsx", why: "배치 자체는 문제가 아니었습니다." },
+        { path: "components/templates/OrderListTemplate.jsx", why: "페이지의 영역 배치는 유지합니다." },
         { path: "components/atoms/Button.jsx", why: "무관합니다." },
       ],
       caveat:
@@ -748,6 +768,7 @@ const STATUSES = [
     },
     {
       id: "rename-stage",
+      label: "단계 단순화",
       trigger: "분자와 유기체의 경계가 늘 논쟁이 되어, 두 단계를 하나로 합칩니다.",
       before:
         "'필터 하나는 분자, 필터 묶음은 유기체'가 맞는지 매번 토론했고, 결론이 사람마다 달랐습니다.",

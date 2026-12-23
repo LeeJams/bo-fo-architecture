@@ -131,10 +131,13 @@ export const messageQueue: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "한 작업은 한 번에 한 워커가 처리합니다.",
+    dependencyHeading: "API와 워커는 서로를 직접 호출하지 않고 큐에 연결합니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "api",
         id: "api",
         label: "보고서 요청 API",
         shortLabel: "보고서 API",
@@ -146,6 +149,7 @@ export const messageQueue: Architecture = {
           "요청을 받아 작업 메시지를 만들고 큐에 넣은 뒤, 즉시 '접수되었습니다 + 작업 번호'로 응답합니다. 3분을 기다리지 않습니다.",
       },
       {
+        icon: "queue",
         id: "queue",
         label: "작업 큐",
         sublabel: "완충 장치",
@@ -156,6 +160,7 @@ export const messageQueue: Architecture = {
           "순간에 몰린 요청이 여기 쌓였다가 워커의 속도대로 소화됩니다. 이것이 부하 평준화입니다. 큐 길이는 그 자체로 중요한 지표입니다 — 계속 늘어나면 워커가 부족하다는 신호입니다.",
       },
       {
+        icon: "worker",
         id: "w1",
         label: "워커 1",
         sublabel: "경쟁 소비자",
@@ -166,6 +171,7 @@ export const messageQueue: Architecture = {
           "같은 큐에서 메시지를 꺼냅니다. 한 메시지는 워커 하나만 가져갑니다 — 구독자 모두에게 복사해 보내는 발행-구독과 다른 점입니다.",
       },
       {
+        icon: "worker",
         id: "w2",
         label: "워커 2",
         sublabel: "확장 단위",
@@ -176,6 +182,7 @@ export const messageQueue: Architecture = {
           "밀린 작업이 많으면 워커를 늘리는 것만으로 처리량이 늘어납니다. 생산자도 큐도 바꾸지 않습니다.",
       },
       {
+        icon: "worker",
         id: "w3",
         label: "워커 3",
         sublabel: "나중에 추가",
@@ -186,6 +193,7 @@ export const messageQueue: Architecture = {
           "월말에만 띄우고 평소에는 내릴 수 있습니다. 처리 능력을 수요에 맞춰 조절하는 지점입니다.",
       },
       {
+        icon: "bad",
         id: "dlq",
         label: "실패 보관함",
         shortLabel: "실패 보관",
@@ -197,6 +205,7 @@ export const messageQueue: Architecture = {
           "반복 실패하는 메시지를 여기로 옮깁니다. 이 장치가 없으면 처리할 수 없는 메시지 하나가 계속 재시도되면서 큐 전체를 막습니다.",
       },
       {
+        icon: "repo",
         id: "store",
         label: "작업 결과 저장소",
         shortLabel: "작업 결과",
@@ -208,6 +217,7 @@ export const messageQueue: Architecture = {
           "진행 상태와 완성된 파일을 보관합니다. 생산자에게 직접 돌려줄 수 없으므로, 결과를 조회할 수 있는 자리가 반드시 필요합니다.",
       },
       {
+        icon: "client",
         id: "client",
         label: "사용자 화면",
         sublabel: "상태 조회",
@@ -220,6 +230,7 @@ export const messageQueue: Architecture = {
     ],
     groups: [
       {
+        shortLabel: "워커",
         label: "같은 큐에서 경쟁 — 한 메시지는 한 워커에게만",
         fromCol: 2,
         toCol: 2,
@@ -254,6 +265,8 @@ export const messageQueue: Architecture = {
 
   flow: [
     {
+      action: "보고서 작업 등록",
+      trace: [["api", "queue"]],
       id: "mq1",
       title: "요청을 접수하고 메시지를 적재",
       actor: "API",
@@ -265,6 +278,8 @@ export const messageQueue: Architecture = {
       highlight: "api",
     },
     {
+      action: "대기 중인 작업 보관",
+      trace: [],
       id: "mq2",
       title: "큐가 메시지를 보관",
       actor: "큐",
@@ -276,6 +291,8 @@ export const messageQueue: Architecture = {
       highlight: "queue",
     },
     {
+      action: "워커 2가 작업 수신",
+      trace: [["queue", "w2"]],
       id: "mq3",
       title: "워커가 메시지를 꺼냄",
       actor: "워커",
@@ -287,6 +304,8 @@ export const messageQueue: Architecture = {
       highlight: "w2",
     },
     {
+      action: "결과 기록",
+      trace: [["w2", "store"]],
       id: "mq4",
       title: "처리하고 결과를 저장",
       actor: "워커",
@@ -298,6 +317,8 @@ export const messageQueue: Architecture = {
       highlight: "store",
     },
     {
+      action: "완료 확인",
+      trace: [["w2", "queue"]],
       id: "mq5",
       title: "완료를 확인하고 메시지를 제거",
       actor: "워커 → 큐",
@@ -309,6 +330,8 @@ export const messageQueue: Architecture = {
       highlight: "queue",
     },
     {
+      action: "반복 실패한 경우",
+      trace: [["queue", "dlq"]],
       id: "mq6",
       title: "반복 실패 메시지는 따로 보관",
       actor: "큐",
@@ -320,6 +343,8 @@ export const messageQueue: Architecture = {
       highlight: "dlq",
     },
     {
+      action: "진행 상태 조회",
+      trace: [["client", "store"]],
       id: "mq7",
       title: "사용자가 상태를 조회",
       actor: "사용자 화면",
@@ -670,11 +695,12 @@ module.exports = { createReportWorker };`,
   changes: [
     {
       id: "backlog-grows",
+      label: "처리 지연",
       trigger:
         "월말에 큐가 계속 쌓여 보고서가 몇 시간씩 늦게 나옵니다.",
       before:
         "워커 두 개가 큐를 소비하고 있습니다.",
-      impactPoint: "워커 수. 코드가 아닙니다.",
+      impactPoint: "워커가 병목이고 DB에 여유가 있는지 확인한 뒤, 대기 시간에 맞춰 워커 수를 늘립니다.",
       touched: [
         {
           path: "배포 설정",
@@ -696,11 +722,12 @@ module.exports = { createReportWorker };`,
     },
     {
       id: "poison-message",
+      label: "반복 실패",
       trigger:
         "형식이 깨진 메시지 하나가 계속 실패하면서 큐의 처리가 멈췄습니다.",
       before:
         "워커가 실패하면 메시지를 되돌려 재시도합니다.",
-      impactPoint: "재시도 한도와 실패 보관함.",
+      impactPoint: "재시도 횟수를 제한하고 복구할 수 없는 메시지를 실패 보관 큐로 분리합니다.",
       touched: [
         {
           path: "worker/ReportWorker",
@@ -726,20 +753,16 @@ module.exports = { createReportWorker };`,
     },
     {
       id: "need-ordering",
+      label: "순서 역전",
       trigger:
         "주문 상태 변경을 큐로 처리했더니, '배송 완료' 다음에 '배송 시작'이 처리되는 일이 생겼습니다.",
       before:
         "워커 세 개가 같은 큐에서 메시지를 나눠 가집니다.",
-      impactPoint: "순서 보장 — 구조를 바꿔야 합니다.",
+      impactPoint: "주문 ID가 같은 메시지끼리 순서대로 처리하고, 다른 주문은 병렬로 처리합니다.",
       touched: [
-        {
-          path: "메시지 전송 코드",
-          why: "같은 주문의 메시지가 같은 파티션/워커로 가도록 키를 지정합니다.",
-        },
-        {
-          path: "큐 구성",
-          why: "순서를 보장하는 구성으로 바꿉니다.",
-        },
+        { path: "메시지 전송 코드", why: "같은 주문의 메시지가 같은 파티션/워커로 가도록 키를 지정합니다." },
+        { path: "큐 구성", why: "순서를 보장하는 구성으로 바꿉니다." },
+        { path: "소비자 처리 방식", why: "같은 주문의 메시지를 동시에 실행하지 않고 재전송된 이전 버전은 건너뜁니다." },
       ],
       untouched: [
         {

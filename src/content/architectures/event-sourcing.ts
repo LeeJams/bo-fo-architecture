@@ -125,10 +125,13 @@ export const eventSourcing: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "지난 이벤트를 재생하고 새 사실을 이력 끝에 추가합니다.",
+    dependencyHeading: "쓰기와 투영은 이벤트 저장소를, 조회는 읽기 모델을 사용합니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "edit",
         id: "cmd",
         label: "명령",
         sublabel: "배송지 변경",
@@ -139,6 +142,7 @@ export const eventSourcing: Architecture = {
           "상태를 바꾸려는 요청입니다. 직접 상태를 바꾸지 않고, 애그리거트가 이것을 이벤트로 바꿉니다.",
       },
       {
+        icon: "order",
         id: "aggregate",
         label: "Order 애그리거트",
         shortLabel: "주문 집합",
@@ -150,6 +154,7 @@ export const eventSourcing: Architecture = {
           "두 가지 일을 합니다. ① 이벤트를 재생해 현재 상태를 만듭니다. ② 그 상태에서 명령이 가능한지 판단하고 새 이벤트를 만듭니다. 상태를 직접 바꾸는 코드가 없다는 점이 가장 큰 차이입니다.",
       },
       {
+        icon: "db",
         id: "store",
         label: "이벤트 저장소",
         sublabel: "덧붙이기만",
@@ -160,6 +165,7 @@ export const eventSourcing: Architecture = {
           "UPDATE도 DELETE도 없고 APPEND만 있습니다. 이벤트 저장이 하나의 연산이라 본질적으로 원자적이고, 그래서 '저장은 됐는데 이벤트가 없는' 상태가 생길 수 없습니다.",
       },
       {
+        icon: "list",
         id: "stream",
         label: "주문 이벤트 스트림",
         shortLabel: "이벤트 스트림",
@@ -171,6 +177,7 @@ export const eventSourcing: Architecture = {
           "한 주문의 이벤트를 Placed, StockReserved, Paid, AddressChanged 순서로 기록한 예입니다. 각 이벤트가 '언제 무엇이 왜 바뀌었는가'를 담고 있어, 변경 이력을 따로 기록할 필요가 없습니다 — 기록이 곧 저장 방식입니다.",
       },
       {
+        icon: "clock",
         id: "snapshot",
         label: "스냅샷",
         sublabel: "재생 비용 절감",
@@ -181,6 +188,7 @@ export const eventSourcing: Architecture = {
           "이벤트가 수천 개가 되면 매번 전부 재생하기 어렵습니다. 중간 상태를 저장해 두고 이후 이벤트만 재생합니다. 진실은 여전히 이벤트이므로, 스냅샷은 언제든 버리고 다시 만들 수 있어야 합니다.",
       },
       {
+        icon: "worker",
         id: "proj",
         label: "투영기",
         sublabel: "이벤트 구독",
@@ -191,6 +199,7 @@ export const eventSourcing: Architecture = {
           "이벤트 저장소가 메시지 브로커처럼 동작해 구독을 제공합니다. 투영기는 이벤트를 받아 조회용 모델을 만듭니다.",
       },
       {
+        icon: "table",
         id: "readmodel",
         label: "주문 목록 뷰",
         shortLabel: "목록 뷰",
@@ -202,6 +211,7 @@ export const eventSourcing: Architecture = {
           "이벤트 저장소는 '취소된 주문 목록' 같은 질의를 할 수 없습니다. 그래서 조회는 전부 이쪽으로 옵니다 — 이벤트 소싱이 CQRS를 사실상 요구하는 이유입니다.",
       },
       {
+        icon: "search",
         id: "query",
         label: "조회",
         sublabel: "읽기 모델만 봄",
@@ -214,6 +224,7 @@ export const eventSourcing: Architecture = {
     ],
     groups: [
       {
+        shortLabel: "원본",
         label: "원본 이력 · 주문별 이벤트 스트림",
         fromCol: 2,
         toCol: 2,
@@ -246,6 +257,8 @@ export const eventSourcing: Architecture = {
 
   flow: [
     {
+      action: "배송지 변경 요청",
+      trace: [["cmd", "aggregate"]],
       id: "es1",
       title: "명령이 들어옴",
       actor: "명령 처리기",
@@ -257,6 +270,8 @@ export const eventSourcing: Architecture = {
       highlight: "cmd",
     },
     {
+      action: "이벤트 재생",
+      trace: [["store", "aggregate"]],
       id: "es2",
       title: "과거 이벤트를 재생해 현재 상태를 만듦",
       actor: "애그리거트",
@@ -268,6 +283,8 @@ export const eventSourcing: Architecture = {
       highlight: "aggregate",
     },
     {
+      action: "새 이벤트 생성",
+      trace: [],
       id: "es3",
       title: "규칙을 판단하고 새 이벤트를 만듦",
       actor: "애그리거트",
@@ -279,6 +296,8 @@ export const eventSourcing: Architecture = {
       highlight: "aggregate",
     },
     {
+      action: "이력에 추가",
+      trace: [["aggregate", "store"]],
       id: "es4",
       title: "이벤트를 덧붙임",
       actor: "이벤트 저장소",
@@ -290,6 +309,8 @@ export const eventSourcing: Architecture = {
       highlight: "store",
     },
     {
+      action: "조회용 화면 갱신",
+      trace: [["store", "proj"], ["proj", "readmodel"]],
       id: "es5",
       title: "투영기가 읽기 모델을 갱신",
       actor: "투영기",
@@ -301,6 +322,8 @@ export const eventSourcing: Architecture = {
       highlight: "proj",
     },
     {
+      action: "목록 조회",
+      trace: [["query", "readmodel"]],
       id: "es6",
       title: "조회는 읽기 모델만 봄",
       actor: "조회",
@@ -688,45 +711,54 @@ module.exports = { rebuildProjections };`,
   changes: [
     {
       id: "audit-question",
+      label: "변경 이력 조회",
       trigger:
         "'이 주문의 배송지가 언제 누구에 의해 왜 바뀌었는지' 알아야 하는 분쟁이 생겼습니다.",
       before:
-        "주문의 모든 변경이 이벤트로 쌓여 있습니다.",
-      impactPoint: "없습니다 — 이미 답이 저장되어 있습니다.",
+        "예제의 ShippingAddressChanged에는 이전 주소와 새 주소, 사유, 시각이 있습니다. 변경 담당자는 기록하지 않습니다.",
+      impactPoint: "기존 기록에서 시각과 사유를 조회하고, 앞으로 저장할 이벤트에는 인증된 변경자의 식별자도 기록합니다.",
       touched: [
         {
-          path: "query/OrderHistoryQuery (조회 추가)",
-          why: "스트림을 읽어 사람이 읽을 형태로 보여 줍니다.",
+          path: "order/query/OrderHistoryQuery.java",
+          why: "주문별 이벤트를 읽고 담당자 기록이 없는 항목은 ‘기록 없음’으로 표시합니다.",
+        },
+        {
+          path: "order/command/ChangeShippingAddressHandler.java",
+          why: "인증 정보에서 변경자를 확인해 명령에 전달합니다.",
+        },
+        { path: "order/domain/Order.java", why: "주소를 바꿀 때 변경자 정보를 새 이벤트에 함께 담습니다." },
+        {
+          path: "order/domain/events/ShippingAddressChanged.java",
+          why: "기존 이벤트도 읽을 수 있도록 변경자 필드를 선택 사항으로 추가합니다.",
         },
       ],
       untouched: [
-        {
-          path: "저장 로직 전체",
-          why: "이력이 저장 방식 그 자체이므로 추가로 기록할 것이 없습니다.",
-        },
+        { path: "기존 이벤트 원본", why: "누락된 담당자를 추측해서 과거 이벤트를 덮어쓰지 않습니다." },
       ],
       caveat:
-        "'자동으로 완벽한 감사 로그가 생긴다'는 말은 조건부입니다. ① 이벤트에 '왜'와 '누가'가 담겨 있어야 합니다. 결과만 담으면 '주소가 A에서 B로 바뀌었다'는 알지만 '고객 요청인지 CS 오타 수정인지'는 모릅니다. 이 정보는 나중에 추가할 수 없습니다 — 과거 이벤트에는 영원히 없습니다. ② 이벤트 이름이 업무의 언어여야 합니다. `OrderUpdated { field: \"address\" }` 같은 이벤트는 저장은 되지만 이력으로서 거의 쓸모가 없습니다. ③ UPDATE 문이 하나도 없어야 합니다. 급해서 직접 테이블을 고친 일이 한 번이라도 있으면 이력에 구멍이 생깁니다. 이벤트 설계를 처음에 제대로 하는 것이 이 이점을 실제로 얻는 조건입니다.",
+        "과거 담당자를 확인하려면 별도 감사 로그와 연결할 식별자가 필요합니다. 그런 자료가 없다면 이벤트만으로 과거 변경자를 복원할 수 없습니다.",
       condition:
-        "이벤트가 업무적 의미와 '왜'를 담고 있을 것.",
+        "분쟁에 필요한 사실을 처음부터 기록하고, 새 필드를 추가할 때 이전 이벤트도 재생할 수 있어야 합니다.",
       versus:
-        "일반적인 저장 방식이었다면 별도 감사 로그를 만들어야 하고, 그 로그는 기록을 잊은 만큼 비어 있습니다. 그리고 로그와 실제 데이터가 어긋나도 알 방법이 없습니다.",
+        "현재 주소만 저장하는 구조라면 변경 전 주소와 시각을 확인하기 위해 별도 이력 테이블이나 감사 로그가 필요합니다.",
     },
     {
       id: "event-schema-change",
+      label: "이벤트 형식",
       trigger:
         "ShippingAddressChanged에 '변경 요청 채널'(앱/CS/몰)을 추가해야 합니다.",
       before:
         "저장소에 옛 형식 이벤트가 수만 개 있습니다.",
-      impactPoint: "이벤트 형식 — 과거와의 호환이 문제입니다.",
+      impactPoint: "새 이벤트에는 요청 채널을 담고 예전 이벤트는 ‘채널 기록 없음’으로 읽습니다.",
       touched: [
         {
-          path: "domain/events/ShippingAddressChanged",
-          why: "필드를 추가합니다. 옛 이벤트에는 없으므로 기본값 처리가 필요합니다.",
+          path: "order/domain/events/ShippingAddressChanged.java",
+          why: "채널 필드를 추가하고 이전 버전을 읽을 때의 기본값을 정합니다.",
         },
+        { path: "order/domain/Order.java", why: "새 변경 이벤트를 만들 때 요청 채널을 전달합니다." },
         {
-          path: "domain/Order의 apply",
-          why: "새 필드가 없을 때의 동작을 정의합니다.",
+          path: "order/command/ChangeShippingAddressHandler.java",
+          why: "요청을 받은 채널을 확인해 도메인에 전달합니다.",
         },
       ],
       untouched: [
@@ -744,16 +776,16 @@ module.exports = { rebuildProjections };`,
     },
     {
       id: "new-projection",
+      label: "통계 추가",
       trigger:
         "'배송지 변경이 잦은 주문' 분석 화면을 만들어야 합니다. 과거 데이터부터 필요합니다.",
       before:
         "주문 목록 뷰만 있습니다.",
-      impactPoint: "투영기 추가와 재구축.",
+      impactPoint: "주소 변경을 집계하는 투영기를 만들고 기존 이벤트를 처음부터 재생한 뒤 새 이벤트를 이어서 처리합니다.",
       touched: [
-        {
-          path: "projection/AddressChangeProjector.java (신규)",
-          why: "주소 변경 이벤트를 집계합니다.",
-        },
+        { path: "order/projection/AddressChangeProjector.java", why: "주문별 배송지 변경 횟수를 집계합니다." },
+        { path: "order/projection/RebuildProjections.java", why: "새 투영기를 등록하고 과거 이벤트를 재생합니다." },
+        { path: "order/query/", why: "분석 화면에서 집계 결과를 읽는 조회를 추가합니다." },
       ],
       untouched: [
         {

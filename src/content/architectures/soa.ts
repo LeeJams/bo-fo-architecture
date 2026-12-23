@@ -133,10 +133,13 @@ export const soa: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "서비스 설명에서 호출 방법을 확인한 뒤 요청을 보냅니다.",
+    dependencyHeading: "서로 다른 시스템이 서비스 설명에 합의합니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "order",
         id: "consumer",
         label: "주문 시스템",
         sublabel: "서비스 소비자",
@@ -147,6 +150,7 @@ export const soa: Architecture = {
           "능력이 필요한 쪽입니다. 제공자의 내부를 모르고, 서비스 설명만 보고 호출합니다.",
       },
       {
+        icon: "registry",
         id: "registry",
         label: "서비스 레지스트리",
         shortLabel: "서비스 목록",
@@ -158,6 +162,7 @@ export const soa: Architecture = {
           "서비스 설명을 찾을 수 있게 하는 자리입니다. OASIS가 말하는 가시성 — 필요를 가진 쪽과 능력을 가진 쪽이 서로를 볼 수 있는 상태 — 을 만드는 장치입니다. 레지스트리 제품일 수도 있고 사내 API 카탈로그 문서일 수도 있습니다.",
       },
       {
+        icon: "contract",
         id: "desc",
         label: "서비스 설명",
         sublabel: "계약",
@@ -168,6 +173,7 @@ export const soa: Architecture = {
           "\"the service description which contains the information necessary to interact with the service\". 내부를 숨기면서도 쓸 수 있게 하는 유일한 통로입니다. 설명이 부실하면 소비자가 결국 내부를 추측하게 됩니다.",
       },
       {
+        icon: "stock",
         id: "svc-inv",
         label: "재고 서비스",
         shortLabel: "재고",
@@ -179,6 +185,7 @@ export const soa: Architecture = {
           "\"A service is opaque in that its implementation is typically hidden from the service consumer.\" 안에 무엇이 있는지 소비자는 모르고, 알 필요도 없어야 합니다.",
       },
       {
+        icon: "money",
         id: "svc-erp",
         label: "ERP 서비스",
         shortLabel: "ERP",
@@ -190,6 +197,7 @@ export const soa: Architecture = {
           "다른 부서가 소유하고 다른 주기로 운영합니다. SOA의 정의에 \"different ownership domains\"이 들어간 것이 이런 상황을 가리킵니다.",
       },
       {
+        icon: "ship",
         id: "svc-ext",
         label: "물류 파트너 서비스",
         shortLabel: "물류 제휴",
@@ -201,6 +209,7 @@ export const soa: Architecture = {
           "회사 경계 밖입니다. 여기서는 실행 맥락에 계약, 보안 정책, 사용량 한도, 장애 시 책임 범위 같은 업무적 요소가 포함됩니다.",
       },
       {
+        icon: "server",
         id: "legacy",
         label: "메인프레임 · 레거시",
         shortLabel: "레거시",
@@ -214,6 +223,7 @@ export const soa: Architecture = {
     ],
     groups: [
       {
+        shortLabel: "제공자",
         label: "소유 주체가 서로 다름",
         fromCol: 2,
         toCol: 2,
@@ -246,6 +256,8 @@ export const soa: Architecture = {
 
   flow: [
     {
+      action: "재고 조회 서비스 찾기",
+      trace: [["consumer", "registry"]],
       id: "soa1",
       title: "필요한 능력을 찾음",
       actor: "소비자 → 레지스트리",
@@ -257,6 +269,8 @@ export const soa: Architecture = {
       highlight: "registry",
     },
     {
+      action: "호출 조건 확인",
+      trace: [["registry", "desc"]],
       id: "soa2",
       title: "서비스 설명을 읽고 계약을 확인",
       actor: "소비자",
@@ -268,6 +282,8 @@ export const soa: Architecture = {
       highlight: "desc",
     },
     {
+      action: "재고 조회 요청",
+      trace: [["consumer", "svc-inv"]],
       id: "soa3",
       title: "메시지를 교환",
       actor: "소비자 → 서비스",
@@ -279,6 +295,8 @@ export const soa: Architecture = {
       highlight: "svc-inv",
     },
     {
+      action: "ERP 내부 처리 예시",
+      trace: [["consumer", "svc-erp"], ["svc-erp", "legacy"]],
       id: "soa4",
       title: "서비스가 내부에서 처리 — 소비자는 모름",
       actor: "서비스 → 레거시",
@@ -290,6 +308,8 @@ export const soa: Architecture = {
       highlight: "legacy",
     },
     {
+      action: "조회 결과 또는 예약 반영",
+      trace: [],
       id: "soa5",
       title: "실제 효과가 발생",
       actor: "서비스",
@@ -651,11 +671,12 @@ x-operational:
   changes: [
     {
       id: "provider-change",
+      label: "API 버전 변경",
       trigger:
         "재고 서비스 담당 팀이 v3를 출시하며 응답 필드 이름과 일부 코드 값을 바꿨습니다. v2는 6개월 뒤 종료됩니다.",
       before:
         "우리 코드는 InventoryServiceClient와 InventoryTranslator를 통해서만 그 서비스를 씁니다.",
-      impactPoint: "integration/inventory 폴더 안.",
+      impactPoint: "외부 v3 명세를 보관하고 클라이언트와 번역기에서 변경된 필드와 코드 값을 처리합니다.",
       touched: [
         {
           path: "integration/inventory/InventoryTranslator.java",
@@ -685,12 +706,13 @@ x-operational:
     },
     {
       id: "new-consumer",
+      label: "소비자 추가",
       trigger:
         "다른 팀이 만드는 모바일 앱도 재고 조회가 필요합니다. 우리 OMS에 요청이 왔습니다.",
       before:
         "재고 서비스는 물류팀 것이고, 우리는 소비자일 뿐입니다.",
       impactPoint:
-        "우리가 중개할 것인지, 그 팀이 직접 쓰게 할 것인지를 정해야 합니다.",
+        "모바일 팀에 물류팀의 재고 API 계약과 접근 신청 경로를 안내합니다. OMS를 거칠 업무상 이유가 없다고 가정합니다.",
       touched: [
         {
           path: "사내 API 카탈로그",

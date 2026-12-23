@@ -121,10 +121,13 @@ export const serverless: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "주문 이벤트가 도착하면 알림 함수가 실행됩니다.",
+    dependencyHeading: "함수가 끝나도 필요한 정보는 외부 저장소에 둡니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "client",
         id: "client",
         label: "모바일 앱 · 웹",
         shortLabel: "앱 · 웹",
@@ -136,6 +139,7 @@ export const serverless: Architecture = {
           "BaaS 모델에서는 클라이언트가 일부 서비스를 직접 호출합니다. Roberts가 든 예가 \"'rich client' applications—think single page web apps, or mobile apps\"입니다.",
       },
       {
+        icon: "lock",
         id: "auth",
         label: "인증 서비스",
         sublabel: "BaaS",
@@ -146,6 +150,7 @@ export const serverless: Architecture = {
           "우리가 만들지 않고 쓰는 외부 서비스입니다. 서버리스의 첫 갈래 — 서버 로직과 상태를 제3자에게 맡기는 쪽입니다.",
       },
       {
+        icon: "router",
         id: "gateway",
         label: "API 게이트웨이",
         shortLabel: "게이트웨이",
@@ -157,6 +162,7 @@ export const serverless: Architecture = {
           "\"An API Gateway is an HTTP server where routes and endpoints are defined in configuration, and each route is associated with a resource to handle that route.\" 라우팅이 코드가 아니라 설정에 있다는 점이 특징이고, 그래서 여기에 변환이나 분기를 많이 넣으면 설정 속에 로직이 숨습니다.",
       },
       {
+        icon: "queue",
         id: "queue",
         label: "주문 이벤트 큐",
         sublabel: "트리거",
@@ -167,6 +173,7 @@ export const serverless: Architecture = {
           "\"Functions in FaaS are typically triggered by event types defined by the provider.\" 트리거의 종류를 제공자가 정한다는 점이 제약이자 편의입니다.",
       },
       {
+        icon: "search",
         id: "fn-query",
         label: "주문 조회 함수",
         shortLabel: "주문 조회",
@@ -178,6 +185,7 @@ export const serverless: Architecture = {
           "요청이 올 때 깨어나 응답하고 사라질 수 있습니다. 한 번 호출로 끝날 수 있으므로 호출 사이에 무엇도 기억하지 못한다고 가정해야 합니다.",
       },
       {
+        icon: "bell",
         id: "fn-notify",
         label: "알림 발송 함수",
         shortLabel: "알림 발송",
@@ -189,6 +197,7 @@ export const serverless: Architecture = {
           "큐에 메시지가 들어오면 깨어납니다. 같은 메시지가 두 번 전달될 수 있으므로 멱등성이 필요합니다 — 두 번 깨어나도 메일이 두 통 가지 않아야 합니다.",
       },
       {
+        icon: "image",
         id: "fn-image",
         label: "이미지 처리 함수",
         shortLabel: "이미지 처리",
@@ -200,6 +209,7 @@ export const serverless: Architecture = {
           "객체 저장소에 파일이 올라오면 깨어납니다. 이런 간헐적이고 독립적인 작업이 FaaS에 가장 잘 맞는 형태입니다.",
       },
       {
+        icon: "db",
         id: "db",
         label: "관리형 DB",
         sublabel: "외부 상태",
@@ -210,6 +220,7 @@ export const serverless: Architecture = {
           "함수는 로컬 상태에 큰 제약이 있으므로 호출을 넘어 유지할 상태는 전부 바깥에 있어야 합니다. 이 제약이 FaaS 설계의 출발점입니다.",
       },
       {
+        icon: "repo",
         id: "objstore",
         label: "객체 저장소",
         shortLabel: "파일 저장",
@@ -223,6 +234,7 @@ export const serverless: Architecture = {
     ],
     groups: [
       {
+        shortLabel: "관리형 인프라",
         label: "제공자가 운영 — 우리가 관리하지 않음",
         fromCol: 2,
         toCol: 3,
@@ -256,6 +268,8 @@ export const serverless: Architecture = {
 
   flow: [
     {
+      action: "주문 이벤트 대기",
+      trace: [],
       id: "sl1",
       title: "주문이 저장되고 이벤트가 발행됨",
       actor: "주문 처리 함수",
@@ -267,6 +281,8 @@ export const serverless: Architecture = {
       highlight: "queue",
     },
     {
+      action: "이벤트로 실행",
+      trace: [["queue", "fn-notify"]],
       id: "sl2",
       title: "큐가 알림 함수를 깨움",
       actor: "제공자",
@@ -278,6 +294,8 @@ export const serverless: Architecture = {
       highlight: "fn-notify",
     },
     {
+      action: "발송 이력 조회",
+      trace: [["fn-notify", "db"]],
       id: "sl3",
       title: "함수가 상태를 바깥에서 읽음",
       actor: "알림 함수",
@@ -289,6 +307,8 @@ export const serverless: Architecture = {
       highlight: "db",
     },
     {
+      action: "발송 결과 기록",
+      trace: [["fn-notify", "db"]],
       id: "sl4",
       title: "알림을 발송하고 기록",
       actor: "알림 함수",
@@ -300,6 +320,8 @@ export const serverless: Architecture = {
       highlight: "fn-notify",
     },
     {
+      action: "함수 실행 종료",
+      trace: [],
       id: "sl5",
       title: "함수가 사라짐",
       actor: "제공자",
@@ -639,34 +661,24 @@ functions:
   changes: [
     {
       id: "add-notification-channel",
+      label: "알림톡 추가",
       trigger:
         "알림에 카카오 알림톡을 추가합니다. 메일과 함께 보내야 합니다.",
       before:
         "알림 함수가 큐 이벤트를 받아 메일을 보냅니다.",
       impactPoint:
-        "알림 규칙과 발송 어댑터. 또는 함수를 하나 더 두는 선택.",
+        "한 알림 함수에서 메일과 알림톡을 함께 발송합니다. 한쪽만 실패하면 해당 채널만 재시도합니다.",
       touched: [
-        {
-          path: "shared/domain/notificationService.js",
-          why: "채널 선택 규칙을 추가합니다.",
-        },
-        {
-          path: "shared/adapters/kakaoSender.js",
-          why: "새 발송 어댑터를 만듭니다.",
-        },
+        { path: "shared/domain/notificationService.js", why: "수신 동의와 발송 이력을 채널별로 확인합니다." },
+        { path: "shared/adapters/kakaoSender.js", why: "알림톡 발송 어댑터를 추가합니다." },
+        { path: "infra/serverless.yml", why: "기존 트리거를 유지하고 새 채널의 설정과 필요한 접근 권한을 추가합니다." },
+        { path: "shared/adapters/", why: "알림톡 어댑터를 생성해 알림 서비스에 전달합니다." },
       ],
       untouched: [
-        {
-          path: "functions/placeOrder/",
-          why: "주문 함수는 이벤트를 발행할 뿐 누가 받는지 모릅니다.",
-        },
-        {
-          path: "infra/serverless.yml (한 함수에 추가하는 경우)",
-          why: "트리거가 그대로이기 때문입니다.",
-        },
+        { path: "functions/placeOrder/", why: "주문 함수는 이벤트를 발행할 뿐 누가 받는지 모릅니다." },
       ],
       caveat:
-        "여기서 선택지가 둘입니다. ① 기존 알림 함수에 추가한다 — 간단하지만 메일과 알림톡이 한 실행에 묶여서, 알림톡 장애가 메일 발송까지 재시도하게 만듭니다. ② 알림톡 전용 함수를 만들어 같은 큐를 구독한다 — 서로 독립적이지만 큐 설정이 바뀌고(여러 구독자를 지원하는 구조여야 합니다) 멱등성 키 관리가 채널별로 나뉩니다. 서버리스에서는 ②가 쉬워 보여서 함수를 자꾸 늘리게 되는데, 함수가 늘수록 '전체가 어떻게 동작하는가'를 아는 비용이 올라갑니다. 함수 수 자체가 복잡도입니다.",
+        "한 채널만 실패해도 함수가 다시 실행될 수 있습니다. 메시지 ID와 채널을 조합해 완료 이력을 구분하세요. 채널별로 함수를 분리한다면 같은 작업 큐에서 경쟁하지 않도록 각 구독자에게 이벤트가 전달되는 구조가 필요합니다.",
       condition:
         "발송 로직이 핸들러가 아니라 shared/domain에 있을 것. 핸들러에 있었다면 이벤트 형식 파싱과 업무 규칙이 엉켜 수정 범위가 넓어집니다.",
       versus:
@@ -674,12 +686,13 @@ functions:
     },
     {
       id: "traffic-spike",
+      label: "주문 급증",
       trigger:
         "프로모션으로 주문이 평소의 서른 배로 늘었습니다.",
       before:
         "함수들이 각자의 트리거로 돌고 있습니다.",
       impactPoint:
-        "코드가 아니라 한도와 하류 시스템.",
+        "함수의 동시 실행 한도와 DB 연결 수를 함께 확인해 부하가 전달되는 속도를 조정합니다.",
       touched: [
         {
           path: "infra/serverless.yml",
@@ -687,10 +700,7 @@ functions:
         },
       ],
       untouched: [
-        {
-          path: "함수 코드",
-          why: "확장은 \"completely automatic, elastic, and managed by the provider\"입니다.",
-        },
+        { path: "주문 처리 함수", why: "인스턴스에 요청별 상태가 남지 않고 중복 호출을 안전하게 처리한다고 가정합니다." },
       ],
       caveat:
         "여기가 서버리스에서 가장 자주 오해되는 지점입니다. 함수는 자동으로 늘지만, 그 뒤에 있는 것들은 아닙니다. 함수가 300개 동시에 뜨면 DB 연결도 300개가 되고, 전통적인 관계형 DB는 그 지점에서 먼저 무너집니다. 외부 결제 API의 초당 호출 한도도 똑같이 걸립니다. 즉 자동 확장은 병목을 없애는 것이 아니라 병목을 더 아래로 밀어냅니다. 그래서 오히려 동시 실행 수에 상한을 두어 하류를 보호해야 하는 경우가 많습니다 — '무제한 확장'이 목표가 아니라 '하류가 버틸 만큼만 확장'이 목표입니다. 그리고 비용도 자동으로 따라 늘어납니다. 예상 트래픽과 동시 실행 한도를 기준으로 부하와 비용을 함께 시험하세요.",

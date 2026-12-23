@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, GitCompareArrows, X } from "lucide-react";
-import { BY_SLUG, SUMMARIES } from "@/content/architectures";
+import { BY_SLUG, SUMMARIES, hrefForSlug } from "@/content/architectures";
 import { CATEGORIES } from "@/content/taxonomy";
 import { COMPARISONS, buildAdHoc, findPreset } from "@/content/comparisons";
+import { overviews } from "@/content/comparisons/overview";
+import { nodeIcons } from "@/components/diagram/nodeIcons";
 import { SAME_REQUIREMENT } from "@/content/comparisons/same-requirement";
 import { SAME_SCREEN } from "@/content/comparisons/same-requirement-frontend";
 import { highlight } from "@/lib/shiki";
@@ -70,6 +72,7 @@ function toModel(picked: string[]): ViewModel | null {
     const adhoc = buildAdHoc(preset.slugs);
     return {
       title: preset.title,
+      question: preset.question,
       slugs: preset.slugs,
       labels: Object.fromEntries(preset.slugs.map((s) => [s, BY_SLUG.get(s)!.title])),
       situation: preset.situation,
@@ -105,6 +108,8 @@ async function prepareVariants(
   return Promise.all(
     source.map(async (v) => ({
       slug: v.slug,
+      href: hrefForSlug(v.slug),
+      overview: overviews[v.slug],
       label: v.label,
       framing: v.framing,
       placements: v.placements,
@@ -156,11 +161,11 @@ export default async function ComparePage({
           </>
         }
         title="아키텍처 비교"
-        lead="같은 주문 기능을 구현할 때 구조에 따라 어떤 코드가 바뀌고 어떤 비용이 드는지 살펴보세요."
+        lead="고민 중인 질문을 골라 구조의 차이와 선택 기준을 확인해 보세요."
       />
       <ComparePanels
         key={picked.join(",")}
-        initial={model ? "result" : picked.length ? "picker" : ""}
+        initial={model ? "result" : picked.length ? "picker" : "presets"}
         result={
           model ? (
             <>
@@ -204,7 +209,7 @@ export default async function ComparePage({
         presets={
           <>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-xl font-bold">자주 헷갈리는 조합</h2>
+              <h2 className="text-xl font-bold">어떤 점이 궁금한가요?</h2>
               <DomainFilterNav
                 current={domain}
                 counts={{
@@ -225,36 +230,44 @@ export default async function ComparePage({
                     <h3 className="flex items-center gap-2 border-b border-border px-4 py-3 font-semibold">
                       <Icon className="size-4 text-accent" aria-hidden />
                       {label}
-                      <span className="text-sm font-normal text-fg-subtle">
-                        {items.length}개
-                      </span>
+                      <span className="text-sm font-normal text-fg-subtle">{items.length}개</span>
                     </h3>
                     <ul className="divide-y divide-border">
                       {items.map((c) => {
                         const active = c.id === currentPreset?.id;
+                        const TopicIcon = nodeIcons[overviews[c.slugs[0]].sketch.parts[1][0]];
                         const linkContent = (
                           <>
+                            <span
+                              className={
+                                scope === "frontend"
+                                  ? "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--d-inbound-bg)] text-[var(--d-inbound)]"
+                                  : "mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl bg-[var(--d-core-bg)] text-[var(--d-core)]"
+                              }
+                            >
+                              <TopicIcon size={18} aria-hidden />
+                            </span>
                             <span className="min-w-0 flex-1">
                               <span className="block font-semibold leading-snug group-hover:text-accent">
-                                {c.title}
+                                {c.question}
+                              </span>
+                              <span className="mt-1 block text-sm leading-normal text-fg-muted">
+                                {c.slugs.map((slug) => overviews[slug].label).join(" vs ")}
                               </span>
                               {c.comparability !== "same-level" && (
-                                <Badge
-                                  className="mt-2"
-                                  tone={COMPARABILITY_TONE[c.comparability]}
-                                >
+                                <Badge className="mt-2" tone={COMPARABILITY_TONE[c.comparability]}>
                                   {COMPARABILITY_LABEL[c.comparability]}
                                 </Badge>
                               )}
                             </span>
                             <ArrowRight
-                              className="size-4 shrink-0 text-accent transition-transform group-hover:translate-x-1"
+                              className="mt-1 size-4 shrink-0 text-accent transition-transform group-hover:translate-x-1"
                               aria-hidden
                             />
                           </>
                         );
                         const linkClass =
-                          "group flex items-center gap-2 px-4 py-3.5 transition-colors hover:bg-accent-subtle";
+                          "group flex items-start gap-3 p-4 transition-colors hover:bg-accent-subtle";
                         return (
                           <li key={c.id}>
                             {active ? (
@@ -287,10 +300,7 @@ export default async function ComparePage({
           <>
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-xl font-bold">직접 골라서 비교하기</h2>
-              <DomainFilterNav
-                current={domain}
-                hrefFor={(d) => `${hrefFor(picked, d)}#picker`}
-              />
+              <DomainFilterNav current={domain} hrefFor={(d) => `${hrefFor(picked, d)}#picker`} />
             </div>
             <ComparePicker
               items={SUMMARIES.map(({ slug, title, category, englishTitle }) => ({
@@ -319,7 +329,7 @@ export default async function ComparePage({
             <Section
               id="same-requirement"
               title={SAME_REQUIREMENT.title}
-              lead="같은 요구사항을 다섯 가지 백엔드 구조로 구현했습니다. 알림 방식이 바뀌면 어느 파일을 고쳐야 할지 찾아보세요."
+              lead="주문 처리 구조에 따라 알림 코드를 어디서 고치는지 비교해 보세요."
             >
               <SameRequirement
                 key="backend"
@@ -337,7 +347,7 @@ export default async function ComparePage({
             <Section
               id="same-screen"
               title={SAME_SCREEN.title}
-              lead="같은 주문 관리 화면을 네 가지 프론트엔드 구조로 구현했습니다. 상태를 관리하는 위치와 변경 범위를 비교해 보세요."
+              lead="주문 목록과 필터를 어디에 두면 화면 변경이 쉬워질까요?"
             >
               <SameRequirement
                 key="frontend"

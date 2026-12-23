@@ -145,10 +145,13 @@ async function loadOrderPage(orderId) {
   ],
 
   diagram: {
+    runtimeHeading: "한 곳에서 인증한 뒤 경로에 맞춰 요청을 나눕니다.",
+    dependencyHeading: "라우팅과 응답 조합에 필요한 외부 계약을 나눠 봅니다.",
     cols: 3,
     rows: 4,
     nodes: [
       {
+        icon: "client",
         id: "clients",
         label: "모든 클라이언트",
         shortLabel: "요청자",
@@ -160,6 +163,7 @@ async function loadOrderPage(orderId) {
           "웹·모바일·파트너가 모두 같은 진입점을 씁니다. 뒤에 서비스가 몇 개인지, 어디 있는지, 몇 대로 늘었는지 모릅니다.",
       },
       {
+        icon: "lock",
         id: "edge",
         label: "공통 관심사",
         shortLabel: "공통 처리",
@@ -171,6 +175,7 @@ async function loadOrderPage(orderId) {
           "Microsoft Learn이 오프로딩 대상으로 드는 것들입니다 — 클라이언트 쪽 인증서 관리, 인증, TLS 종료, 모니터링, 프로토콜 변환, 스로틀링. 각 서비스에 복사하지 않고 여기서 한 번만 합니다.",
       },
       {
+        icon: "router",
         id: "route",
         label: "라우팅",
         sublabel: "경로 → 서비스",
@@ -181,6 +186,7 @@ async function loadOrderPage(orderId) {
           "레벨 7 라우팅입니다. IP·포트·헤더·URL로 판단합니다. 서비스가 합쳐지거나 쪼개지거나 교체돼도 라우팅만 바뀌고 클라이언트는 그대로입니다.",
       },
       {
+        icon: "glue",
         id: "agg",
         label: "응답 합치기",
         shortLabel: "응답 통합",
@@ -192,6 +198,7 @@ async function loadOrderPage(orderId) {
           "요청 하나를 여러 서비스로 펼쳐 보내고 결과를 모읍니다. Microsoft Learn은 집계를 게이트웨이에 직접 넣는 대신 게이트웨이 뒤에 집계 서비스를 두는 것도 고려하라고 권합니다 — 집계는 자원 요구가 달라서 라우팅·오프로딩 기능에 영향을 줄 수 있기 때문입니다.",
       },
       {
+        icon: "order",
         id: "order",
         label: "주문 서비스",
         kind: "domain",
@@ -201,6 +208,7 @@ async function loadOrderPage(orderId) {
           "단순 라우팅 대상입니다. 요청이 그대로 전달됩니다.",
       },
       {
+        icon: "box",
         id: "product",
         label: "상품 서비스",
         kind: "domain",
@@ -209,6 +217,7 @@ async function loadOrderPage(orderId) {
         detail: "집계 호출에 참여합니다. 느려지면 부분 응답의 대상이 됩니다.",
       },
       {
+        icon: "ship",
         id: "shipping",
         label: "배송 서비스",
         kind: "domain",
@@ -218,6 +227,7 @@ async function loadOrderPage(orderId) {
           "'배송'과 '반품'으로 쪼개져도 클라이언트는 모릅니다. 게이트웨이의 경로 설정만 바뀝니다.",
       },
       {
+        icon: "server",
         id: "legacy",
         label: "레거시 재고 시스템",
         shortLabel: "기존 재고",
@@ -229,6 +239,7 @@ async function loadOrderPage(orderId) {
           "웹 친화적이지 않은 프로토콜입니다. 게이트웨이가 변환해 주면 클라이언트는 REST만 다루면 됩니다.",
       },
       {
+        icon: "bad",
         id: "bypass",
         label: "우회 호출",
         sublabel: "막아야 한다",
@@ -241,6 +252,7 @@ async function loadOrderPage(orderId) {
     ],
     groups: [
       {
+        shortLabel: "게이트웨이",
         label: "게이트웨이가 맡는 일",
         fromCol: 1,
         toCol: 1,
@@ -249,6 +261,7 @@ async function loadOrderPage(orderId) {
         tone: "core",
       },
       {
+        shortLabel: "내부 서비스",
         label: "내부 — 밖에서 직접 보이면 안 됨",
         fromCol: 2,
         toCol: 2,
@@ -258,6 +271,7 @@ async function loadOrderPage(orderId) {
       },
     ],
     runtimeEdges: [
+      { from: "agg", to: "clients", kind: "data", label: "통합 응답" },
       { from: "clients", to: "edge", kind: "runtime", label: "① 인증·검증" },
       { from: "edge", to: "route", kind: "runtime", label: "② 통과" },
       { from: "route", to: "order", kind: "runtime", label: "단순 전달" },
@@ -285,6 +299,8 @@ async function loadOrderPage(orderId) {
 
   flow: [
     {
+      action: "게이트웨이 진입",
+      trace: [["clients", "edge"]],
       id: "ag1",
       title: "클라이언트가 게이트웨이에 요청",
       actor: "웹/모바일",
@@ -296,6 +312,8 @@ async function loadOrderPage(orderId) {
       highlight: "clients",
     },
     {
+      action: "인증과 요청 검증",
+      trace: [["clients", "edge"]],
       id: "ag2",
       title: "공통 처리에서 토큰을 검증",
       actor: "게이트웨이",
@@ -307,6 +325,8 @@ async function loadOrderPage(orderId) {
       highlight: "edge",
     },
     {
+      action: "경로 선택",
+      trace: [["edge", "route"]],
       id: "ag3",
       title: "경로를 보고 어디로 보낼지 결정",
       actor: "게이트웨이",
@@ -318,6 +338,8 @@ async function loadOrderPage(orderId) {
       highlight: "route",
     },
     {
+      action: "여러 서비스로 분기",
+      trace: [["route", "agg"], ["agg", "product"], ["agg", "shipping"]],
       id: "ag4",
       title: "여러 서비스를 동시에 호출",
       actor: "게이트웨이",
@@ -329,6 +351,8 @@ async function loadOrderPage(orderId) {
       highlight: "agg",
     },
     {
+      action: "상품 정보 지연 예시",
+      trace: [["agg", "product"]],
       id: "ag5",
       title: "한 서비스가 늦으면 부분 응답",
       actor: "게이트웨이",
@@ -340,6 +364,8 @@ async function loadOrderPage(orderId) {
       highlight: "product",
     },
     {
+      action: "기존 시스템 형식으로 변환",
+      trace: [["agg", "legacy"]],
       id: "ag6",
       title: "레거시 시스템은 변환해서 호출",
       actor: "게이트웨이",
@@ -351,6 +377,8 @@ async function loadOrderPage(orderId) {
       highlight: "legacy",
     },
     {
+      action: "응답 통합 후 반환",
+      trace: [["agg", "clients"]],
       id: "ag7",
       title: "한 응답으로 돌려줌",
       actor: "게이트웨이",
@@ -724,44 +752,34 @@ module.exports = router;`,
   changes: [
     {
       id: "split-service",
+      label: "서비스 분리",
       trigger:
-        "배송 서비스를 '배송'과 '반품'으로 쪼갭니다. 반품은 별도 팀이 맡습니다.",
-      before: "/shipping 아래에 두 기능이 함께 있습니다.",
-      impactPoint: "게이트웨이의 라우팅 설정만.",
+        "배송 서비스에서 반품 서비스를 분리했습니다. 기존 앱의 요청 주소를 유지하려면 어디를 바꿔야 할까요?",
+      before: "앱은 /shipping/returns로 반품을 요청합니다. 새 반품 서비스는 /returns 경로를 사용합니다.",
+      impactPoint: "게이트웨이에서 기존 반품 경로를 새 서비스로 연결하고 내부 경로만 다시 씁니다.",
       touched: [
-        {
-          path: "gateway/application.yml",
-          why: "/returns 경로를 추가합니다.",
-        },
+        { path: "gateway/application.yml", why: "일반 배송 규칙보다 먼저 반품 경로를 매칭해 새 대상과 경로로 전달합니다." },
       ],
       untouched: [
-        {
-          path: "웹·모바일·파트너 클라이언트",
-          why: "진입점 주소가 그대로입니다. Microsoft Learn의 표현대로, 서비스가 통합되거나 분해되거나 교체돼도 클라이언트를 반드시 갱신할 필요는 없고 라우팅만 바뀝니다.",
-        },
+        { path: "웹·모바일·파트너 클라이언트", why: "외부 경로, 요청 형식과 반환 계약을 보존합니다." },
       ],
       caveat:
         "이것이 게이트웨이를 두는 가장 실질적인 이유입니다. 게이트웨이가 없었다면 모바일 앱을 새로 배포해야 했고, 사용자가 업데이트할 때까지 옛 주소를 계속 살려 둬야 했습니다. 다만 공짜가 아닙니다 — 그 대신 '내부 구조에 대한 지식'이 게이트웨이 설정에 쌓입니다. 서비스가 스무 개가 되면 이 파일이 시스템 구조도가 되고, 그것을 고치지 않고는 아무것도 바꿀 수 없게 됩니다. Microsoft Learn은 게이트웨이가 서비스별 로직이나 라우팅 규칙을 담아 백엔드 변경이 게이트웨이 설정 변경과 강하게 묶이는 상황을 이 패턴이 맞지 않는 경우로 들며, 그렇게 되면 백엔드 갱신이 게이트웨이 재배포를 강제해 배포 독립성이 줄어든다고 적습니다.",
       condition:
-        "게이트웨이 설정을 서비스 팀이 스스로 바꿀 수 있을 것.",
+        "기존 공개 경로와 응답 형식을 유지하고, 배송과 반품의 라우팅 순서를 테스트해야 합니다.",
       versus:
-        "게이트웨이가 없었다면 모든 클라이언트를 고치고 동시에 배포해야 했습니다.",
+        "각 클라이언트가 배송 서비스에 직접 연결했다면 기존 주소를 유지할 호환 계층이나 앱 업데이트가 필요합니다.",
     },
     {
       id: "auth-policy",
+      label: "접근 정책",
       trigger:
-        "토큰 만료 정책을 바꿔야 합니다. 그리고 특정 파트너의 호출량을 제한해야 합니다.",
-      before: "검증 코드가 네 서비스에 복사되어 있었습니다.",
-      impactPoint: "게이트웨이의 공통 처리 한 곳.",
+        "만료 토큰 검증 기준을 바꾸고 특정 파트너의 호출량을 제한합니다.",
+      before: "모든 외부 요청은 게이트웨이를 통과합니다. 서비스는 전달받은 신원과 자체 업무 권한을 확인합니다.",
+      impactPoint: "게이트웨이의 인증 필터에서 만료 여부를 검사하고 파트너 ID별 호출 한도를 적용합니다.",
       touched: [
-        {
-          path: "gateway/filters/AuthFilter",
-          why: "검증 정책을 바꿉니다.",
-        },
-        {
-          path: "gateway/filters/RateLimitFilter",
-          why: "파트너별 제한을 추가합니다.",
-        },
+        { path: "gateway/filters/AuthFilter.java", why: "만료 검증 정책을 변경합니다." },
+        { path: "gateway/filters/RateLimitFilter.java", why: "인증된 파트너의 식별자로 호출량을 제한합니다." },
       ],
       untouched: [
         {
@@ -778,18 +796,16 @@ module.exports = router;`,
     },
     {
       id: "gateway-grows",
+      label: "업무 규칙 분리",
       trigger:
         "집계 로직이 늘어나 게이트웨이에 '주문 가능 여부 판단'과 '할인 적용' 코드가 들어갔고, 게이트웨이 배포가 잦아졌습니다.",
-      before: "게이트웨이가 라우팅과 공통 처리만 했습니다.",
-      impactPoint: "게이트웨이의 책임 범위.",
+      before: "게이트웨이가 주문 페이지 데이터를 조합하면서 주문 가능 여부와 할인 금액까지 판단합니다.",
+      impactPoint: "주문 서비스가 판단 결과를 제공하고 게이트웨이는 그 값을 그대로 전달합니다.",
       touched: [
+        { path: "services/order-service", why: "주문 가능 여부와 할인 적용 규칙을 한곳에 모읍니다." },
         {
-          path: "services/order-service",
-          why: "업무 규칙을 서비스로 되돌립니다.",
-        },
-        {
-          path: "aggregation-service (신규 후보)",
-          why: "복잡한 집계를 게이트웨이 뒤로 뺍니다.",
+          path: "gateway/aggregate/OrderPageHandler.java",
+          why: "직접 판단하던 코드를 걷어내고 서비스가 제공한 결과를 조합합니다.",
         },
       ],
       untouched: [

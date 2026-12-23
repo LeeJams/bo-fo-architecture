@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { BookOpen } from "lucide-react";
+import { hrefForSlug } from "@/content/architectures";
+import { illustrations, topics } from "@/content/glossary/illustrations";
 import { GLOSSARY } from "@/content/glossary";
 import { parseDomainParam } from "@/components/DomainFilter";
 import { GlossaryBrowser, type GlossaryEntry } from "./GlossaryBrowser";
@@ -20,10 +22,8 @@ const ENTRIES: GlossaryEntry[] = GLOSSARY.map((t) => ({
   plain: t.plain,
   oms: t.oms,
   notToConfuse: t.notToConfuse,
-  related: t.related,
-  haystack: [t.term, t.english ?? "", t.plain, t.oms, t.notToConfuse ?? ""]
-    .join(" ")
-    .toLowerCase(),
+  related: t.related.map((r) => ({ ...r, href: hrefForSlug(r.slug) })),
+  ...illustrations[t.id],
 }));
 
 export default async function GlossaryPage({
@@ -36,6 +36,7 @@ export default async function GlossaryPage({
   const rawQuery = Array.isArray(params.q) ? params.q[0] : params.q;
   const query = (rawQuery ?? "").slice(0, 100);
 
+  const topic = topics.find((t) => t === params.topic);
   return (
     <PageShell>
       <PageHeader
@@ -47,10 +48,16 @@ export default async function GlossaryPage({
           </>
         }
         title="용어 사전"
-        lead="용어의 뜻과 실제 쓰임을 함께 살펴보세요. 학습 중에는 점선 밑줄을 누르면 설명이 열립니다."
+        lead="그림으로 뜻을 먼저 보고, 예시를 펼쳐 주문 관리에서 어떻게 쓰이는지 확인하세요."
       />
 
-      <GlossaryBrowser entries={ENTRIES} filter={domain} key={query} initialQuery={query} />
+      <GlossaryBrowser
+        entries={ENTRIES}
+        filter={domain}
+        topic={topic}
+        key={query}
+        initialQuery={query}
+      />
     </PageShell>
   );
 }

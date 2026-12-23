@@ -14,23 +14,47 @@ export interface ProgressState {
 
 const EMPTY: ProgressState = { completed: [] };
 
-function read(): ProgressState {
-  if (typeof window === "undefined") return EMPTY;
+// 저장소가 차단된 브라우저에서도 현재 탭에서는 진도를 바꿀 수 있습니다.
+let temporary: string | undefined;
+
+function snapshot() {
+  if (temporary !== undefined) return temporary;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return EMPTY;
-    const parsed = JSON.parse(raw) as ProgressState;
-    return { completed: parsed.completed ?? [], last: parsed.last };
+    return window.localStorage.getItem(STORAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function parse(raw: string): ProgressState {
+  if (!raw) return EMPTY;
+  try {
+    const value = JSON.parse(raw);
+    const completed = Array.isArray(value?.completed)
+      ? value.completed.filter((item: unknown) => typeof item === "string")
+      : [];
+    const last = value?.last;
+    if (
+      typeof last?.slug === "string" &&
+      typeof last.title === "string" &&
+      typeof last.href === "string" &&
+      /^\/[a-z]/.test(last.href)
+    ) {
+      return { completed, last };
+    }
+    return { completed };
   } catch {
     return EMPTY;
   }
 }
 
 function write(next: ProgressState) {
+  const raw = JSON.stringify(next);
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    window.localStorage.setItem(STORAGE_KEY, raw);
+    temporary = undefined;
   } catch {
-    /* 저장 공간이 막혀 있어도 학습 자체는 계속할 수 있어야 하므로 조용히 넘어갑니다. */
+    temporary = raw;
   }
   window.dispatchEvent(new CustomEvent(EVENT));
 }
@@ -50,39 +74,28 @@ export function useProgress() {
         window.removeEventListener("storage", onChange);
       };
     },
-    () => window.localStorage.getItem(STORAGE_KEY) ?? "",
+    snapshot,
     () => "",
   );
 
-  const parsed = React.useMemo<ProgressState>(() => {
-    if (!state) return EMPTY;
-    try {
-      const value = JSON.parse(state) as ProgressState;
-      return { completed: value.completed ?? [], last: value.last };
-    } catch {
-      return EMPTY;
-    }
-  }, [state]);
+  const parsed = React.useMemo(() => parse(state), [state]);
 
   const toggle = React.useCallback((slug: string) => {
-    const current = read();
+    const current = parse(snapshot());
     const completed = current.completed.includes(slug)
       ? current.completed.filter((s) => s !== slug)
       : [...current.completed, slug];
     write({ ...current, completed });
   }, []);
 
-  const markVisited = React.useCallback(
-    (entry: { slug: string; title: string; href: string }) => {
-      const current = read();
-      write({ ...current, last: { ...entry, at: Date.now() } });
-    },
-    [],
-  );
+  const markVisited = React.useCallback((entry: { slug: string; title: string; href: string }) => {
+    const current = parse(snapshot());
+    write({ ...current, last: { ...entry, at: Date.now() } });
+  }, []);
 
   const reset = React.useCallback(() => {
     write(EMPTY);
   }, []);
 
-  return { ...parsed, toggle, markVisited, reset };
+  return { ...parsed, toggle, markVisited, reset, temporary: temporary !== undefined };
 }

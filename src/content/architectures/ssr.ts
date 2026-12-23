@@ -155,10 +155,13 @@ export const ssr: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "서버가 그린 HTML이 먼저 보이고 JS가 동작을 연결합니다.",
+    dependencyHeading: "같은 화면 코드를 서버와 브라우저 양쪽에서 실행합니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "web",
         id: "request",
         label: "요청",
         sublabel: "GET /orders/A-1024",
@@ -169,6 +172,7 @@ export const ssr: Architecture = {
           "요청마다 서버가 그립니다. 미리 만들어 둔 것을 내주는 정적 렌더링과 갈리는 지점입니다.",
       },
       {
+        icon: "db",
         id: "fetch",
         label: "서버에서 데이터",
         shortLabel: "데이터 조회",
@@ -180,6 +184,7 @@ export const ssr: Architecture = {
           "브라우저보다 데이터에 가깝습니다. 왕복이 짧고, 여러 번 불러도 비용이 작습니다.",
       },
       {
+        icon: "server",
         id: "render",
         label: "서버 렌더러",
         shortLabel: "서버 렌더링",
@@ -192,6 +197,7 @@ export const ssr: Architecture = {
           "DOM 이 없는 환경에서 같은 컴포넌트 코드를 실행합니다. window 나 localStorage 를 그리는 중에 읽으면 여기서 터집니다.",
       },
       {
+        icon: "file",
         id: "html",
         label: "완성된 HTML",
         sublabel: "내용 + 직렬화된 상태",
@@ -203,6 +209,7 @@ export const ssr: Architecture = {
           "받는 순간 내용이 보입니다. 검색 엔진과 메신저 미리보기도 여기서 읽습니다. 상태를 함께 실어 보내면 브라우저가 같은 데이터를 다시 받지 않아도 됩니다.",
       },
       {
+        icon: "eye",
         id: "paint",
         label: "첫 화면",
         sublabel: "보이지만 아직 안 눌림",
@@ -214,6 +221,7 @@ export const ssr: Architecture = {
           "이 구간이 이 방식의 핵심이자 함정입니다. 사용자 눈에는 완성된 화면이지만 버튼은 아직 반응하지 않습니다.",
       },
       {
+        icon: "package",
         id: "bundle",
         label: "자바스크립트 묶음",
         shortLabel: "JS 묶음",
@@ -225,6 +233,7 @@ export const ssr: Architecture = {
           "화면이 이미 보이는 동안 뒤에서 받습니다. 그래도 받아야 하는 양은 줄지 않습니다.",
       },
       {
+        icon: "glue",
         id: "hydrate",
         label: "하이드레이션",
         sublabel: "있는 DOM 에 동작 붙이기",
@@ -236,6 +245,7 @@ export const ssr: Architecture = {
           "web.dev 는 하이드레이션이 DOM 이 바뀌지 않는다고 가정한다고 적습니다. 서버와 브라우저의 결과가 다르면 이 가정이 깨집니다.",
       },
       {
+        icon: "focus",
         id: "ready",
         label: "상호작용 가능",
         shortLabel: "조작 가능",
@@ -247,6 +257,8 @@ export const ssr: Architecture = {
           "여기까지 와야 버튼이 동작합니다. 보이는 시점과 눌리는 시점 사이의 간격이 이 방식의 대가입니다.",
       },
       {
+        shortLabel: "화면이 보여도 클릭은 아직",
+        icon: "clock",
         id: "cost",
         label: "대가",
         sublabel: "TTFB 증가 · 하이드레이션 비용 · 서버 부하",
@@ -273,11 +285,12 @@ export const ssr: Architecture = {
       { from: "hydrate", to: "html", kind: "dependency" },
     ],
     runtimeNote:
-      "위 두 줄이 서버에서, 아래 두 줄이 브라우저에서 일어납니다. 중요한 것은 '첫 화면'과 '상호작용 가능' 사이에 간격이 있다는 점입니다. 사용자는 완성된 화면을 보고 버튼을 누르지만 아무 일도 일어나지 않을 수 있습니다. 이 간격은 묶음의 크기와 기기 성능에 비례하며, 빈 화면이 아니라 '눌리지 않는 화면'이라는 점에서 더 혼란스럽습니다.",
+      "서버가 완성된 HTML을 보내면 브라우저가 내용을 먼저 표시합니다. 중요한 것은 '첫 화면'과 '상호작용 가능' 사이에 간격이 있다는 점입니다. 사용자는 완성된 화면을 보고 버튼을 누르지만 아무 일도 일어나지 않을 수 있습니다. 이 간격은 묶음의 크기와 기기 성능에 비례하며, 빈 화면이 아니라 '눌리지 않는 화면'이라는 점에서 더 혼란스럽습니다.",
     dependencyNote:
       "컴포넌트 코드가 서버와 브라우저 양쪽에서 import 된다는 것이 이 구조의 전제입니다. 그래서 그리는 중에 window·document·localStorage 를 읽는 코드는 서버에서 즉시 터지고, 거꾸로 서버에만 있는 환경 변수나 파일 시스템을 읽는 코드는 브라우저 묶음에 섞여 들어갈 수 있습니다. 양쪽 모두 import 경로를 따라가면 드러나므로, 경계가 되는 파일을 분명히 해 두는 것이 실질적인 방어입니다.",
     groups: [
       {
+        shortLabel: "서버",
         label: "서버에서",
         fromCol: 0,
         toCol: 3,
@@ -286,6 +299,7 @@ export const ssr: Architecture = {
         tone: "core",
       },
       {
+        shortLabel: "브라우저",
         label: "브라우저에서",
         fromCol: 0,
         toCol: 3,
@@ -300,6 +314,8 @@ export const ssr: Architecture = {
 
   flow: [
     {
+      action: "첫 페이지 요청",
+      trace: [],
       id: "req",
       title: "요청이 서버에 닿습니다",
       actor: "브라우저",
@@ -311,6 +327,8 @@ export const ssr: Architecture = {
       highlight: "request",
     },
     {
+      action: "주문 데이터 조회",
+      trace: [["request", "fetch"]],
       id: "data",
       title: "서버에서 데이터를 가져옵니다",
       actor: "서버",
@@ -322,6 +340,8 @@ export const ssr: Architecture = {
       highlight: "fetch",
     },
     {
+      action: "데이터를 HTML로 변환",
+      trace: [["fetch", "render"]],
       id: "render",
       title: "컴포넌트를 HTML 문자열로 만듭니다",
       actor: "서버 렌더러",
@@ -333,6 +353,8 @@ export const ssr: Architecture = {
       highlight: "render",
     },
     {
+      action: "HTML과 초기 상태 전송",
+      trace: [["render", "html"]],
       id: "send",
       title: "HTML 과 상태를 함께 보냅니다",
       actor: "서버",
@@ -344,6 +366,8 @@ export const ssr: Architecture = {
       highlight: "html",
     },
     {
+      action: "브라우저에 내용 표시",
+      trace: [["html", "paint"]],
       id: "paint",
       title: "내용이 즉시 보입니다",
       actor: "브라우저",
@@ -355,6 +379,8 @@ export const ssr: Architecture = {
       highlight: "paint",
     },
     {
+      action: "JS로 클릭 동작 연결",
+      trace: [["html", "bundle"], ["bundle", "hydrate"], ["hydrate", "ready"]],
       id: "hydrate",
       title: "같은 코드를 브라우저에서 한 번 더 실행합니다",
       actor: "하이드레이션",
@@ -663,16 +689,14 @@ export function RefreshButton({ orderId }: { orderId: string }) {
   changes: [
     {
       id: "share",
+      label: "링크 미리보기",
       trigger: "주문 조회 링크를 메신저에 붙이면 미리보기가 비어 보입니다.",
       before:
-        "받은 HTML 에 내용이 없어서, 미리보기를 만드는 쪽이 읽을 것이 제목밖에 없었습니다.",
+        "주문 본문은 로그인 후 서버에서 렌더링합니다. 링크 미리보기 도구가 읽을 수 있는 공개 제목과 설명은 비어 있습니다.",
       impactPoint:
-        "서버가 그리므로 본문이 HTML 에 들어 있고, 메타 태그도 데이터를 보고 만들 수 있습니다.",
+        "로그인하지 않아도 볼 수 있는 서비스 이름과 안내 문구만 메타데이터로 제공합니다.",
       touched: [
-        {
-          path: "app/orders/[id]/page.tsx",
-          why: "주문 데이터로 메타 정보를 만듭니다.",
-        },
+        { path: "app/orders/[id]/page.tsx", why: "주문자 이름, 주문번호, 금액이 드러나지 않는 공통 미리보기를 설정합니다." },
       ],
       untouched: [
         {
@@ -690,6 +714,7 @@ export function RefreshButton({ orderId }: { orderId: string }) {
     },
     {
       id: "hydration-mismatch",
+      label: "시간 표시 오류",
       trigger:
         "콘솔에 서버와 브라우저의 결과가 다르다는 경고가 뜨고, 화면이 한 번 깜빡입니다.",
       before:
@@ -715,6 +740,7 @@ export function RefreshButton({ orderId }: { orderId: string }) {
     },
     {
       id: "slow-ttfb",
+      label: "첫 응답 지연",
       trigger: "서버 렌더링으로 바꿨더니 첫 바이트가 오히려 늦어졌습니다.",
       before:
         "데이터 조회 세 건을 차례로 기다린 뒤에야 HTML 을 만들기 시작했습니다. 그동안 브라우저는 아무것도 받지 못합니다.",

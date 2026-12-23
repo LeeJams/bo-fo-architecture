@@ -162,32 +162,36 @@ export function SellerNotice({ orderId }) {
   ],
 
   diagram: {
+    runtimeHeading: "서버는 렌더링 결과를 보내고 브라우저는 동작을 붙입니다.",
+    dependencyHeading: "‘use client’ 파일이 가져오는 모듈까지 클라이언트 코드에 포함됩니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "branch",
         id: "tree",
         label: "컴포넌트 트리",
         sublabel: "한 화면 안에 섞여 있음",
         kind: "domain",
         col: 0,
         row: 0,
-        colSpan: 2,
         detail:
           "경로 단위가 아니라 트리 안에서 선을 긋습니다. Next.js 문서도 정적인 것과 동적인 것의 경계가 경로가 아니라 컴포넌트 단위에 있다고 적습니다.",
       },
       {
+        icon: "server",
         id: "server-side",
         label: "서버 컴포넌트",
         sublabel: "번들링 전에 그려짐",
         kind: "core",
-        col: 2,
+        col: 1,
         row: 0,
         colSpan: 2,
         detail:
           "react.dev 는 이들이 번들링 전에, 클라이언트 앱이나 SSR 서버와 분리된 환경에서 그려진다고 정의합니다.",
       },
       {
+        icon: "db",
         id: "data",
         label: "데이터 계층",
         sublabel: "DB · 파일 시스템",
@@ -198,6 +202,7 @@ export function SellerNotice({ orderId }) {
           "react.dev 는 서버 컴포넌트가 API 를 만들지 않고도 데이터 계층에 접근하게 해 준다고 적습니다. 왕복 하나와 API 하나가 사라집니다.",
       },
       {
+        icon: "package",
         id: "heavy",
         label: "무거운 라이브러리",
         shortLabel: "외부 모듈",
@@ -209,6 +214,7 @@ export function SellerNotice({ orderId }) {
           "변환·강조·날짜 처리처럼 결과만 필요한 라이브러리가 서버에 남습니다. react.dev 의 예제는 그 import 옆에 '번들에 포함되지 않음'이라고 적습니다.",
       },
       {
+        icon: "contract",
         id: "boundary",
         label: "경계 'use client'",
         shortLabel: "클라이언트 경계",
@@ -221,6 +227,7 @@ export function SellerNotice({ orderId }) {
           "이 파일에서 직접 또는 간접적으로 가져오는 모듈이 클라이언트 코드에 포함됩니다. 서버에서 만든 JSX를 children으로 전달할 수도 있습니다.",
       },
       {
+        icon: "file",
         id: "output",
         label: "그려진 결과",
         sublabel: "코드가 아니라 출력",
@@ -232,6 +239,7 @@ export function SellerNotice({ orderId }) {
           "react.dev 는 페이지가 로드될 때 브라우저가 원래의 컴포넌트들을 보지 못하며 그려진 출력만 전송된다고 적습니다.",
       },
       {
+        icon: "client",
         id: "client-side",
         label: "클라이언트 컴포넌트",
         sublabel: "상태 · 이벤트 · 하이드레이션",
@@ -243,6 +251,8 @@ export function SellerNotice({ orderId }) {
           "실제로 움직이는 것만 여기 있습니다. 묶음 크기와 하이드레이션 비용이 이 영역의 크기에 비례합니다.",
       },
       {
+        shortLabel: "서버와 브라우저의 경계 설계",
+        icon: "bad",
         id: "cost",
         label: "대가",
         sublabel: "두 환경의 규칙이 다름 · 경계 설계 필요 · 도구 의존",
@@ -253,8 +263,19 @@ export function SellerNotice({ orderId }) {
         detail:
           "같은 JSX 로 보이지만 쓸 수 있는 것이 다릅니다. 어디서 실행되는지 모른 채 코드를 읽으면 혼란스럽고, 번들러와 프레임워크의 지원이 전제됩니다.",
       },
+      {
+        icon: "server",
+        id: "action",
+        label: "서버 함수",
+        sublabel: "사용자 동작 처리",
+        kind: "core",
+        col: 3,
+        row: 0,
+        detail: "클라이언트에서 서버 함수를 호출하면 인자가 서버로 전송됩니다. 서버가 사용자 권한과 입력값을 검사한 뒤 작업을 수행합니다.",
+      },
     ],
     runtimeEdges: [
+      { from: "client-side", to: "action", kind: "runtime", label: "서버 함수 호출" },
       { from: "tree", to: "server-side", kind: "runtime", label: "선 위쪽" },
       { from: "data", to: "server-side", kind: "data", label: "직접 읽기" },
       { from: "heavy", to: "server-side", kind: "dependency", label: "서버에만" },
@@ -268,11 +289,12 @@ export function SellerNotice({ orderId }) {
       { from: "client-side", to: "boundary", kind: "dependency" },
     ],
     runtimeNote:
-      "왼쪽 위에서 선을 긋고, 선 위쪽은 결과만 내려갑니다. 중요한 것은 화살표의 방향입니다 — 서버에서 클라이언트로는 데이터와 JSX 가 갈 수 있지만, 반대 방향은 없습니다. 클라이언트 컴포넌트는 서버 컴포넌트를 import 할 수 없고, 다만 그 출력을 props 로 받을 수 있을 뿐입니다. 이 비대칭이 경계 설계의 전부입니다.",
+      "서버 컴포넌트는 렌더링 결과를 클라이언트 컴포넌트에 props로 건넵니다. 브라우저로 전달되는 것은 결과와 필요한 클라이언트 코드입니다. 사용자가 저장 버튼을 누르면 브라우저에서 별도의 서버 함수를 호출할 수 있습니다.",
     dependencyNote:
       "‘use client’는 모듈의 import 관계를 따라 경계를 만듭니다. 클라이언트 파일에서 주문 표를 가져오면 표의 코드도 클라이언트 쪽에 포함됩니다. 반대로 서버가 렌더링한 표를 children으로 전달하면 표의 구현은 서버에 남을 수 있습니다.",
     groups: [
       {
+        shortLabel: "서버 전용",
         label: "브라우저로 내려가지 않음",
         fromCol: 0,
         toCol: 1,
@@ -281,6 +303,7 @@ export function SellerNotice({ orderId }) {
         tone: "core",
       },
       {
+        shortLabel: "브라우저 전달",
         label: "브라우저로 내려감",
         fromCol: 2,
         toCol: 3,
@@ -290,11 +313,13 @@ export function SellerNotice({ orderId }) {
       },
     ],
     altText:
-      "4열 4행 그림입니다. 맨 윗줄에 컴포넌트 트리와 서버 컴포넌트가 있습니다. 둘째 줄 왼쪽은 '브라우저로 내려가지 않음'으로 데이터 계층과 무거운 라이브러리가, 오른쪽은 '브라우저로 내려감'으로 use client 경계가 있습니다. 셋째 줄은 그려진 결과와 클라이언트 컴포넌트입니다. 맨 아랫줄은 두 환경의 규칙 차이·경계 설계 필요·도구 의존이라는 대가이며 전체 폭에 걸쳐 있습니다.",
+      "4열 4행 그림입니다. 맨 윗줄에 컴포넌트 트리와 서버 컴포넌트, 서버 함수가 있습니다. 브라우저에서 서버 함수로 향하는 선은 사용자 입력을 전달합니다. 둘째 줄 왼쪽은 '브라우저로 내려가지 않음'으로 데이터 계층과 무거운 라이브러리가, 오른쪽은 '브라우저로 내려감'으로 use client 경계가 있습니다. 셋째 줄은 그려진 결과와 클라이언트 컴포넌트입니다. 맨 아랫줄은 두 환경의 규칙 차이·경계 설계 필요·도구 의존이라는 대가이며 전체 폭에 걸쳐 있습니다.",
   },
 
   flow: [
     {
+      action: "서버에서 먼저 렌더링",
+      trace: [["tree", "server-side"]],
       id: "render-server",
       title: "서버 컴포넌트가 먼저 그려집니다",
       actor: "서버 (또는 빌드)",
@@ -306,6 +331,8 @@ export function SellerNotice({ orderId }) {
       highlight: "server-side",
     },
     {
+      action: "데이터 계층에서 직접 읽기",
+      trace: [["data", "server-side"]],
       id: "fetch-direct",
       title: "데이터를 직접 읽습니다",
       actor: "서버 컴포넌트",
@@ -317,6 +344,8 @@ export function SellerNotice({ orderId }) {
       highlight: "data",
     },
     {
+      action: "클라이언트 경계 만나기",
+      trace: [["server-side", "boundary"]],
       id: "boundary",
       title: "경계에서 클라이언트 쪽으로 넘어갑니다",
       actor: "경계",
@@ -328,6 +357,8 @@ export function SellerNotice({ orderId }) {
       highlight: "boundary",
     },
     {
+      action: "JSX와 데이터를 props로 전달",
+      trace: [["server-side", "output"], ["output", "client-side"]],
       id: "props",
       title: "데이터와 JSX 가 props 로 건너갑니다",
       actor: "서버 → 클라이언트",
@@ -339,6 +370,8 @@ export function SellerNotice({ orderId }) {
       highlight: "output",
     },
     {
+      action: "브라우저에서 동작 연결",
+      trace: [["boundary", "client-side"]],
       id: "hydrate",
       title: "클라이언트 쪽만 하이드레이션됩니다",
       actor: "브라우저",
@@ -350,6 +383,8 @@ export function SellerNotice({ orderId }) {
       highlight: "client-side",
     },
     {
+      action: "사용자 입력으로 서버 함수 호출",
+      trace: [["client-side", "action"]],
       id: "action",
       title: "동작이 필요하면 서버 함수를 부릅니다",
       actor: "클라이언트 컴포넌트",
@@ -664,20 +699,18 @@ export async function confirmOrder(orderId: string) {
   changes: [
     {
       id: "heavy-lib",
+      label: "문법 강조",
       trigger: "공지에 코드 블록 문법 강조를 추가해 달라는 요청이 왔습니다.",
       before:
-        "강조 라이브러리를 추가하면 브라우저 묶음이 그만큼 커졌습니다. 움직이지 않는 글자를 위해서.",
+        "주문 상세의 판매자 공지는 서버에서 HTML로 변환합니다. 지금은 코드 블록에 별도 강조가 없습니다.",
       impactPoint:
-        "서버 컴포넌트 안에서 import 하므로 묶음 크기가 변하지 않습니다.",
+        "서버에서 코드를 강조한 뒤 결과만 보냅니다. 강조 라이브러리를 클라이언트에서 가져올 필요가 없습니다.",
       touched: [
-        {
-          path: "components/server/SellerNotice.tsx",
-          why: "강조 라이브러리를 여기서 씁니다.",
-        },
+        { path: "app/orders/[id]/page.tsx", why: "예제의 공지 변환 부분을 서버 전용 컴포넌트로 분리합니다." },
+        { path: "components/server/SellerNotice.tsx", why: "코드 블록을 서버에서 강조하고 출력할 HTML을 정리합니다." },
       ],
       untouched: [
-        { path: "components/client/", why: "브라우저로 내려가는 쪽은 그대로입니다." },
-        { path: "묶음 크기", why: "변하지 않습니다." },
+        { path: "components/client/", why: "열기와 닫기를 담당하는 컴포넌트는 전달받은 내용을 그대로 표시합니다." },
       ],
       caveat:
         "서버 쪽 비용은 늘어납니다. 요청마다 그린다면 변환과 강조가 매번 돌고, 그만큼 응답이 늦어집니다. 브라우저의 비용을 서버로 옮긴 것이지 없앤 것이 아니므로, 결과를 캐시하거나 미리 만들어 두는 판단이 따라옵니다.",
@@ -688,6 +721,7 @@ export async function confirmOrder(orderId: string) {
     },
     {
       id: "boundary-creep",
+      label: "테마 전환",
       trigger:
         "테마 전환을 넣느라 공통 레이아웃에 'use client' 를 붙였습니다.",
       before:
@@ -713,23 +747,22 @@ export async function confirmOrder(orderId: string) {
     },
     {
       id: "callback-prop",
+      label: "콜백 전달",
       trigger:
         "서버 컴포넌트에서 클라이언트 컴포넌트로 onSelect 콜백을 넘기려 했더니 막힙니다.",
       before:
-        "평범한 리액트에서는 부모가 자식에게 함수를 넘기는 것이 기본이었습니다.",
+        "주문 목록을 그리는 서버 컴포넌트가 행의 클릭 동작까지 정의해 onSelect로 전달하려 합니다.",
       impactPoint:
-        "경계를 넘길 수 있는 값이 아닙니다. 동작이 필요하면 그 동작을 클라이언트 쪽에 두거나, 서버 함수로 만들어 부르게 합니다.",
+        "일반 콜백은 이 경계를 통과할 수 없습니다. 서버는 주문 데이터를 전달하고 클라이언트에서 선택 동작을 정의합니다.",
       touched: [
-        {
-          path: "components/client/OrderRow.tsx",
-          why: "선택 처리를 클라이언트 쪽으로 옮깁니다.",
-        },
+        { path: "app/orders/page.tsx", why: "onSelect 전달을 제거하고 행을 그리는 데 필요한 데이터만 넘깁니다." },
+        { path: "components/client/OrderRow.tsx", why: "클릭 처리와 선택 상태를 클라이언트에서 관리합니다." },
       ],
       untouched: [
-        { path: "app/orders/page.tsx", why: "데이터를 넘기는 부분은 그대로입니다." },
+        { path: "서버의 주문 조회 함수", why: "선택이 화면 안에서만 일어나므로 조회 계약을 유지합니다." },
       ],
       caveat:
-        "같은 JSX 문법을 쓰기 때문에 '평소처럼 하면 되겠지'라고 생각하게 되는데, 두 환경 사이에는 그대로 옮길 수 없는 값이 있습니다. react.dev 는 서버 컴포넌트가 데이터와 JSX 를 props 로 넘길 수 있다고 적고 있으며, 함수를 넘기는 것은 거기 포함되지 않습니다. 문법이 같다는 점이 이 방식을 배울 때 가장 혼란스러운 부분입니다.",
+        "서버에서 실제 변경이 필요하면 서버 함수를 호출할 수 있습니다. 일반적인 클릭 콜백을 그대로 넘기는 것과 달리 네트워크 요청이 발생합니다.",
       condition:
         "동작의 주체를 클라이언트 쪽으로 옮길 수 있을 때 해결됩니다.",
       versus:

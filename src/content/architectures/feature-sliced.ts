@@ -153,10 +153,13 @@ export const featureSliced: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "앱에서 화면과 기능을 거쳐 공통 코드까지 내려갑니다.",
+    dependencyHeading: "위 레이어가 아래 레이어의 공개 API만 가져옵니다.",
     cols: 3,
     rows: 6,
     nodes: [
       {
+        icon: "app",
         id: "app",
         label: "app",
         sublabel: "라우팅 · 진입점 · 전역 설정",
@@ -168,6 +171,7 @@ export const featureSliced: Architecture = {
           "공식 문서는 이 레이어가 앱을 돌아가게 하는 모든 것 — 라우팅, 진입점, 전역 스타일, 프로바이더 — 이라고 설명합니다. 슬라이스를 갖지 않고 세그먼트로 바로 나뉩니다.",
       },
       {
+        icon: "view",
         id: "pages",
         label: "pages",
         sublabel: "전체 화면",
@@ -179,6 +183,7 @@ export const featureSliced: Architecture = {
           "문서는 전체 페이지나 중첩 라우팅에서의 큰 부분이라고 설명합니다. 아래 것들을 조립하는 자리입니다.",
       },
       {
+        icon: "tile",
         id: "widgets",
         label: "widgets",
         sublabel: "자기 완결적 큰 덩어리",
@@ -190,6 +195,7 @@ export const featureSliced: Architecture = {
           "문서는 보통 하나의 유스케이스 전체를 전달하는, 크고 자기 완결적인 기능 또는 UI 덩어리라고 설명합니다.",
       },
       {
+        icon: "focus",
         id: "features",
         label: "features",
         sublabel: "재사용되는 제품 기능",
@@ -201,6 +207,7 @@ export const featureSliced: Architecture = {
           "문서는 사용자에게 업무적 가치를 주는 행위, 즉 제품 기능 전체의 재사용되는 구현이라고 설명하며, 모든 것이 feature 일 필요는 없다고 덧붙입니다.",
       },
       {
+        icon: "model",
         id: "entities",
         label: "entities",
         sublabel: "업무 대상",
@@ -212,6 +219,7 @@ export const featureSliced: Architecture = {
           "문서는 프로젝트가 다루는 업무 엔티티, 예를 들어 user 나 product 라고 설명합니다.",
       },
       {
+        icon: "glue",
         id: "shared",
         label: "shared",
         sublabel: "업무와 무관한 재사용 코드",
@@ -223,6 +231,7 @@ export const featureSliced: Architecture = {
           "문서는 재사용 가능한 기능, 특히 프로젝트나 업무의 특수성에서 분리된 것이라고 설명합니다. app 과 마찬가지로 슬라이스를 갖지 않습니다.",
       },
       {
+        icon: "rules",
         id: "rule",
         label: "방향 규칙",
         sublabel: "하위 레이어 참조",
@@ -233,6 +242,7 @@ export const featureSliced: Architecture = {
           "문서는 한 레이어의 모듈이 엄격히 아래 레이어의 모듈만 알고 import 할 수 있다고 적고, 같은 레이어의 다른 슬라이스는 쓸 수 없으며 이것이 높은 응집도와 낮은 결합도에 도움이 된다고 설명합니다.",
       },
       {
+        icon: "folder",
         id: "slices",
         label: "슬라이스",
         shortLabel: "기능별 슬라이스",
@@ -270,6 +280,7 @@ export const featureSliced: Architecture = {
       "import 방향과 의존 방향이 같습니다. 이것이 이 방법론이 주는 핵심 성질입니다 — 코드를 읽지 않고 경로만 보고도 의존을 알 수 있습니다. 다만 공식 문서가 적듯 app 과 shared 는 이 규칙의 예외이고, 두 레이어 안에서는 세그먼트끼리 자유롭게 import 할 수 있습니다. 그리고 이 규칙 전체를 방법론이 강제하지는 않으므로, 린트로 검사하지 않으면 한 달 만에 무너집니다.",
     groups: [
       {
+        shortLabel: "슬라이스",
         label: "슬라이스로 나뉘는 레이어",
         fromCol: 0,
         toCol: 1,
@@ -284,6 +295,8 @@ export const featureSliced: Architecture = {
 
   flow: [
     {
+      action: "앱에서 페이지 진입",
+      trace: [["app", "pages"]],
       id: "entry",
       title: "app 이 전체를 묶습니다",
       actor: "app",
@@ -295,6 +308,8 @@ export const featureSliced: Architecture = {
       highlight: "app",
     },
     {
+      action: "페이지에 위젯과 기능 배치",
+      trace: [["pages", "widgets"], ["pages", "features"]],
       id: "page",
       title: "pages 가 화면을 조립합니다",
       actor: "pages",
@@ -306,6 +321,8 @@ export const featureSliced: Architecture = {
       highlight: "pages",
     },
     {
+      action: "위젯에 사용자 동작 조합",
+      trace: [["widgets", "features"]],
       id: "widget",
       title: "widgets 가 유스케이스 하나를 담습니다",
       actor: "widgets",
@@ -317,6 +334,8 @@ export const featureSliced: Architecture = {
       highlight: "widgets",
     },
     {
+      action: "기능에서 주문 모델 사용",
+      trace: [["features", "entities"]],
       id: "feature",
       title: "features 가 사용자 행위를 담습니다",
       actor: "features",
@@ -328,6 +347,8 @@ export const featureSliced: Architecture = {
       highlight: "features",
     },
     {
+      action: "모델에서 공통 코드 사용",
+      trace: [["entities", "shared"]],
       id: "entity",
       title: "entities 가 업무 대상을 정의합니다",
       actor: "entities",
@@ -339,6 +360,8 @@ export const featureSliced: Architecture = {
       highlight: "entities",
     },
     {
+      action: "공통 UI를 위젯에서 재사용",
+      trace: [["widgets", "shared"]],
       id: "shared",
       title: "shared 가 업무와 무관한 것을 담습니다",
       actor: "shared",
@@ -614,11 +637,12 @@ export default LAYERS.slice(1).map((layer, index) => ({
   changes: [
     {
       id: "find-code",
+      label: "정산 규칙",
       trigger: "'정산 금액 계산을 고쳐 달라'는 요청이 들어왔습니다.",
       before:
-        "utils/, hooks/, components/ 를 오가며 30분을 찾았고, 셋 다 조금씩 관련이 있었습니다.",
+        "정산 도메인을 별도 슬라이스로 관리하고, 금액 계산은 정산 모델에 모아 두었습니다.",
       impactPoint:
-        "entities/settlement/model/ 한 곳입니다. 업무 영역이 세로축이므로 이름만으로 찾아집니다.",
+        "정산 모델의 계산 함수와 테스트를 먼저 고칩니다. 주문과 공유 계층은 정산 규칙에 의존하지 않습니다.",
       touched: [
         { path: "src/entities/settlement/model/", why: "계산이 여기 모여 있습니다." },
       ],
@@ -635,11 +659,12 @@ export default LAYERS.slice(1).map((layer, index) => ({
     },
     {
       id: "impact",
+      label: "필드 추가",
       trigger: "주문 조회 응답에 필드를 하나 추가합니다.",
       before:
-        "어디가 영향받는지 알려면 전체 검색을 해야 했고, 그것이 전부인지도 확신할 수 없었습니다.",
+        "주문 슬라이스가 응답을 읽고 공개 API로 주문 타입과 조회 함수를 내보냅니다.",
       impactPoint:
-        "entities/order 의 공개 API 를 쓰는 위쪽만 보면 됩니다. 아래는 영향받을 수 없습니다.",
+        "주문 응답 타입과 변환 로직을 갱신합니다. 필수 필드가 추가된다면 상위 레이어의 사용처와 테스트 데이터도 점검합니다.",
       touched: [
         { path: "src/entities/order/", why: "타입과 조회를 고칩니다." },
       ],
@@ -656,12 +681,13 @@ export default LAYERS.slice(1).map((layer, index) => ({
     },
     {
       id: "cross-entity",
+      label: "배송 상태 표시",
       trigger:
         "주문 카드에 배송 상태를 함께 보여 달라는 요청이 왔습니다.",
       before:
-        "주문과 배송이 서로 다른 엔티티 슬라이스라 직접 import 할 수 없습니다.",
+        "주문 카드와 배송 배지는 서로 다른 엔티티 슬라이스에 있습니다. 이제 카드 안에 배송 상태를 배치하려 합니다.",
       impactPoint:
-        "위 레이어에서 둘을 나란히 배치하거나, 주문 카드가 배송 자리를 slot 으로 받게 합니다.",
+        "주문 카드는 배송 상태를 넣을 자리를 받고, 상위 위젯이 그 자리에 배송 배지를 전달합니다.",
       touched: [
         {
           path: "src/widgets/order-list/",

@@ -119,10 +119,13 @@ export const threeTier: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "웹 서버에서 업무 서버로, 다시 데이터 티어로 네트워크를 건넙니다.",
+    dependencyHeading: "티어 사이의 화살표는 다른 실행 환경과의 연결입니다.",
     cols: 4,
     rows: 3,
     nodes: [
       {
+        icon: "client",
         id: "client",
         label: "브라우저 / 앱",
         shortLabel: "웹 · 앱",
@@ -132,6 +135,7 @@ export const threeTier: Architecture = {
         detail: "인터넷에서 들어옵니다. 내부 구조를 모릅니다.",
       },
       {
+        icon: "lock",
         id: "waf",
         label: "WAF · 로드 밸런서",
         shortLabel: "보호 · 분산",
@@ -143,6 +147,7 @@ export const threeTier: Architecture = {
           "Microsoft Learn은 프론트엔드와 인터넷 사이에 WAF를 두라고 권합니다. 로드 밸런서는 티어의 VM들에 요청을 분산하고, VM을 풀에 추가해 티어를 수평으로 확장할 수 있게 합니다.",
       },
       {
+        icon: "web",
         id: "web",
         label: "웹 티어",
         sublabel: "상태 없음 · VM 여러 대",
@@ -153,6 +158,7 @@ export const threeTier: Architecture = {
           "Microsoft Learn은 웹 티어와 비즈니스 티어가 상태를 갖지 않으며 그 티어의 어떤 VM이든 어떤 요청이든 처리할 수 있다고 적습니다. 상태가 VM 메모리에 있으면 이 전제가 깨지고, 그러면 수평 확장이 불가능해집니다.",
       },
       {
+        icon: "server",
         id: "biz",
         label: "비즈니스 티어",
         shortLabel: "업무 티어",
@@ -164,6 +170,7 @@ export const threeTier: Architecture = {
           "Microsoft Learn은 미들 티어를 '선택적(optional)'이라고 적습니다. 그리고 미들 티어가 기본적인 생성·조회·수정·삭제만 수행하면 의미 있는 가치를 주지 않으면서 지연과 복잡성만 더한다는 점을 과제로 듭니다.",
       },
       {
+        icon: "queue",
         id: "queue",
         label: "메시지 큐",
         sublabel: "티어 간 결합 완화",
@@ -174,6 +181,7 @@ export const threeTier: Architecture = {
           "Microsoft Learn은 티어를 분리(decouple)하기 위해 비동기 메시징을 쓰라고 권합니다. 티어는 다른 티어를 직접 호출할 수도 있고 메시지 큐를 통한 비동기 메시징 패턴을 쓸 수도 있습니다.",
       },
       {
+        icon: "cache",
         id: "cache",
         label: "캐시",
         sublabel: "자주 바뀌지 않는 데이터",
@@ -184,6 +192,7 @@ export const threeTier: Architecture = {
           "Microsoft Learn은 자주 바뀌지 않는 데이터를 캐시하라고 권합니다. 티어를 넘을 때마다 네트워크 비용이 들기 때문에, 그 횟수를 줄이는 것이 직접적인 효과를 냅니다.",
       },
       {
+        icon: "db",
         id: "data",
         label: "데이터 티어",
         sublabel: "복제된 데이터베이스",
@@ -194,6 +203,7 @@ export const threeTier: Architecture = {
           "Microsoft Learn은 데이터 티어가 복제된 데이터베이스로 구성되어야 한다고 적고, 데이터 티어로의 접근을 미들 티어에서 오는 요청만 허용하도록 제한하라고 권합니다.",
       },
       {
+        icon: "network",
         id: "subnet",
         label: "각 티어는 자기 서브넷",
         shortLabel: "티어별 서브넷",
@@ -208,6 +218,7 @@ export const threeTier: Architecture = {
     ],
     groups: [
       {
+        shortLabel: "분리된 실행 환경",
         label: "물리적으로 분리된 티어 — 사이마다 네트워크",
         fromCol: 1,
         toCol: 3,
@@ -241,6 +252,8 @@ export const threeTier: Architecture = {
 
   flow: [
     {
+      action: "접근 검사",
+      trace: [["client", "waf"]],
       id: "tt1",
       title: "요청이 WAF와 로드 밸런서를 지남",
       actor: "인프라",
@@ -252,6 +265,8 @@ export const threeTier: Architecture = {
       highlight: "waf",
     },
     {
+      action: "웹 서버로 분산",
+      trace: [["waf", "web"]],
       id: "tt2",
       title: "웹 티어가 요청을 받음",
       actor: "웹 티어",
@@ -263,6 +278,8 @@ export const threeTier: Architecture = {
       highlight: "web",
     },
     {
+      action: "업무 서버 호출",
+      trace: [["web", "biz"]],
       id: "tt3",
       title: "비즈니스 티어를 호출 — 네트워크를 건넘",
       actor: "웹 티어 → 비즈니스 티어",
@@ -274,6 +291,8 @@ export const threeTier: Architecture = {
       highlight: "biz",
     },
     {
+      action: "업무 규칙 검사",
+      trace: [],
       id: "tt4",
       title: "비즈니스 티어가 업무를 처리",
       actor: "비즈니스 티어",
@@ -285,6 +304,8 @@ export const threeTier: Architecture = {
       highlight: "biz",
     },
     {
+      action: "DB에 저장",
+      trace: [["biz", "data"]],
       id: "tt5",
       title: "데이터 티어에 저장",
       actor: "비즈니스 티어 → 데이터 티어",
@@ -296,6 +317,8 @@ export const threeTier: Architecture = {
       highlight: "data",
     },
     {
+      action: "지연 작업 처리",
+      trace: [["web", "queue"], ["queue", "biz"]],
       id: "tt6",
       title: "오래 걸리는 작업은 큐로 넘김",
       actor: "웹 티어 → 큐 → 비즈니스 티어",
@@ -307,6 +330,8 @@ export const threeTier: Architecture = {
       highlight: "queue",
     },
     {
+      action: "웹 서버 추가 후 분산",
+      trace: [["waf", "web"]],
       id: "tt7",
       title: "부하가 늘면 티어 단위로 확장",
       actor: "운영",
@@ -632,10 +657,11 @@ app.post('/orders', async (req, res, next) => {
   changes: [
     {
       id: "scale-web",
+      label: "웹 티어 확장",
       trigger:
         "주문이 몰리는 시간대에 화면이 느려집니다. 웹 티어만 늘리려고 합니다.",
       before: "각 티어가 VM 두 대씩입니다.",
-      impactPoint: "인프라 설정. 코드는 바뀌지 않습니다.",
+      impactPoint: "웹 티어만 포화 상태라면 이 티어의 인스턴스 수를 늘리고 연결 한도와 세션 공유를 확인합니다.",
       touched: [
         {
           path: "infra/web-tier.tf",
@@ -657,19 +683,15 @@ app.post('/orders', async (req, res, next) => {
     },
     {
       id: "middle-tier-thin",
+      label: "중간 티어 통합",
       trigger:
         "비즈니스 티어를 열어 보니 대부분의 메서드가 데이터 티어 호출을 그대로 전달하기만 합니다.",
       before: "세 티어로 나뉘어 있습니다.",
-      impactPoint: "미들 티어의 존재 가치.",
+      impactPoint: "별도 배포가 필요한 규칙이 없다고 가정하고 중간 티어를 웹 프로세스에 통합합니다.",
       touched: [
-        {
-          path: "business-tier/",
-          why: "업무 규칙을 이곳으로 옮기거나, 티어를 합칩니다.",
-        },
-        {
-          path: "infra/",
-          why: "티어를 합친다면 배치도 함께 바뀝니다.",
-        },
+        { path: "business-tier/", why: "기존 기능을 웹 프로세스에서 호출할 모듈로 분리합니다." },
+        { path: "web-tier/clients/", why: "기존 네트워크 호출을 로컬 모듈 호출로 교체합니다." },
+        { path: "infra/", why: "배치, 네트워크와 데이터 접근 권한을 조정합니다." },
       ],
       untouched: [
         {
@@ -686,10 +708,11 @@ app.post('/orders', async (req, res, next) => {
     },
     {
       id: "slow-tier-chain",
+      label: "장애 전파",
       trigger:
         "데이터 티어가 잠시 느려졌는데 전체 서비스가 멈췄습니다. 정적 페이지도 응답하지 않았습니다.",
       before: "티어 간 호출이 모두 동기입니다.",
-      impactPoint: "티어 사이의 결합.",
+      impactPoint: "티어별 대기 시간과 호출 자원을 제한하고 즉시 결과가 필요 없는 작업은 큐로 분리합니다.",
       touched: [
         {
           path: "web-tier/clients/",

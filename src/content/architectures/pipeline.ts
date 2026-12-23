@@ -120,20 +120,24 @@ export const pipeline: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "주문이 각 검사를 통과하면 저장하고 오류는 따로 보냅니다.",
+    dependencyHeading: "각 단계가 처리에 필요한 데이터 형식만 참조합니다.",
     cols: 4,
-    rows: 4,
+    rows: 3,
     nodes: [
       {
+        icon: "file",
         id: "intake",
         label: "주문 수신",
         sublabel: "파이프라인 시작",
         kind: "inbound",
         col: 0,
-        row: 1,
+        row: 0,
         detail:
           "쇼핑몰이 보낸 원본 데이터를 받습니다. 여기서는 아무 해석도 하지 않고 그대로 다음 단계로 넘깁니다 — 원본을 보존해야 나중에 문제를 재현할 수 있습니다.",
       },
       {
+        icon: "check",
         id: "parse",
         label: "① 형식 검증",
         shortLabel: "형식 검증",
@@ -145,79 +149,87 @@ export const pipeline: Architecture = {
           "JSON이 깨지지 않았는지, 필수 필드가 있는지만 봅니다. 업무 규칙은 보지 않습니다 — 한 단계가 한 가지만 한다는 원칙입니다. 여기서 실패하면 복구할 수 없으므로 즉시 거부합니다.",
       },
       {
+        icon: "sync",
         id: "normalize",
         label: "② 정규화",
         shortLabel: "정규화",
         sublabel: "몰별 → 우리 형식",
         kind: "core",
-        col: 1,
-        row: 1,
+        col: 2,
+        row: 0,
         detail:
           "몰마다 다른 필드 이름과 날짜 형식을 우리 형식으로 바꿉니다. 이 단계 이후로는 어느 몰에서 왔는지 신경 쓰지 않아도 됩니다.",
       },
       {
+        icon: "filter",
         id: "dedupe",
         label: "③ 중복 제거",
         shortLabel: "중복 제거",
         sublabel: "이미 받았나",
         kind: "core",
-        col: 1,
-        row: 2,
+        col: 3,
+        row: 0,
         detail:
           "같은 주문을 두 번 받는 일은 흔합니다 — 몰의 재전송, 우리 쪽 재시도. 여기서 거르면 뒤 단계들이 중복을 신경 쓰지 않아도 됩니다.",
       },
       {
+        icon: "search",
         id: "enrich",
         label: "④ 정보 보강",
         shortLabel: "정보 보강",
         sublabel: "느린 단계",
         kind: "domain",
-        col: 2,
+        col: 3,
         row: 1,
         detail:
           "상품 코드로 실제 상품 정보를 채우고 고객 등급을 조회합니다. DB와 외부 호출이 있어 가장 느린 단계이고, 그래서 분산 구성에서는 이 단계만 따로 늘리는 일이 많습니다.",
       },
       {
+        icon: "rules",
         id: "validate",
         label: "⑤ 업무 검증",
         shortLabel: "업무 검증",
         sublabel: "규칙 판단",
         kind: "domain",
         col: 2,
-        row: 2,
+        row: 1,
         detail:
           "금액이 맞는지, 판매 가능한 상품인지, 배송 가능 지역인지 봅니다. 보강이 끝난 뒤라야 판단할 수 있으므로 순서가 중요합니다.",
       },
       {
+        icon: "save",
         id: "save",
         label: "⑥ 저장",
         shortLabel: "저장",
         sublabel: "파이프라인 끝",
         kind: "outbound",
-        col: 3,
+        col: 1,
         row: 1,
         detail:
           "완성된 주문을 저장하고 후속 처리를 위한 이벤트를 발행합니다.",
       },
       {
+        colSpan: 2,
+        icon: "bad",
         id: "reject",
         label: "거부 보관함",
         shortLabel: "거부 보관",
         sublabel: "실패 경로",
         kind: "store",
-        col: 3,
-        row: 3,
+        col: 0,
+        row: 2,
         detail:
           "어느 단계에서든 거부되면 원본과 사유를 함께 보관합니다. 이 자리가 없으면 거부된 주문이 조용히 사라지고, 몰에서 '주문이 안 들어왔다'고 연락이 옵니다.",
       },
     ],
     groups: [
       {
+        shortLabel: "처리 단계",
         label: "각 단계는 한 가지만 — 앞뒤를 모름",
         fromCol: 1,
-        toCol: 2,
+        toCol: 3,
         fromRow: 0,
-        toRow: 2,
+        toRow: 1,
         tone: "core",
       },
     ],
@@ -237,15 +249,17 @@ export const pipeline: Architecture = {
       { from: "enrich", to: "validate", kind: "dependency" },
     ],
     runtimeNote:
-      "데이터가 왼쪽에서 오른쪽으로 단계를 통과하며 점점 채워집니다. 수신 시점에는 몰이 보낸 원본일 뿐이고, 정규화를 거치면 우리 형식이 되고, 보강을 거치면 상품 정보가 붙고, 검증을 통과하면 저장 가능한 주문이 됩니다. 어느 단계에서든 거부될 수 있고 그때는 보관함으로 빠집니다. 주목할 점은 각 단계가 자기 앞뒤를 모른다는 것입니다 — 정규화 단계는 다음이 중복 제거인지 보강인지 모르고, 그래서 순서를 바꾸거나 단계를 끼워 넣는 것이 구성 변경으로 끝납니다.",
+      "데이터가 윗줄에서 오른쪽으로, 아랫줄에서 왼쪽으로 단계를 통과하며 점점 채워집니다. 수신 시점에는 몰이 보낸 원본일 뿐이고, 정규화를 거치면 우리 형식이 되고, 보강을 거치면 상품 정보가 붙고, 검증을 통과하면 저장 가능한 주문이 됩니다. 어느 단계에서든 거부될 수 있고 그때는 보관함으로 빠집니다. 주목할 점은 각 단계가 자기 앞뒤를 모른다는 것입니다 — 정규화 단계는 다음이 중복 제거인지 보강인지 모르고, 그래서 순서를 바꾸거나 단계를 끼워 넣는 것이 구성 변경으로 끝납니다.",
     dependencyNote:
       "단계들 사이에 직접적인 의존이 없습니다. 각 단계는 입력 형식과 출력 형식만 알고, 그것들을 이어 붙이는 것은 파이프라인 구성의 몫입니다. 그래서 '새 단계 추가'가 기존 단계를 건드리지 않는 작업이 됩니다. 다만 숨은 의존이 하나 있습니다 — 통과 데이터의 형식입니다. 보강 단계가 채운 필드를 검증 단계가 읽는다면, 둘 사이에 문서화되지 않은 약속이 생긴 것입니다. 그래서 통과 데이터에 '이 시점에 무엇이 채워져 있는가'를 타입으로 드러내면 순서를 바꿨을 때 컴파일 단계에서 걸립니다.",
     altText:
-      "왼쪽에 주문 수신이 있고, 오른쪽으로 형식 검증, 정규화, 중복 제거가 세로로, 그 오른쪽에 정보 보강과 업무 검증이, 가장 오른쪽에 저장이 있습니다. 형식 검증과 업무 검증에서 아래쪽 거부 보관함으로 빠지는 경로가 있습니다. 데이터가 왼쪽에서 오른쪽으로 단계를 통과합니다.",
+      "주문은 윗줄에서 오른쪽으로 이동하며 형식 검증·정규화·중복 제거를 거칩니다. 아랫줄에서는 왼쪽으로 이동하며 정보 보강·업무 검증을 거쳐 저장됩니다. 형식과 규칙에 맞지 않는 주문은 아래의 거부 보관함으로 분기합니다.",
   },
 
   flow: [
     {
+      action: "원본 주문 보관",
+      trace: [],
       id: "pl1",
       title: "원본을 받아 그대로 보존",
       actor: "수신 단계",
@@ -257,6 +271,8 @@ export const pipeline: Architecture = {
       highlight: "intake",
     },
     {
+      action: "형식 검사",
+      trace: [["intake", "parse"]],
       id: "pl2",
       title: "형식만 검증",
       actor: "① 형식 검증",
@@ -268,6 +284,8 @@ export const pipeline: Architecture = {
       highlight: "parse",
     },
     {
+      action: "공통 형식으로 변환",
+      trace: [["parse", "normalize"]],
       id: "pl3",
       title: "우리 형식으로 정규화",
       actor: "② 정규화",
@@ -279,6 +297,8 @@ export const pipeline: Architecture = {
       highlight: "normalize",
     },
     {
+      action: "이미 받은 주문 확인",
+      trace: [["normalize", "dedupe"]],
       id: "pl4",
       title: "중복을 거름",
       actor: "③ 중복 제거",
@@ -290,6 +310,8 @@ export const pipeline: Architecture = {
       highlight: "dedupe",
     },
     {
+      action: "추가 정보 조회",
+      trace: [["dedupe", "enrich"]],
       id: "pl5",
       title: "정보를 채움",
       actor: "④ 정보 보강",
@@ -301,6 +323,8 @@ export const pipeline: Architecture = {
       highlight: "enrich",
     },
     {
+      action: "주문 규칙 검사",
+      trace: [["enrich", "validate"]],
       id: "pl6",
       title: "업무 규칙으로 판단",
       actor: "⑤ 업무 검증",
@@ -312,6 +336,8 @@ export const pipeline: Architecture = {
       highlight: "validate",
     },
     {
+      action: "처리 완료",
+      trace: [["validate", "save"]],
       id: "pl7",
       title: "저장하고 끝",
       actor: "⑥ 저장",
@@ -678,11 +704,12 @@ module.exports = { createNormalizeStage };`,
   changes: [
     {
       id: "insert-stage",
+      label: "단계 추가",
       trigger:
         "주문에 사기 의심 점수를 매기는 단계를 추가해야 합니다. 보강 이후, 검증 이전에 넣어야 합니다.",
       before:
         "여섯 단계가 순서대로 실행됩니다.",
-      impactPoint: "파이프라인 구성 한 줄과 새 단계 파일.",
+      impactPoint: "점수 계산 단계를 추가하고 다음 단계에 점수를 전달하도록 처리 문맥과 단계 순서를 수정합니다.",
       touched: [
         {
           path: "pipeline/stages/FraudScoreStage.java (신규)",
@@ -712,11 +739,12 @@ module.exports = { createNormalizeStage };`,
     },
     {
       id: "slow-stage",
+      label: "병렬 처리",
       trigger:
         "정보 보강 단계가 느려서 전체 처리량이 떨어집니다. 다른 단계는 여유가 있습니다.",
       before:
         "모든 단계가 같은 프로세스에서 순차 실행됩니다.",
-      impactPoint: "단계 간 연결 방식 — 구조 변경입니다.",
+      impactPoint: "정보 보강을 독립적으로 확장할 수 있도록 앞뒤에 큐를 두고 작업 데이터를 메시지로 전달합니다.",
       touched: [
         {
           path: "pipeline/ 구성",
@@ -742,11 +770,12 @@ module.exports = { createNormalizeStage };`,
     },
     {
       id: "reorder",
+      label: "순서 변경",
       trigger:
         "중복 제거를 정규화보다 먼저 하면 불필요한 변환을 줄일 수 있을 것 같습니다.",
       before:
         "파싱 → 정규화 → 중복 제거 순서입니다.",
-      impactPoint: "단계 순서와 그에 따른 의존 확인.",
+      impactPoint: "정규화 전에도 같은 주문을 식별할 수 있는지 확인한 뒤 중복 제거 단계를 앞당깁니다.",
       touched: [
         {
           path: "pipeline/OrderImportPipeline.java",

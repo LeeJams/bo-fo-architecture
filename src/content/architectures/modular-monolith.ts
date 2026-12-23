@@ -136,10 +136,13 @@ export const modularMonolith: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "세 모듈은 함께 배포하고 각자 자기 테이블에 씁니다.",
+    dependencyHeading: "모듈 간 연결은 공개 API와 이벤트 계약을 통합니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "web",
         id: "web",
         label: "Web / API",
         shortLabel: "웹 API",
@@ -151,6 +154,7 @@ export const modularMonolith: Architecture = {
           "요청을 받는 주소가 하나입니다. 게이트웨이도 서비스 디스커버리도 필요 없습니다.",
       },
       {
+        icon: "order",
         id: "order",
         label: "order 모듈",
         shortLabel: "주문 모듈",
@@ -162,6 +166,7 @@ export const modularMonolith: Architecture = {
           "자기 코드와 자기 테이블을 소유합니다. 다른 모듈에는 api 패키지만 노출합니다.",
       },
       {
+        icon: "stock",
         id: "inv",
         label: "inventory 모듈",
         shortLabel: "재고 모듈",
@@ -173,6 +178,7 @@ export const modularMonolith: Architecture = {
           "order가 이것을 호출하는 것은 함수 호출입니다. 네트워크가 없으므로 타임아웃도 재시도도 없고, 같은 트랜잭션에 들어갑니다.",
       },
       {
+        icon: "ship",
         id: "ship",
         label: "shipping 모듈",
         shortLabel: "배송 모듈",
@@ -184,6 +190,7 @@ export const modularMonolith: Architecture = {
           "OrderPlaced 이벤트를 구독합니다. order는 shipping의 존재를 모릅니다.",
       },
       {
+        icon: "event",
         id: "bus",
         label: "인프로세스 이벤트 버스",
         shortLabel: "이벤트 버스",
@@ -195,6 +202,7 @@ export const modularMonolith: Architecture = {
           "같은 프로세스 안의 이벤트입니다. 브로커가 없으므로 유실·중복·순서 문제가 없는 대신, 프로세스가 죽으면 처리 중이던 것은 사라집니다. 서비스로 나눌 때 이 자리가 브로커로 바뀌고 그때 아웃박스와 멱등 처리가 필요해집니다.",
       },
       {
+        icon: "db",
         id: "sch-order",
         label: "orders · order_lines",
         shortLabel: "주문 표",
@@ -206,6 +214,7 @@ export const modularMonolith: Architecture = {
           "order 모듈만 이 테이블에 접근합니다. 다른 모듈이 조인해서 읽는 것이 금지이고, 이 규칙이 모듈형 모놀리스의 핵심입니다. 지키기 가장 어려운 부분이기도 합니다.",
       },
       {
+        icon: "db",
         id: "sch-inv",
         label: "stocks",
         shortLabel: "재고 표",
@@ -217,6 +226,7 @@ export const modularMonolith: Architecture = {
           "물리적으로는 같은 데이터베이스 안에 있을 수 있습니다. 중요한 것은 '누가 접근하는가'이고, 보통 DB 스키마를 나누고 모듈별 계정에 권한을 제한해 강제합니다.",
       },
       {
+        icon: "db",
         id: "sch-ship",
         label: "shipments",
         shortLabel: "배송 표",
@@ -230,6 +240,7 @@ export const modularMonolith: Architecture = {
     ],
     groups: [
       {
+        shortLabel: "하나의 배포본",
         label: "하나의 배포 단위 · 하나의 프로세스",
         fromCol: 1,
         toCol: 2,
@@ -239,6 +250,7 @@ export const modularMonolith: Architecture = {
       },
     ],
     runtimeEdges: [
+      { from: "order", to: "ship", kind: "runtime", label: "배송 상태 조회" },
       { from: "web", to: "order", kind: "runtime", label: "POST /orders" },
       { from: "order", to: "inv", kind: "runtime", label: "함수 호출" },
       { from: "order", to: "bus", kind: "async", label: "OrderPlaced" },
@@ -248,6 +260,7 @@ export const modularMonolith: Architecture = {
       { from: "ship", to: "sch-ship", kind: "runtime" },
     ],
     dependencyEdges: [
+      { from: "order", to: "ship", kind: "dependency", label: "배송 조회 API" },
       { from: "web", to: "order", kind: "dependency", label: "api만" },
       { from: "order", to: "inv", kind: "dependency", label: "api만" },
       { from: "order", to: "bus", kind: "dependency" },
@@ -257,7 +270,7 @@ export const modularMonolith: Architecture = {
       { from: "ship", to: "sch-ship", kind: "dependency" },
     ],
     runtimeNote:
-      "두 가지를 동시에 보세요. 모듈 간 호출은 함수 호출이라 실패하지 않고 같은 트랜잭션에 들어갑니다(마이크로서비스에 없는 것). 그리고 각 모듈이 자기 테이블에만 연결됩니다(평범한 모놀리스에 없는 것). 이 두 가지의 조합이 모듈형 모놀리스입니다.",
+      "주문 모듈은 재고 모듈의 공개 함수를 호출해 재고를 차감합니다. 두 작업을 한 트랜잭션으로 묶을 수 있습니다. 각 모듈은 자기 테이블만 읽고 쓰므로 배송 상태가 필요할 때도 배송 모듈에 요청합니다.",
     dependencyNote:
       "화살표 중에 모듈에서 다른 모듈의 테이블로 향하는 것이 하나도 없다는 점이 핵심입니다. order가 shipments를 조인해서 읽는 선이 없습니다. 평범한 모놀리스에서는 이 선이 반드시 생기고, 그것이 나중에 나눌 수 없게 만드는 가장 큰 원인입니다. 이 그림이 지켜지는지는 코드 리뷰가 아니라 DB 권한과 CI 규칙이 보증해야 합니다.",
     altText:
@@ -266,6 +279,8 @@ export const modularMonolith: Architecture = {
 
   flow: [
     {
+      action: "주문 생성 명령",
+      trace: [["web", "order"]],
       id: "mm1",
       title: "진입점이 order 모듈의 공개 계약 호출",
       actor: "Web → order.api",
@@ -277,6 +292,8 @@ export const modularMonolith: Architecture = {
       highlight: "web",
     },
     {
+      action: "재고 확인과 차감",
+      trace: [["order", "inv"]],
       id: "mm2",
       title: "order가 inventory의 계약을 함수로 호출",
       actor: "order.internal → inventory.api",
@@ -288,6 +305,8 @@ export const modularMonolith: Architecture = {
       highlight: "inv",
     },
     {
+      action: "모듈별 테이블 갱신",
+      trace: [["order", "sch-order"], ["inv", "sch-inv"]],
       id: "mm3",
       title: "각자 자기 테이블에 저장",
       actor: "order → orders, inventory → stocks",
@@ -299,6 +318,8 @@ export const modularMonolith: Architecture = {
       highlight: "sch-order",
     },
     {
+      action: "주문 생성 이벤트",
+      trace: [["order", "bus"], ["bus", "ship"]],
       id: "mm4",
       title: "이벤트 발행",
       actor: "order → 이벤트 버스",
@@ -310,6 +331,8 @@ export const modularMonolith: Architecture = {
       highlight: "bus",
     },
     {
+      action: "배송 API로 상태 조회",
+      trace: [["order", "ship"]],
       id: "mm5",
       title: "조회는 조인이 아니라 계약 호출로",
       actor: "order → shipping.api",
@@ -318,7 +341,7 @@ export const modularMonolith: Architecture = {
       codeLocation: "shipping/api/ShipmentQuery.java",
       failure:
         "여기가 모듈형 모놀리스가 비용을 지불하는 지점입니다. 조인 한 번이면 될 일을 두 번의 조회와 애플리케이션 조합으로 합니다. N+1이 되지 않도록 묶어서 조회하는 메서드를 계약에 두어야 합니다.",
-      highlight: "sch-ship",
+      highlight: "ship",
     },
   ],
 
@@ -702,12 +725,13 @@ check();`,
   changes: [
     {
       id: "extract-one",
+      label: "정산 분리",
       trigger:
         "정산 처리가 무거워져 다른 기능의 응답에 영향을 줍니다. 정산 모듈만 별도 서비스로 떼어냅니다.",
       before:
         "정산 모듈이 자기 테이블을 소유하고, 다른 모듈은 settlement.api만 호출하며, 이벤트로도 연결되어 있습니다.",
       impactPoint:
-        "모듈의 내부 로직은 그대로 두고, 호출 수단과 데이터 위치, 배포 구성이 바뀝니다.",
+        "정산 API를 네트워크로 호출하도록 전환하고, 정산 데이터와 배포 단위를 분리합니다.",
       touched: [
         {
           path: "settlement.api의 구현",
@@ -749,34 +773,26 @@ check();`,
     },
     {
       id: "cross-module-report",
+      label: "통합 리포트",
       trigger:
-        "경영진이 '주문-배송-정산을 한 화면에 모은 운영 리포트'를 요구합니다. 네 모듈의 데이터가 필요합니다.",
+        "주문·배송·정산을 한 화면에서 확인하는 운영 리포트가 필요합니다.",
       before:
-        "모듈마다 자기 테이블을 소유하고 조인이 금지되어 있습니다.",
+        "각 모듈은 자기 테이블을 소유합니다. 다른 모듈은 공개 조회 계약으로만 데이터에 접근합니다.",
       impactPoint:
-        "조회 전용 경로를 어떻게 만들지 결정해야 합니다. 모듈형 모놀리스에서 가장 자주 부딪치는 갈등입니다.",
+        "리포트 모듈에서 세 모듈의 일괄 조회 결과를 주문 번호로 합칩니다.",
       touched: [
-        {
-          path: "각 모듈의 조회 계약",
-          why: "리포트에 필요한 데이터를 한 번에 주는 메서드를 각 모듈에 추가합니다.",
-        },
-        {
-          path: "app/reporting/ (신규)",
-          why: "네 모듈의 계약을 호출해 조합하는 조회 전용 모듈을 둡니다. 어떤 모듈에도 속하지 않는 자리입니다.",
-        },
+        { path: "주문·배송·정산의 조회 API", why: "모듈별로 여러 건을 조회하는 계약과 구현을 추가합니다." },
+        { path: "app/reporting/", why: "세 모듈의 조회 결과를 조합합니다." },
       ],
       untouched: [
-        {
-          path: "각 모듈의 internal",
-          why: "계약 메서드를 추가할 뿐 내부 구조는 그대로입니다.",
-        },
+        { path: "각 모듈의 쓰기 모델", why: "리포트는 데이터를 조회하기만 하므로 기존 상태 전이 규칙을 유지합니다." },
       ],
       caveat:
-        "여기서 '그냥 조인하자'는 압력이 가장 강하게 들어옵니다. 조인이면 10분이고 계약 호출 조합이면 하루이며 성능도 조인이 낫기 때문입니다. 세 가지 선택지가 있고 각각 대가가 다릅니다. ① 계약 호출로 조합 — 경계를 지키지만 느리고 코드가 깁니다. ② 조회 전용 읽기 모델을 따로 두고 각 모듈의 이벤트로 채우기 — 빠르고 경계도 지키지만 최종 일관성이 생기고 만들 것이 많습니다. 사실상 CQRS입니다. ③ 리포트 용도에 한해 조인 허용 — 가장 싸지만 예외가 한 번 생기면 늘어납니다. 많은 팀이 ③을 고르되 '읽기 전용 리포트 모듈만, 목록에 등록된 쿼리만'이라는 좁은 예외로 명문화합니다. 중요한 것은 어느 쪽이든 결정을 기록하는 것입니다 — 나중에 분리할 때 이 예외들이 작업 목록이 됩니다.",
+        "세 모듈의 응답 시점이 달라 수치가 어긋날 수 있습니다. 조회량이 커지면 별도 읽기 모델을 두고, 갱신 지연을 화면에 표시하는 방안도 검토합니다.",
       condition:
-        "예외를 허용한다면 그 범위가 명문화되고 목록으로 관리될 것.",
+        "각 모듈에 일괄 조회 API가 있고 리포트가 요구하는 최신성을 충족해야 합니다.",
       versus:
-        "평범한 모놀리스에서는 고민 없이 조인하고, 그 쿼리가 200개가 되었을 때 비로소 문제를 발견합니다. 마이크로서비스에서는 조인이라는 선택지 자체가 없어서 처음부터 읽기 모델을 만들어야 하고, 그 비용을 항상 지불합니다.",
+        "공유 테이블에 직접 접근할 수 있는 구조에서는 한 번의 조인으로 읽을 수 있지만, 스키마 변경 시 리포트도 함께 확인해야 합니다.",
     },
   ],
 

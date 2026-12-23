@@ -1,3 +1,4 @@
+import { Search, Server } from "lucide-react";
 import {
   type Illustration,
   paper,
@@ -16,71 +17,73 @@ import {
   chip,
   screen,
   step,
+  glyph,
 } from "../drawing";
 import { search, row, skeleton } from "./ui";
 
 export const atomicDesign: Illustration = {
-  height: 321,
+  height: 369,
   caption:
-    "입력란과 버튼이 검색 폼으로 합쳐집니다. 템플릿에 주문 데이터를 채우면 실제 페이지가 됩니다.",
+    "버튼과 입력란이 검색 폼이 되고, 제목과 합쳐져 주문 검색 영역이 됩니다. 같은 템플릿에 실제 데이터를 채우면 페이지가 완성됩니다.",
   description:
-    "입력란과 버튼이 검색 폼으로 조합되고, 제목과 함께 검색 영역을 이룹니다. 템플릿과 실제 페이지에 같은 검색 영역이 있고 실제 페이지에만 주문이 채워져 있습니다.",
+    "원자 단계의 입력란과 버튼이 분자 단계의 검색 폼, 유기체 단계의 주문 검색 영역으로 조립됩니다. 템플릿은 자리만 있고 페이지에는 1042번 주문이 보입니다.",
   draw: () => (
     <>
-      {[75, 223, 371, 119, 328].map((x, i) => {
-        const y = i < 3 ? 28 : 167;
+      {[68, 215, 366, 116, 332].map((x, i) => {
+        const y = i < 3 ? 31 : 181;
         return (
           <g key={i}>
-            {step(x - 40, y, i + 1, i < 3 ? blue : green)}
-            {label(x + 12, y, ["원자", "분자", "유기체", "템플릿", "페이지"][i])}
+            {step(x - 38, y, i + 1, i < 3 ? blue : green)}
+            {text(x + 12, y, ["원자", "분자", "유기체", "템플릿", "페이지"][i], 17)}
           </g>
         );
       })}
-      {rect(24, 59, 93, 28, paper, 6, blue)}
-      {rect(55, 94, 33, 30, blue, 6)}
-      {dot(70, 107, 6, "none", paper)}
-      {stroke("M74 111 l5 5", paper)}
-      {arrow(123, 89, 144, 89)}
-      {search(151, 74, 120, "", blue)}
-      {arrow(277, 89, 297, 89)}
-      {rect(302, 50, 130, 78, tint(blue, 8), 9, tint(blue, 48))}
-      {label(367, 69, "주문 관리", blue)}
-      {search(311, 87, 112, "")}
-      {stroke("M367 129 V133 Q367 139 360 139 H119 V144", muted)}
-      {tip(119, 149, 90)}
-      {[119, 328].map((x, i) => (
+      {rect(18, 61, 99, 30, paper, 6, blue)}
+      {rect(51, 102, 33, 30, blue, 6)}
+      {glyph(Search, 68, 117, 21, paper)}
+      {arrow(122, 97, 145, 97)}
+      {search(151, 82, 122, "")}
+      {arrow(278, 97, 296, 97)}
+      {rect(301, 55, 134, 83, tint(blue, 9), 9, tint(blue, 47))}
+      {label(368, 77, "주문 관리", blue)}
+      {search(313, 95, 110, "")}
+      {stroke("M368 139 V147 Q368 153 362 153 H116 V159", muted)}
+      {tip(116, 165, 90)}
+      {[116, 332].map((x, i) => (
         <g key={i}>
-          {screen(x - 88, 190, 176, 115, i ? green : muted)}
-          {search(x - 72, 222, 144, i ? "1042" : "")}
-          {i ? row(x - 69, 276, 138, "#1042", "결제") : skeleton(x - 72, 265, 137)}
+          {screen(x - 88, 203, 176, 148, i ? green : muted)}
+          {label(x, 248, "주문 관리", blue)}
+          {search(x - 72, 265, 144, i ? "1042" : "")}
+          {i ? row(x - 69, 322, 138, "#1042", "결제") : skeleton(x - 69, 310, 138)}
         </g>
       ))}
-      {arrow(211, 246, 235, 246, green)}
+      {arrow(208, 278, 240, 278, green)}
     </>
   ),
 };
 
 export const streamingSsr: Illustration = {
-  height: 295,
+  height: 339,
   caption:
-    "이 예에서는 추천이 0.8초, 배송 추적이 1.2초에 준비됩니다. 먼저 온 조각부터 빈자리를 채우며 한 응답을 이어 보냅니다.",
+    "한 응답 안에서 준비된 HTML부터 보냅니다. 주문 번호를 먼저 보여 주고 이 예에서는 0.8초에 추천, 1.2초에 배송 정보를 채웁니다.",
   description:
-    "주문 번호가 먼저 보입니다. 추천 조각이 도착하면 상품 영역만 바뀌고 마지막에 배송 추적 정보가 채워집니다.",
+    "한 줄의 시간축에 세 개의 도착 시점이 있습니다. 첫 화면에는 주문 번호가 보이고 이후 추천 상품과 배송 정보가 회색 자리표시자를 차례로 대체합니다.",
   draw: () => (
     <>
-      {label(87, 27, "서버 응답", blue)}
-      {arrow(141, 27, 426, 27, blue)}
-      {[0, 1, 2].map((i) => {
-        const x = 81 + 143 * i,
-          c = [blue, green, violet][i];
+      {glyph(Server, 100, 31, 25, blue)}
+      {text(246, 31, "하나의 응답을 나눠 전송", 19, blue)}
+      {arrow(25, 74, 427, 74, blue)}
+      {[blue, green, violet].map((c, i) => {
+        const x = 80 + 144 * i;
         return (
-          <g key={i}>
-            {text(x, 62, ["첫 화면", "0.8초", "1.2초"][i], 18, c)}
-            {screen(x - 64, 86, 128, 149, c)}
-            {label(x, 128, "#1042")}
-            {i > 0 ? chip(x, 162, 107, "추천 상품", green, i === 1) : skeleton(x - 51, 151, 100)}
-            {i > 1 ? chip(x, 204, 107, "배송 중", violet, true) : skeleton(x - 51, 193, 99)}
-            {label(x, 265, ["기본 정보", "추천 도착", "배송 도착"][i], c)}
+          <g key={c}>
+            {dot(x, 74, 7, c, paper)}
+            {text(x, 105, ["첫 화면", "0.8초", "1.2초"][i], 18, c)}
+            {screen(x - 64, 133, 128, 146, c)}
+            {label(x, 177, "주문 #1042")}
+            {i > 0 ? chip(x, 211, 105, "추천 상품", green, i === 1) : skeleton(x - 51, 200, 102)}
+            {i > 1 ? chip(x, 251, 105, "배송 중", violet, true) : skeleton(x - 51, 241, 102)}
+            {label(x, 309, ["기본 정보", "추천 도착", "배송 도착"][i], c)}
           </g>
         );
       })}

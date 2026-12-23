@@ -1,4 +1,14 @@
 import {
+  Boxes,
+  ClipboardCheck,
+  ClipboardList,
+  Database,
+  FileSpreadsheet,
+  Globe,
+  PanelsTopLeft,
+  Truck,
+} from "lucide-react";
+import {
   type Illustration,
   paper,
   ink,
@@ -9,7 +19,6 @@ import {
   gold,
   tint,
   text,
-  note,
   rect,
   zone,
   dot,
@@ -19,170 +28,163 @@ import {
   db,
   label,
   chip,
-  step,
+  glyph,
 } from "../drawing";
 
 export const clean: Illustration = {
-  height: 286,
+  height: 333,
   caption:
-    "화살표는 코드가 의존하는 방향입니다. 안쪽의 업무 규칙은 웹이나 DB가 바뀌어도 그대로 유지됩니다.",
+    "바깥 코드는 안쪽 규칙을 참조합니다. 주문 엔티티는 어떤 웹 프레임워크나 DB를 쓰는지 몰라도 됩니다.",
   description:
-    "엔티티를 중심으로 유스케이스, 인터페이스 어댑터, 프레임워크와 드라이버가 차례로 감쌉니다. 모든 코드 의존 화살표가 중심을 향합니다.",
+    "동심원 중심의 주문 엔티티를 주문 생성 유스케이스, 인터페이스 어댑터, 프레임워크와 드라이버가 둘러쌉니다. 검은 화살표는 중심을 향한 코드 의존성입니다.",
   draw: () => (
     <>
       {[blue, green, violet, gold].map((c, i) => (
-        <g key={c}>
-          {dot(125, 126, 112 - 28 * i, tint(c, 16), c)}
-          {step(125, i === 3 ? 126 : 28 + i * 28, 4 - i, c)}
-        </g>
+        <g key={c}>{dot(141, 150, 126 - i * 30, i === 3 ? gold : tint(c, 16), c)}</g>
       ))}
-      {[0, 90, 180].map((angle) => (
-        <g key={angle} transform={`rotate(${angle} 125 126)`}>
+      {text(141, 150, "주문", 20, paper)}
+      {[0, 90, -90].map((a) => (
+        <g key={a} transform={`rotate(${a} 141 150)`}>
           {[0, 1, 2].map((i) => (
-            <g key={i}>{arrow(234 - i * 28, 126, 212 - i * 28, 126, ink)}</g>
+            <g key={i}>{arrow(19 + i * 30, 150, 41 + i * 30, 150, ink)}</g>
           ))}
         </g>
       ))}
-      {[gold, violet, green, blue].map((c, i) => {
-        const y = [34, 87, 140, 193][i];
-        return (
-          <g key={c}>
-            {step(262, y, i + 1, c)}
-            {text(
-              282,
-              y,
-              ["엔티티", "유스케이스", "인터페이스 어댑터", "프레임워크·드라이버"][i],
-              18,
-              c,
-              720,
-              "start",
-            )}
-            {text(
-              282,
-              y + 22,
-              ["Entities", "Use Cases", "Interface Adapters", "Frameworks & Drivers"][i],
-              16,
-              muted,
-              550,
-              "start",
-            )}
-          </g>
-        );
-      })}
-      {arrow(55, 262, 112, 262, ink)}
-      {label(237, 262, "코드 의존 방향  ·  바깥에서 안쪽으로")}
+      {[
+        { c: blue, x: 223, y: 56, to: 40, title: "프레임워크·드라이버", example: "웹 서버 · DB" },
+        { c: green, x: 219, y: 95, to: 105, title: "인터페이스 어댑터", example: "컨트롤러" },
+        { c: violet, x: 207, y: 153, to: 170, title: "유스케이스", example: "주문 생성" },
+        { c: gold, x: 166, y: 175, to: 235, title: "엔티티", example: "주문 금액 규칙" },
+      ].map(({ c, x, y, to, title, example }) => (
+        <g key={title}>
+          {stroke(`M${x} ${y} L257 ${to} H277`, c, false, 1.8)}
+          {dot(x, y, 4.5, c, paper)}
+          {text(286, to, title, 16, c, 750, "start")}
+          {text(286, to + 25, example, 16, ink, 540, "start")}
+        </g>
+      ))}
+      {arrow(54, 304, 98, 304, ink)}
+      {text(253, 304, "코드 의존 방향 · 바깥에서 안쪽으로", 17, ink)}
     </>
   ),
 };
 
 export const layered: Illustration = {
-  height: 303,
+  height: 357,
   caption:
-    "한 애플리케이션 안에서 요청 해석, 업무 판단, 데이터 접근을 나눕니다. 각 계층이 아래 계층을 호출합니다.",
+    "주문 생성 요청은 표현, 업무, 데이터 접근 계층을 차례로 거칩니다. 각 계층이 바로 아래 계층에 일을 맡기는 예입니다.",
   description:
-    "주문 요청을 컨트롤러가 해석하고 서비스가 주문 규칙을 검사합니다. 리포지토리가 쿼리를 실행해 PostgreSQL에 저장합니다.",
+    "한 애플리케이션 안의 세 가로층입니다. 컨트롤러가 주문 입력을 읽고 서비스가 재고를 검사합니다. 리포지토리가 주문을 DB에 저장합니다.",
   draw: () => (
     <>
-      {zone(15, 14, 418, 211, muted)}
-      {label(224, 35, "애플리케이션 내부의 호출 순서", muted)}
-      {[blue, violet, green].map((c, i) => {
-        const y = 74 + 60 * i;
-        return (
-          <g key={c}>
-            {rect(30, y - 18, 388, 43, tint(c, 44), 9)}
-            {rect(30, y - 22, 388, 43, tint(c), 9, tint(c, 55))}
-            {rect(30, y - 22, 105, 43, c, 9)}
-            {text(82, y, ["표현", "업무", "데이터 접근"][i], 18, paper)}
-            {text(206, y, ["Controller", "Service", "Repository"][i], 18, c)}
-            {note(346, y, ["요청 해석", "주문 규칙 검사", "저장 쿼리 실행"][i], ink)}
-            {i === 2 && rect(213, 222, 22, 6, paper, 0)}
-            {arrow(224, y + 25, 224, y + 37, c)}
-          </g>
-        );
-      })}
-      {db(224, 262, 160, "PostgreSQL", gold)}
+      {zone(13, 13, 422, 259, muted)}
+      {glyph(Globe, 117, 37, 22, blue)}
+      {text(238, 37, "주문 생성 요청 · POST /orders", 17, ink)}
+      {[
+        { c: blue, role: "표현", type: "Controller", task: "요청 해석", Icon: PanelsTopLeft },
+        { c: violet, role: "업무", type: "Service", task: "재고 확인", Icon: ClipboardCheck },
+        { c: green, role: "데이터 접근", type: "Repository", task: "주문 저장", Icon: Database },
+      ].map(({ c, role, type, task, Icon }, i) => (
+        <g key={role} transform={`translate(0 ${58 + i * 74})`}>
+          {rect(26, 4, 396, 51, tint(c, 38), 10)}
+          {rect(26, 0, 396, 51, tint(c, 10), 10, tint(c, 55))}
+          {rect(26, 0, 139, 51, c, 10)}
+          {glyph(Icon, 47, 25, 21, paper)}
+          {text(110, 25, role, 18, paper)}
+          {text(231, 25, type, 18, c)}
+          {label(362, 25, task)}
+          {arrow(224, 56, 224, i === 2 ? 82 : 71, c)}
+        </g>
+      ))}
+      {db(224, 321, 208, "PostgreSQL", gold)}
     </>
   ),
 };
 
 export const hexagonal: Illustration = {
-  height: 309,
+  height: 349,
   caption:
-    "실행은 왼쪽에서 오른쪽으로 이어집니다. 양쪽 어댑터의 코드는 모두 코어가 정의한 포트에 의존합니다.",
+    "웹과 CSV는 같은 입력 포트로 주문을 만듭니다. 저장 기술을 바꿀 때는 코어의 저장 포트를 구현하는 어댑터를 교체합니다.",
   description:
-    "REST와 CSV 어댑터가 입력 포트를 호출합니다. 주문 생성 로직은 출력 포트를 통해 저장을 요청합니다. 출력 포트는 외부 JDBC 어댑터가 구현합니다.",
+    "왼쪽 REST와 CSV 어댑터가 육각형 코어의 주문 생성 포트를 사용합니다. 오른쪽 JDBC 어댑터가 코어의 저장 포트를 구현합니다. 실행은 오른쪽으로, 코드 의존은 양쪽에서 코어로 향합니다.",
   draw: () => (
     <>
       <path
-        d="M224 15 L306 63 V170 L224 218 L142 170 V63 Z"
-        fill={tint(violet, 9)}
+        d="M224 14 L312 65 V186 L224 237 L136 186 V65 Z"
+        fill={tint(violet, 10)}
         stroke={violet}
-        strokeWidth="1.7"
+        strokeWidth={2}
       />
-      {text(224, 71, "코어", 20, violet)}
-      {rect(166, 92, 116, 62, paper, 10, tint(violet, 58))}
-      {text(224, 111, "주문 생성", 18, violet)}
-      {note(224, 136, "도메인 규칙", ink)}
-      {[142, 306].map((x, i) => (
+      {text(224, 69, "코어", 21, violet)}
+      {glyph(ClipboardCheck, 224, 107, 32, violet)}
+      {text(224, 145, "주문 생성", 19, violet)}
+      {label(224, 173, "업무 규칙")}
+      {[136, 312].map((x, i) => (
         <g key={x}>
-          {rect(x - 17, 60, 34, 112, tint(green), 9, green)}
-          {text(x, 80, i ? "출" : "입", 18, green)}
-          {text(x, 102, "력", 18, green)}
-          {label(x, 131, "포", green)}
-          {label(x, 152, "트", green)}
+          {rect(x - 17, 64, 34, 123, green, 10)}
+          {(i ? "출력포트" : "입력포트").split("").map((v, j) => (
+            <g key={j}>{text(x, 86 + j * 26, v, 18, paper)}</g>
+          ))}
         </g>
       ))}
-      {label(61, 39, "입력 어댑터", blue)}
-      {chip(60, 83, 91, "REST", blue)}
-      {chip(60, 149, 91, "CSV 배치", blue)}
-      {stroke("M107 83 L125 105 M107 149 L125 127", blue)}
-      {label(387, 39, "출력 어댑터", gold)}
-      {chip(388, 116, 91, "JDBC", gold)}
-      {stroke("M323 116 H342", gold)}
-      {arrow(388, 135, 388, 159, gold)}
-      {db(388, 192, 88, "DB", gold)}
-      {label(63, 249, "실행 흐름")}
-      {arrow(119, 249, 424, 249, ink)}
-      {label(63, 283, "코드 의존")}
-      {arrow(119, 283, 234, 283, blue)}
-      {label(271, 283, "코어", violet)}
-      {arrow(424, 283, 308, 283, gold)}
+      {label(59, 41, "입력 어댑터", blue)}
+      {label(388, 41, "출력 어댑터", gold)}
+      {glyph(Globe, 58, 80, 25, blue)}
+      {chip(58, 112, 88, "REST", blue)}
+      {glyph(FileSpreadsheet, 58, 158, 25, blue)}
+      {chip(58, 191, 88, "CSV 배치", blue)}
+      {stroke("M102 112 H110 L119 122 M102 191 H110 L119 164", blue)}
+      {chip(389, 112, 86, "JDBC", gold)}
+      {stroke("M330 112 H346", gold)}
+      {arrow(389, 131, 389, 158, gold)}
+      {db(389, 193, 84, "DB", gold)}
+      {rect(14, 247, 420, 90, tint(muted, 6), 12)}
+      {label(67, 271, "실행 흐름")}
+      {arrow(128, 271, 404, 271, ink)}
+      {label(67, 312, "코드 의존")}
+      {arrow(128, 312, 224, 312, blue)}
+      {chip(266, 312, 67, "코어", violet, true)}
+      {arrow(404, 312, 308, 312, gold)}
     </>
   ),
 };
 
 export const microservices: Illustration = {
-  height: 318,
+  height: 347,
   caption:
-    "주문 서비스가 재고는 HTTP로 확인하고, 배송에는 브로커를 거쳐 이벤트를 보냅니다. 서비스마다 따로 배포할 수 있습니다.",
+    "세 서비스가 각자 DB와 배포 버전을 갖습니다. 재고 확인은 HTTP로 요청하고, 배송은 주문 생성 이벤트를 받아 시작합니다.",
   description:
-    "주문과 재고, 배송은 각각 자기 DB를 갖습니다. 주문 서비스에서 재고 서비스로 HTTP 요청이 가고 주문 생성 이벤트는 브로커를 거쳐 배송 서비스에 전달됩니다.",
+    "세 개의 점선 경계는 따로 배포하는 서비스입니다. 주문 서비스는 재고 서비스에 HTTP 요청을 보내고, 주문 생성 이벤트를 브로커로 발행해 배송 서비스에 전달합니다.",
   draw: () => (
     <>
       {[
-        { x: 15, y: 15, c: blue, name: "주문" },
-        { x: 283, y: 15, c: green, name: "재고" },
-        { x: 283, y: 177, c: violet, name: "배송" },
-      ].map(({ x, y, c, name }) => (
-        <g key={name}>
-          {zone(x, y, 150, 126, c)}
-          {text(x + 75, y + 25, name + " 서비스", 18, c)}
-          {arrow(x + 75, y + 41, x + 75, y + 54, c)}
-          {db(x + 75, y + 87, 108, name + " DB", c)}
+        { x: 122, y: 13, c: blue, name: "주문", version: "v2.1", Icon: ClipboardList },
+        { x: 14, y: 238, c: green, name: "재고", version: "v1.4", Icon: Boxes },
+        { x: 230, y: 238, c: violet, name: "배송", version: "v3.0", Icon: Truck },
+      ].map(({ x, y, c, name, version, Icon }) => (
+        <g key={name} transform={`translate(${x} ${y})`}>
+          {zone(0, 0, 204, 95, c)}
+          <Icon x={13} y={13} width={23} height={23} color={c} />
+          {text(45, 25, name + " 서비스", 18, c, 700, "start")}
+          {label(172, 25, version, c)}
+          {rect(13, 46, 178, 36, tint(c, 11), 8)}
+          <Database x={50} y={54} width={20} height={20} color={c} />
+          {label(115, 64, name + " DB", c)}
         </g>
       ))}
-      {arrow(166, 40, 280, 40, blue)}
-      {label(224, 65, "HTTP 요청", blue)}
-      {note(224, 105, "서비스별")}
-      {label(224, 128, "독립 배포")}
-      {dot(38, 40, 3, violet)}
-      {stroke("M38 40 H26 V177 Q26 188 37 188 H77 Q90 188 90 201 V228", violet, true)}
-      {tip(90, 235, 90, violet)}
-      {label(104, 168, "주문 생성됨", violet)}
-      {chip(90, 254, 150, "이벤트 브로커", violet)}
-      {stroke("M167 254 H247 V202 H273", violet, true)}
-      {tip(280, 202, 0, violet)}
-      {label(214, 278, "비동기 전달", violet)}
+      {stroke("M118 39 H90 Q78 39 78 51 V223", green)}
+      {tip(78, 233, 90, green)}
+      {rect(26, 118, 104, 63, paper, 9)}
+      {text(78, 135, "HTTP 요청", 17, green)}
+      {label(78, 163, "재고 확인")}
+      {stroke("M330 39 H358 Q370 39 370 51 V157", violet, true)}
+      {tip(370, 163, 90, violet)}
+      {rect(318, 102, 104, 32, paper, 6)}
+      {label(370, 118, "주문 생성됨", violet)}
+      {chip(370, 183, 129, "이벤트 브로커", violet, true)}
+      {arrow(370, 202, 370, 233, violet, true)}
+      {label(224, 153, "서비스마다", muted)}
+      {text(224, 181, "독립 배포", 21, ink)}
     </>
   ),
 };

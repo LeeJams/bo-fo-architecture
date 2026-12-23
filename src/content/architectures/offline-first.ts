@@ -158,10 +158,13 @@ async function saveTracking(orderId, code) {
   ],
 
   diagram: {
+    runtimeHeading: "서비스 워커가 요청을 가로채고 오프라인 쓰기는 보관했다가 보냅니다.",
+    dependencyHeading: "요청을 가로채는 규칙은 서비스 워커 안에 있습니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "app",
         id: "page",
         label: "화면",
         sublabel: "평소처럼 fetch 호출",
@@ -173,6 +176,7 @@ async function saveTracking(orderId, code) {
           "애플리케이션 코드는 거의 바뀌지 않습니다. 가로채는 자리가 아래에 생길 뿐입니다.",
       },
       {
+        icon: "clock",
         id: "lifecycle",
         label: "생명주기",
         sublabel: "설치 → 대기 → 활성화",
@@ -184,6 +188,7 @@ async function saveTracking(orderId, code) {
           "MDN 은 기존 서비스 워커가 있으면 새 버전이 백그라운드에서 설치되지만 아직 활성화되지 않으며, 옛 워커를 쓰는 페이지가 더 이상 없을 때에만 활성화된다고 적습니다.",
       },
       {
+        icon: "worker",
         id: "sw",
         label: "서비스 워커",
         sublabel: "요청을 가로채는 자리",
@@ -195,6 +200,7 @@ async function saveTracking(orderId, code) {
           "MDN 은 본질적으로 웹 애플리케이션과 브라우저와 네트워크 사이에 앉는 프록시 서버 역할을 한다고 설명하고, DOM 접근 권한이 없으며 메인 JavaScript 와 다른 스레드에서 돈다고 적습니다.",
       },
       {
+        icon: "cache",
         id: "cache",
         label: "캐시 저장소",
         sublabel: "Request/Response 쌍",
@@ -205,6 +211,7 @@ async function saveTracking(orderId, code) {
           "MDN 은 Cache 인터페이스가 Request/Response 쌍에 대한 영속 저장소를 제공한다고 적습니다.",
       },
       {
+        icon: "queue",
         id: "outbox",
         label: "보관함",
         sublabel: "끊긴 동안의 입력",
@@ -215,6 +222,7 @@ async function saveTracking(orderId, code) {
           "web.dev 는 서비스 워커가 이메일을 IndexedDB 아웃박스에 저장하는 쪽으로 물러설 수 있다고 적습니다.",
       },
       {
+        icon: "wifi",
         id: "network",
         label: "네트워크",
         sublabel: "가끔 되는 것",
@@ -226,6 +234,8 @@ async function saveTracking(orderId, code) {
           "있다고 가정하지 않는 것이 이 방식의 출발점입니다. 느리고 간헐적인 상태까지 포함합니다.",
       },
       {
+        shortLabel: "오래된 캐시와 저장 공간",
+        icon: "bad",
         id: "risk",
         label: "대가",
         sublabel: "오래된 내용 · 저장 공간 · 디버깅",
@@ -238,6 +248,7 @@ async function saveTracking(orderId, code) {
       },
     ],
     runtimeEdges: [
+      { from: "page", to: "lifecycle", kind: "runtime", label: "워커 등록" },
       { from: "page", to: "sw", kind: "runtime", label: "요청" },
       { from: "sw", to: "cache", kind: "data", label: "① 먼저 봄" },
       { from: "sw", to: "network", kind: "data", label: "② 또는 먼저 봄" },
@@ -254,6 +265,7 @@ async function saveTracking(orderId, code) {
       "화면 코드는 서비스 워커의 존재를 모릅니다. 그래서 기존 코드를 거의 고치지 않고 얹을 수 있지만, 같은 이유로 문제가 생겼을 때 원인이 보이지 않습니다. '왜 옛 데이터가 보이지?'의 답이 화면 코드 어디에도 없고, 한 단계 아래의 가로채는 자리에 있기 때문입니다.",
     groups: [
       {
+        shortLabel: "로컬 저장",
         label: "연결 없이도 남는 것",
         fromCol: 0,
         toCol: 1,
@@ -268,6 +280,8 @@ async function saveTracking(orderId, code) {
 
   flow: [
     {
+      action: "서비스 워커 등록",
+      trace: [["page", "lifecycle"]],
       id: "register",
       title: "가로채는 자리를 등록합니다",
       actor: "화면",
@@ -279,6 +293,8 @@ async function saveTracking(orderId, code) {
       highlight: "page",
     },
     {
+      action: "필수 파일 미리 저장",
+      trace: [["sw", "cache"]],
       id: "install",
       title: "설치할 때 기본 파일을 미리 담습니다",
       actor: "서비스 워커",
@@ -290,6 +306,8 @@ async function saveTracking(orderId, code) {
       highlight: "cache",
     },
     {
+      action: "활성화하며 이전 캐시 정리",
+      trace: [["lifecycle", "sw"]],
       id: "activate",
       title: "활성화될 때 옛 캐시를 치웁니다",
       actor: "서비스 워커",
@@ -301,6 +319,8 @@ async function saveTracking(orderId, code) {
       highlight: "lifecycle",
     },
     {
+      action: "요청에 맞춰 캐시나 네트워크 선택",
+      trace: [["page", "sw"], ["sw", "cache"], ["sw", "network"]],
       id: "intercept",
       title: "요청마다 전략을 고릅니다",
       actor: "서비스 워커",
@@ -312,6 +332,8 @@ async function saveTracking(orderId, code) {
       highlight: "sw",
     },
     {
+      action: "연결이 돌아오면 보류한 쓰기 전송",
+      trace: [["sw", "outbox"], ["outbox", "network"]],
       id: "write",
       title: "쓰기는 보관했다가 다시 보냅니다",
       actor: "서비스 워커 또는 화면",
@@ -323,6 +345,8 @@ async function saveTracking(orderId, code) {
       highlight: "outbox",
     },
     {
+      action: "저장된 내용과 동기화 상태 안내",
+      trace: [],
       id: "tell",
       title: "지금 무엇을 보고 있는지 알립니다",
       actor: "화면",
@@ -673,6 +697,7 @@ export function OfflineBanner({ lastSyncedAt, queuedCount }) {
   changes: [
     {
       id: "stale-data",
+      label: "오래된 목록",
       trigger:
         "사용자가 '목록이 어제 것'이라고 말합니다. 온라인인데도 그렇습니다.",
       before:
@@ -695,6 +720,7 @@ export function OfflineBanner({ lastSyncedAt, queuedCount }) {
     },
     {
       id: "update-stuck",
+      label: "업데이트 대기",
       trigger:
         "코드를 배포했는데 일부 사용자에게 옛 화면이 계속 보입니다.",
       before:
@@ -717,15 +743,17 @@ export function OfflineBanner({ lastSyncedAt, queuedCount }) {
     },
     {
       id: "conflict",
+      label: "수정 충돌",
       trigger:
         "두 직원이 오프라인에서 같은 주문의 송장 번호를 각각 수정했습니다.",
       before:
         "연결되는 순서대로 전송되어 나중 것이 앞 것을 덮어썼습니다.",
       impactPoint:
-        "어떤 값이 이기는지를 업무 규칙으로 정하고, 덮어쓸 때 사용자에게 알립니다.",
+        "수정 시각만으로 순서를 판단하기 어렵습니다. 편집을 시작한 버전과 서버 버전을 비교하고 충돌이 나면 사용자가 해결하도록 합니다.",
       touched: [
-        { path: "src/offline/outbox.ts", why: "수정 시각을 함께 보냅니다." },
-        { path: "서버 API", why: "충돌을 판단하고 알려 줍니다." },
+        { path: "src/offline/outbox.ts", why: "기준 버전과 요청 ID를 저장하고 충돌한 항목을 대기열에 남깁니다." },
+        { path: "서버 API", why: "저장 시점에 기준 버전을 원자적으로 비교하고 불일치하면 충돌을 알립니다." },
+        { path: "송장 편집 화면", why: "저장된 값과 새 입력을 보여 주고 어느 값을 사용할지 확인합니다." },
       ],
       untouched: [
         { path: "public/sw.js", why: "캐시 전략과 무관합니다." },
@@ -735,7 +763,7 @@ export function OfflineBanner({ lastSyncedAt, queuedCount }) {
       condition:
         "쓰기를 오프라인에서 허용할 때만 생기는 문제입니다. 읽기만 지원하면 없습니다.",
       versus:
-        "항상 온라인이었다면 마지막 저장이 이기는 것으로 충분했습니다.",
+        "온라인에서도 동시 편집은 발생합니다. 오프라인에서는 변경을 보관한 시간이 길어져 충돌을 발견하는 시점이 늦어질 수 있습니다.",
     },
   ],
 

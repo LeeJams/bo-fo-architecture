@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "next-themes";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { topics } from "@/components/layout/topics";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -66,8 +67,8 @@ export default function RootLayout({
           >
             본문으로 건너뛰기
           </a>
-          <SiteHeader />
-          <main id="main">{children}</main>
+          <SiteHeader topics={topics} />
+          <main id="main" tabIndex={-1}>{children}</main>
           <SiteFooter />
         </ThemeProvider>
       </body>

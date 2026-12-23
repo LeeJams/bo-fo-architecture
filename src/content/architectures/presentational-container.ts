@@ -159,10 +159,13 @@ export function OrderTable({ mallId, status }) {
   ],
 
   diagram: {
+    runtimeHeading: "출처가 달라도 같은 형식으로 넘기면 같은 표를 씁니다.",
+    dependencyHeading: "표를 쓰는 쪽에서 표를 불러옵니다.",
     cols: 4,
     rows: 3,
     nodes: [
       {
+        icon: "cloud",
         id: "api",
         label: "/api/orders",
         shortLabel: "주문 API",
@@ -174,6 +177,7 @@ export function OrderTable({ mallId, status }) {
           "주문을 돌려줍니다. 응답의 필드 이름은 서버 사정으로 바뀔 수 있고, 그 변화가 화면까지 번지지 않게 막는 것이 컨테이너의 일입니다.",
       },
       {
+        icon: "sync",
         id: "container",
         label: "OrderTableContainer",
         shortLabel: "주문 표 컨테이너",
@@ -186,6 +190,7 @@ export function OrderTable({ mallId, status }) {
           "서버를 부르고, 걸러 내고, 정렬하고, 로딩과 오류를 관리합니다. 그린 것이 거의 없고 거의 전부 판단입니다.",
       },
       {
+        icon: "file",
         id: "detail",
         label: "OrderDetailPage",
         shortLabel: "주문 상세",
@@ -197,6 +202,7 @@ export function OrderTable({ mallId, status }) {
           "자기 응답에 '같은 고객의 다른 주문'이 함께 들어 있습니다. 컨테이너를 거치지 않고 표에 바로 넘깁니다. 같은 표를 다른 출처로 쓸 수 있다는 것이 이 분리의 이득입니다.",
       },
       {
+        icon: "contract",
         id: "props",
         label: "props 계약",
         sublabel: "orders · loading · error",
@@ -208,6 +214,7 @@ export function OrderTable({ mallId, status }) {
           "두 쪽을 잇는 유일한 통로입니다. 여기에 서버 응답을 그대로 흘리면 분리한 의미가 없어집니다 — 표가 서버 모양에 묶이기 때문입니다.",
       },
       {
+        icon: "table",
         id: "table",
         label: "OrderTable",
         shortLabel: "주문 표",
@@ -220,6 +227,7 @@ export function OrderTable({ mallId, status }) {
           "배열을 표로 그립니다. 그 배열이 서버에서 왔는지, 부모가 들고 있던 것인지, 테스트가 적어 넣은 것인지 구분하지 못합니다. 그래서 세 곳 모두에서 쓰입니다.",
       },
       {
+        icon: "test",
         id: "fixture",
         label: "디자인 검수 화면",
         shortLabel: "검수 화면",
@@ -231,6 +239,7 @@ export function OrderTable({ mallId, status }) {
           "'재고 부족이 섞인 표', '주문이 하나도 없는 표' 같은 상황을 배열만 바꿔서 바로 봅니다. 서버가 그런 데이터를 주도록 만들 필요가 없습니다.",
       },
       {
+        icon: "tag",
         id: "leaf",
         label: "StatusTag · Money",
         shortLabel: "상태 · 금액",
@@ -263,6 +272,7 @@ export function OrderTable({ mallId, status }) {
       "import 는 언제나 쓰는 쪽에서 그리는 쪽으로만 갑니다. OrderTable 은 OrderTableContainer 를 모르고, api 모듈도 모릅니다. 표가 api 를 import 하는 줄이 하나라도 생기면 세 갈래 중 두 갈래가 막힙니다 — 그 순간 분리는 이름만 남습니다.",
     groups: [
       {
+        shortLabel: "데이터 준비",
         label: "바깥과 말하는 쪽",
         fromCol: 0,
         toCol: 2,
@@ -271,6 +281,7 @@ export function OrderTable({ mallId, status }) {
         tone: "core",
       },
       {
+        shortLabel: "표시",
         label: "그리기만 하는 쪽",
         fromCol: 0,
         toCol: 3,
@@ -285,6 +296,8 @@ export function OrderTable({ mallId, status }) {
 
   flow: [
     {
+      action: "서버에서 주문 조회",
+      trace: [["container", "api"], ["api", "container"]],
       id: "fetch",
       title: "컨테이너가 서버를 부릅니다",
       actor: "OrderTableContainer",
@@ -296,6 +309,8 @@ export function OrderTable({ mallId, status }) {
       highlight: "container",
     },
     {
+      action: "표에 맞게 응답 변환",
+      trace: [["container", "props"]],
       id: "translate",
       title: "서버 모양을 화면 모양으로 바꿉니다",
       actor: "OrderTableContainer",
@@ -307,6 +322,8 @@ export function OrderTable({ mallId, status }) {
       highlight: "props",
     },
     {
+      action: "props로 배열 전달",
+      trace: [["props", "table"]],
       id: "pass",
       title: "값이 계약을 통해 넘어갑니다",
       actor: "props",
@@ -318,6 +335,8 @@ export function OrderTable({ mallId, status }) {
       highlight: "props",
     },
     {
+      action: "상태와 금액 표시",
+      trace: [["table", "leaf"]],
       id: "render",
       title: "표가 그립니다",
       actor: "OrderTable",
@@ -329,6 +348,8 @@ export function OrderTable({ mallId, status }) {
       highlight: "table",
     },
     {
+      action: "상세와 검수 화면에서 표 재사용",
+      trace: [["detail", "table"], ["fixture", "table"]],
       id: "reuse",
       title: "같은 표를 다른 출처가 씁니다",
       actor: "OrderDetailPage · 검수 화면",
@@ -730,11 +751,12 @@ defineProps({
   changes: [
     {
       id: "reuse-detail",
+      label: "상세 화면 재사용",
       trigger: "주문 상세에서 '같은 고객의 다른 주문'을 같은 표로 보여 주세요.",
       before:
-        "표가 스스로 조회했기 때문에, 이미 받아 둔 배열이 있어도 같은 데이터를 한 번 더 요청해야 했습니다.",
+        "컨테이너가 주문을 조회해 행 데이터로 변환합니다. 상세 화면은 같은 형식의 행 목록을 이미 가지고 있습니다.",
       impactPoint:
-        "OrderTable 에 배열을 바로 넘깁니다. 컨테이너를 거치지 않습니다.",
+        "상세 화면에서 OrderTable에 행 데이터를 바로 전달해 중복 조회를 피합니다.",
       touched: [
         {
           path: "pages/OrderDetailPage.jsx",
@@ -757,10 +779,11 @@ defineProps({
     },
     {
       id: "server-rename",
+      label: "응답 필드 변경",
       trigger: "서버가 주문번호 필드 이름을 order_no 에서 orderNumber 로 바꿉니다.",
-      before: "표가 서버 응답 객체를 그대로 받아 o.order_no 를 읽고 있었습니다.",
+      before: "서버의 order_no 필드를 toOrderRow가 id로 바꿉니다. 표와 상세 화면은 변환된 id만 읽습니다.",
       impactPoint:
-        "toOrderRow 한 줄만 고칩니다. 표와 그 아래 조각들은 id 만 알고 있었으므로 그대로입니다.",
+        "응답을 행으로 변환하는 함수에서 주문번호를 읽는 필드만 교체합니다.",
       touched: [
         { path: "mappers/toOrderRow.js", why: "읽는 필드 이름을 바꿉니다." },
       ],
@@ -778,11 +801,12 @@ defineProps({
     },
     {
       id: "to-server-state",
+      label: "조회 방식 변경",
       trigger: "조회 코드를 서버 상태 라이브러리로 옮깁니다.",
       before:
         "컨테이너가 useEffect·useState 로 조회·로딩·오류·취소를 직접 다뤘습니다.",
       impactPoint:
-        "컨테이너의 내부가 훅 한 줄로 줄어듭니다. 표는 아무 영향도 받지 않습니다.",
+        "컨테이너에서 조회 훅을 호출하고 그 결과를 표가 받던 행·로딩·오류 형식에 맞춰 전달합니다.",
       touched: [
         {
           path: "containers/OrderTableContainer.jsx",

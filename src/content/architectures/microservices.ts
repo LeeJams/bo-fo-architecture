@@ -146,10 +146,13 @@ export const microservices: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "재고는 HTTP로 확인하고 배송은 이벤트로 시작합니다.",
+    dependencyHeading: "서비스마다 자신의 DB와 외부 통신 계약을 관리합니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "client",
         id: "client",
         label: "클라이언트",
         shortLabel: "요청자",
@@ -161,6 +164,7 @@ export const microservices: Architecture = {
           "서비스가 여럿이므로 클라이언트가 어디를 불러야 할지 알아야 합니다. 그 문제 때문에 거의 항상 게이트웨이를 둡니다.",
       },
       {
+        icon: "router",
         id: "gw",
         label: "API 게이트웨이",
         shortLabel: "게이트웨이",
@@ -172,6 +176,7 @@ export const microservices: Architecture = {
           "클라이언트가 보는 주소를 하나로 유지하고, 인증과 라우팅을 담당합니다. microservices.io의 표현으로 \"the single entry point for all clients\"입니다. 여기에 업무 로직을 넣기 시작하면 새로운 모놀리스가 됩니다.",
       },
       {
+        icon: "order",
         id: "order",
         label: "주문 서비스",
         sublabel: "독립 프로세스",
@@ -182,6 +187,7 @@ export const microservices: Architecture = {
           "자기 프로세스로 돌고 독립적으로 배포됩니다. 재고 서비스를 HTTP로 호출하는데, 그 호출은 실패할 수 있고 느릴 수 있습니다.",
       },
       {
+        icon: "stock",
         id: "inv",
         label: "재고 서비스",
         sublabel: "독립 프로세스",
@@ -192,6 +198,7 @@ export const microservices: Architecture = {
           "주문 서비스와 다른 언어로 쓸 수도 있습니다. Fowler가 이점으로 든 Technology Diversity입니다. 다만 그 자유가 실제로 필요한 경우는 생각보다 적습니다.",
       },
       {
+        icon: "ship",
         id: "ship",
         label: "배송 서비스",
         sublabel: "독립 프로세스",
@@ -202,6 +209,7 @@ export const microservices: Architecture = {
           "OrderPlaced 이벤트를 구독합니다. 이 서비스가 다운되어도 주문은 계속 받을 수 있다는 점이 장애 격리의 실제 모습입니다. 대신 배송 생성이 지연되는 상태를 업무가 받아들여야 합니다.",
       },
       {
+        icon: "event",
         id: "broker",
         label: "메시지 브로커",
         shortLabel: "브로커",
@@ -213,6 +221,7 @@ export const microservices: Architecture = {
           "필수가 아니라 선택입니다. 동기 HTTP만 쓰는 마이크로서비스도 많습니다. 브로커를 쓰면 결합이 줄지만 유실·중복·순서 문제와 아웃박스 패턴이 따라옵니다.",
       },
       {
+        icon: "db",
         id: "db-order",
         label: "주문 DB",
         sublabel: "주문 서비스 소유",
@@ -223,6 +232,7 @@ export const microservices: Architecture = {
           "\"Microservices prefer letting each service manage its own database.\" 다른 서비스는 이 DB에 접근하지 않습니다. 그래서 주문·배송을 함께 보는 조회가 조인으로 불가능해집니다.",
       },
       {
+        icon: "db",
         id: "db-inv",
         label: "재고 DB",
         sublabel: "재고 서비스 소유",
@@ -235,6 +245,7 @@ export const microservices: Architecture = {
     ],
     groups: [
       {
+        shortLabel: "독립 배포",
         label: "각자 배포 · 각자 데이터 · 각자 확장",
         fromCol: 2,
         toCol: 2,
@@ -244,8 +255,9 @@ export const microservices: Architecture = {
       },
     ],
     runtimeEdges: [
+      { from: "gw", to: "ship", kind: "runtime", label: "배송 상태 조회" },
       { from: "client", to: "gw", kind: "runtime", label: "HTTPS" },
-      { from: "gw", to: "order", kind: "runtime", label: "POST /orders" },
+      { from: "gw", to: "order", kind: "runtime", label: "주문 생성 · 조회" },
       { from: "order", to: "inv", kind: "runtime", label: "HTTP · 실패 가능" },
       { from: "order", to: "broker", kind: "async", label: "OrderPlaced" },
       { from: "broker", to: "ship", kind: "async", label: "구독" },
@@ -270,6 +282,8 @@ export const microservices: Architecture = {
 
   flow: [
     {
+      action: "주문 생성 요청",
+      trace: [["client", "gw"], ["gw", "order"]],
       id: "ms1",
       title: "게이트웨이가 요청을 받아 라우팅",
       actor: "클라이언트 → API 게이트웨이",
@@ -281,6 +295,8 @@ export const microservices: Architecture = {
       highlight: "gw",
     },
     {
+      action: "재고 확인",
+      trace: [["order", "inv"]],
       id: "ms2",
       title: "주문 서비스가 재고 서비스를 호출",
       actor: "주문 서비스 → 재고 서비스",
@@ -292,6 +308,8 @@ export const microservices: Architecture = {
       highlight: "inv",
     },
     {
+      action: "서비스별로 커밋",
+      trace: [["order", "db-order"], ["inv", "db-inv"]],
       id: "ms3",
       title: "각자 자기 DB에 저장 — 트랜잭션은 따로",
       actor: "주문 서비스 → 주문 DB",
@@ -303,6 +321,8 @@ export const microservices: Architecture = {
       highlight: "db-order",
     },
     {
+      action: "OrderPlaced 발행",
+      trace: [["order", "broker"]],
       id: "ms4",
       title: "이벤트 발행 — 커밋과 원자적이지 않음",
       actor: "주문 서비스 → 브로커",
@@ -314,6 +334,8 @@ export const microservices: Architecture = {
       highlight: "broker",
     },
     {
+      action: "배송 준비 시작",
+      trace: [["broker", "ship"]],
       id: "ms5",
       title: "배송 서비스가 이벤트를 받아 처리",
       actor: "브로커 → 배송 서비스",
@@ -325,6 +347,8 @@ export const microservices: Architecture = {
       highlight: "ship",
     },
     {
+      action: "주문과 배송 조회 결과 조합",
+      trace: [["gw", "order"], ["gw", "ship"]],
       id: "ms6",
       title: "조회는 조인이 아니라 조합으로",
       actor: "게이트웨이 또는 BFF",
@@ -740,11 +764,12 @@ module.exports = { createOrderPlacedConsumer };`,
   changes: [
     {
       id: "independent-deploy",
+      label: "독립 배포",
       trigger:
         "정산 로직에 급한 수정이 필요합니다. 다른 팀의 변경과 섞이지 않고 바로 내보내야 합니다.",
       before:
         "정산 서비스가 독립 저장소와 독립 파이프라인을 갖고 있습니다.",
-      impactPoint: "정산 서비스 하나.",
+      impactPoint: "다른 서비스와의 계약을 유지하고 정산 서비스만 테스트한 뒤 배포합니다.",
       touched: [
         {
           path: "settlement-service/**",
@@ -766,27 +791,19 @@ module.exports = { createOrderPlacedConsumer };`,
     },
     {
       id: "partial-scale",
-      trigger: "프로모션으로 주문만 20배가 됩니다. 정산과 배송은 평소와 같습니다.",
+      label: "주문 급증",
+      trigger: "프로모션 동안 주문 요청이 평소의 20배로 늘어납니다. 배송과 정산은 일정 시간 지연을 허용합니다.",
       before: "서비스마다 자기 인스턴스와 자기 데이터베이스를 갖고 있습니다.",
-      impactPoint: "주문 서비스와 그 데이터베이스.",
+      impactPoint: "부하 시험에서 주문과 재고 예약이 병목으로 나타났습니다. 두 서비스의 처리 용량부터 조정합니다.",
       touched: [
-        {
-          path: "주문 서비스 인스턴스 수",
-          why: "주문 서비스만 20배로 늘립니다.",
-        },
-        {
-          path: "재고 서비스",
-          why: "주문이 재고를 호출하므로 함께 늘려야 합니다. 호출 사슬을 따라 확장 범위가 번집니다.",
-        },
+        { path: "주문 서비스와 DB 연결 설정", why: "인스턴스별 처리량에 맞춰 증설하고 DB 연결 한도를 확인합니다." },
+        { path: "재고 서비스", why: "늘어난 동기 예약 요청을 감당하도록 처리 용량을 조정합니다." },
       ],
       untouched: [
-        {
-          path: "정산 서비스, 배송 서비스",
-          why: "주문 폭증이 이들에게는 이벤트 처리량으로만 나타나고, 비동기라서 완만하게 흡수됩니다.",
-        },
+        { path: "정산·배송 서비스 배포 설정", why: "대기열의 지연이 허용 범위에 있고 프로모션 이후 적체를 해소할 수 있다고 가정합니다." },
       ],
       caveat:
-        "'필요한 것만 늘린다'는 이점에 두 가지 단서가 있습니다. ① 동기 호출 사슬을 따라 확장이 번집니다. 주문을 늘리면 주문이 부르는 재고도 늘려야 하고, 재고가 부르는 무언가가 있으면 그것도 늘려야 합니다. 그리고 사슬이 길수록 Lewis와 Fowler가 경고한 \"the multiplicative effect of downtime\"이 커집니다. ② 비동기 구독자는 즉시 늘지 않아도 되지만, 처리가 밀리면 이벤트가 쌓이고 배송 생성이 수십 분 지연됩니다. 그 지연을 업무가 받아들일 수 있는지가 설계 조건입니다. 또 하나 — 이 이점을 누리려면 평소에 여러 서비스를 운영하는 비용을 계속 지불해야 합니다. 1년에 두세 번의 프로모션을 위해 그 비용을 낼지가 실제 판단입니다.",
+        "주문 요청이 20배가 되어도 필요한 인스턴스 수가 같은 비율로 늘지는 않습니다. DB 잠금이나 호출 제한이 병목이면 인스턴스를 추가해도 처리량이 늘지 않습니다. 대기열에서 가장 오래 기다린 이벤트의 나이도 확인합니다.",
       condition:
         "서비스가 상태를 갖지 않을 것, 그리고 각 서비스의 데이터베이스가 그 부하를 감당할 것.",
       versus:
@@ -794,12 +811,13 @@ module.exports = { createOrderPlacedConsumer };`,
     },
     {
       id: "cross-service-query",
+      label: "통합 조회",
       trigger:
         "주문 목록에 배송 상태와 정산 완료 여부를 함께 보여 달라는 요구가 들어왔습니다.",
       before:
         "주문·배송·정산 데이터가 서로 다른 데이터베이스에 있습니다.",
       impactPoint:
-        "조인이 불가능하므로 조회 전략을 새로 설계해야 합니다.",
+        "각 서비스가 자기 데이터를 일괄 조회하고, BFF에서 주문 번호로 결과를 합칩니다.",
       touched: [
         {
           path: "각 서비스의 조회 API",

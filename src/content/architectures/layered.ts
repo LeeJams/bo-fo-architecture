@@ -158,65 +158,78 @@ export const layered: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "요청을 해석하고, 규칙을 검사한 뒤 DB에 저장합니다.",
+    dependencyHeading: "컨트롤러부터 저장 계층까지, 코드는 아래 계층을 참조합니다.",
     cols: 3,
     rows: 5,
     nodes: [
       {
+        colSpan: 2,
+        icon: "web",
         id: "client",
         label: "쇼핑몰 / 사용자",
         shortLabel: "요청자",
         sublabel: "HTTP 요청",
         kind: "external",
-        col: 1,
+        col: 0,
         row: 0,
         detail:
           "외부 쇼핑몰이 주문 생성 API를 호출하거나, 운영자가 관리 화면에서 주문을 만듭니다. 이 바깥쪽은 우리가 통제할 수 없는 영역입니다.",
       },
       {
+        colSpan: 2,
+        icon: "api",
         id: "controller",
         label: "Controller",
         shortLabel: "컨트롤러",
         sublabel: "Presentation Layer",
         kind: "inbound",
-        col: 1,
+        col: 0,
         row: 1,
         detail:
           "HTTP를 아는 유일한 계층입니다. 요청 본문을 CreateOrderCommand로 바꾸고, 예외를 상태 코드로 번역합니다. 여기서 재고를 판단하기 시작하면 레이어드는 무너집니다.",
       },
       {
+        colSpan: 2,
+        icon: "rules",
         id: "service",
         label: "Service",
         shortLabel: "서비스",
         sublabel: "Business Layer",
         kind: "core",
-        col: 1,
+        col: 0,
         row: 2,
         detail:
           "주문 생성이라는 업무가 어떤 순서로 진행되는지를 담습니다. 트랜잭션 경계가 보통 이 계층의 메서드 하나와 일치합니다. HTTP도 SQL도 모릅니다.",
       },
       {
+        colSpan: 2,
+        icon: "repo",
         id: "repository",
         label: "Repository",
         shortLabel: "저장 계층",
         sublabel: "Persistence Layer",
         kind: "outbound",
-        col: 1,
+        col: 0,
         row: 3,
         detail:
           "저장소와 대화하는 유일한 계층입니다. 테이블 이름과 쿼리가 이 파일 밖으로 새어 나가지 않는 것이 이 계층이 제값을 하는 조건입니다.",
       },
       {
+        colSpan: 2,
+        icon: "db",
         id: "db",
         label: "PostgreSQL",
         shortLabel: "DB",
         sublabel: "데이터 저장 위치",
         kind: "store",
-        col: 1,
+        col: 0,
         row: 4,
         detail:
           "주문과 재고가 실제로 저장되는 곳입니다. 레이어드에서 DB는 구조의 '맨 아래'에 있고, 위 계층들이 이쪽 방향으로 의존합니다. 이 점이 어니언·헥사고날과 갈리는 지점입니다.",
       },
       {
+        icon: "bell",
         id: "notify",
         label: "알림 서비스",
         sublabel: "외부 시스템",
@@ -229,8 +242,9 @@ export const layered: Architecture = {
     ],
     groups: [
       {
+        shortLabel: "앱 내부",
         label: "애플리케이션",
-        fromCol: 1,
+        fromCol: 0,
         toCol: 1,
         fromRow: 1,
         toRow: 3,
@@ -238,9 +252,10 @@ export const layered: Architecture = {
       },
     ],
     runtimeEdges: [
+      { from: "controller", to: "client", kind: "data", label: "201 응답" },
       { from: "client", to: "controller", kind: "runtime", label: "POST /orders" },
       { from: "controller", to: "service", kind: "runtime", label: "createOrder(cmd)" },
-      { from: "service", to: "repository", kind: "runtime", label: "save(order)" },
+      { from: "service", to: "repository", kind: "runtime", label: "재고 조회 · 주문 저장" },
       { from: "repository", to: "db", kind: "runtime", label: "INSERT" },
       { from: "service", to: "notify", kind: "async", label: "주문 확정 알림" },
     ],
@@ -269,6 +284,8 @@ export const layered: Architecture = {
 
   flow: [
     {
+      action: "POST /orders",
+      trace: [["client", "controller"]],
       id: "s1",
       title: "주문 요청 수신",
       actor: "Controller",
@@ -280,6 +297,8 @@ export const layered: Architecture = {
       highlight: "controller",
     },
     {
+      action: "주문 생성 명령",
+      trace: [["controller", "service"]],
       id: "s2",
       title: "업무 검증",
       actor: "Service",
@@ -291,6 +310,8 @@ export const layered: Architecture = {
       highlight: "service",
     },
     {
+      action: "상품별 재고 조회",
+      trace: [["service", "repository"]],
       id: "s3",
       title: "재고 확인",
       actor: "Service → Repository",
@@ -303,6 +324,8 @@ export const layered: Architecture = {
       highlight: "repository",
     },
     {
+      action: "주문 저장과 재고 차감",
+      trace: [["repository", "db"]],
       id: "s4",
       title: "주문 저장",
       actor: "Repository → DB",
@@ -314,6 +337,8 @@ export const layered: Architecture = {
       highlight: "db",
     },
     {
+      action: "주문 확정 알림",
+      trace: [["service", "notify"]],
       id: "s5",
       title: "후속 처리",
       actor: "Service → 외부",
@@ -325,6 +350,8 @@ export const layered: Architecture = {
       highlight: "notify",
     },
     {
+      action: "201 응답과 주문 번호",
+      trace: [["controller", "client"]],
       id: "s6",
       title: "응답 반환",
       actor: "Controller",
@@ -951,10 +978,11 @@ app.listen(3000, () => console.log('listening on :3000'));
   changes: [
     {
       id: "swap-db",
+      label: "DB 이전",
       trigger: "PostgreSQL을 쓰고 있는데 MongoDB로 옮겨야 합니다.",
       before:
-        "OrderService가 OrderRepository 인터페이스를 주입받고, JdbcOrderRepository가 그 구현입니다. Service에는 SQL이 한 줄도 없습니다.",
-      impactPoint: "변경은 persistence 계층 안쪽 — 인터페이스 구현체 — 에서 시작합니다.",
+        "운영 환경에서는 OrderService에 JDBC 저장소를 주입합니다. 코드 예제의 메모리 저장소도 같은 OrderRepository 계약을 따릅니다.",
+      impactPoint: "저장소 구현과 드라이버를 교체하고, 새 구현을 서비스에 연결합니다.",
       touched: [
         {
           path: "persistence/MongoOrderRepository.java (신규)",
@@ -985,9 +1013,10 @@ app.listen(3000, () => console.log('listening on :3000'));
     },
     {
       id: "new-mall",
+      label: "쇼핑몰 연동",
       trigger: "새로운 쇼핑몰을 연동해야 합니다. 요청 필드 이름과 날짜 형식이 다릅니다.",
       before: "하나의 OrderController가 하나의 요청 포맷을 받아 CreateOrderCommand로 바꿉니다.",
-      impactPoint: "변경은 presentation 계층에서 시작하고, 대부분 거기서 끝납니다.",
+      impactPoint: "쇼핑몰의 필드와 날짜 형식을 요청을 받는 계층에서 기존 주문 명령으로 변환합니다.",
       touched: [
         {
           path: "presentation/MallBOrderController.java (또는 요청 DTO 추가)",
@@ -1010,14 +1039,15 @@ app.listen(3000, () => console.log('listening on :3000'));
     },
     {
       id: "add-notification",
+      label: "확정 알림",
       trigger: "주문 확정 시 고객에게 알림톡을 보내야 합니다.",
-      before: "OrderService.createOrder()가 저장까지만 하고 끝납니다.",
+      before: "주문은 생성 직후 대기 상태입니다. 기존 확정 절차는 Order.confirm()으로 상태를 바꾸고 저장합니다.",
       impactPoint:
-        "업무 절차가 한 단계 늘어난 것이므로 Service가 변경 지점입니다. 다만 '어디에 외부 호출 코드를 둘 것인가'라는 회색지대가 드러납니다.",
+        "주문 확정이 커밋된 뒤 발송하도록 서비스에 알림 요청을 추가합니다. 생성 시점에 보내면 아직 확정되지 않은 고객에게도 알림이 갑니다.",
       touched: [
         {
           path: "business/OrderService.java",
-          why: "주문 생성 절차에 '알림 발송' 단계가 추가됩니다.",
+          why: "확정이 성공하면 알림 발송을 요청합니다. 같은 주문을 다시 확정해도 중복 발송되지 않게 합니다.",
         },
         {
           path: "infrastructure/NotificationClient.java (신규)",
@@ -1031,7 +1061,7 @@ app.listen(3000, () => console.log('listening on :3000'));
       caveat:
         "순진하게 @Transactional 안에서 HTTP를 호출하면, 알림 서버가 느릴 때 DB 커넥션을 그만큼 오래 붙잡습니다. 트래픽이 조금만 올라가도 커넥션 풀이 마릅니다. 커밋 이후로 옮기면 이번엔 '주문은 저장됐는데 알림은 안 간' 경우가 생깁니다. 이 둘 중 하나를 고르는 게 아니라, 제대로 풀려면 주문 저장과 같은 트랜잭션에 발송 요청을 기록해 두고 별도 프로세스가 보내는 아웃박스 패턴이 필요합니다. 알림 하나 추가하는 일이 분산 시스템 문제로 번지는 전형적인 예입니다.",
       condition:
-        "'Service 한 곳만 수정'이 유지되려면 알림 발송이 인터페이스 뒤에 있어야 합니다. Service가 RestTemplate이나 fetch를 직접 쓰면 Service가 네트워크 코드에 묶이고, 테스트할 때마다 가짜 HTTP 서버가 필요해집니다.",
+        "발송 인터페이스를 두면 서비스에서는 알림을 요청하는 시점만 결정하고, 통신과 재시도는 별도로 관리할 수 있습니다.",
       versus:
         "이벤트 기반으로 가면 Service는 OrderConfirmed 이벤트만 발행하고 알림은 별도 리스너가 처리합니다. 주문 코드와 알림 코드의 결합은 사라지지만, 대신 '주문하면 알림이 간다'는 흐름이 어느 코드에도 명시되지 않게 됩니다. Martin Fowler가 이벤트 알림의 가장 큰 단점으로 지적한 지점이 정확히 이것입니다.",
     },

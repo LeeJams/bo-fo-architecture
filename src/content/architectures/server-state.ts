@@ -168,10 +168,13 @@ export const serverState: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "같은 키를 구독하는 목록과 배지가 캐시 하나를 공유합니다.",
+    dependencyHeading: "화면은 캐시를 통해 데이터를 읽고 요청 함수가 서버와 통신합니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "server",
         id: "server",
         label: "서버",
         sublabel: "데이터의 주인",
@@ -182,6 +185,7 @@ export const serverState: Architecture = {
           "원본이 여기 있습니다. 내 화면과 무관하게 바뀌므로, 내가 들고 있는 것은 언제나 '그때의 사본'입니다.",
       },
       {
+        icon: "download",
         id: "queryfn",
         label: "가져오는 함수",
         shortLabel: "요청 함수",
@@ -193,6 +197,7 @@ export const serverState: Architecture = {
           "서버를 부르는 방법만 압니다. 언제 불릴지는 모릅니다 — 그 판단은 캐시가 합니다.",
       },
       {
+        icon: "cache",
         id: "cache",
         label: "캐시",
         sublabel: "키 → 데이터 + 가져온 시각",
@@ -204,6 +209,7 @@ export const serverState: Architecture = {
           "같은 키를 쓰는 화면들이 하나의 항목을 공유합니다. 요청이 한 번만 나가고, 모두가 같은 값을 봅니다. 가져온 시각을 함께 기록하는 것이 핵심입니다.",
       },
       {
+        icon: "tag",
         id: "key",
         label: "질의 키",
         sublabel: "['orders', filters]",
@@ -214,6 +220,7 @@ export const serverState: Architecture = {
           "이 데이터가 무엇인지 가리키는 이름입니다. 필터가 다르면 다른 데이터이므로 키에 포함해야 하고, 빠뜨리면 다른 조건의 결과가 섞입니다.",
       },
       {
+        icon: "table",
         id: "list",
         label: "목록 화면",
         sublabel: "같은 키 구독",
@@ -224,6 +231,7 @@ export const serverState: Architecture = {
           "데이터를 '들고' 있지 않습니다. 키로 캐시에서 읽을 뿐입니다. 그래서 화면을 벗어났다 돌아와도 다시 받아 오지 않습니다.",
       },
       {
+        icon: "bell",
         id: "badge",
         label: "상단 배지",
         sublabel: "같은 키 구독",
@@ -234,6 +242,7 @@ export const serverState: Architecture = {
           "같은 키를 쓰므로 목록과 같은 값을 봅니다. 둘이 다른 시점의 데이터를 보여 주는 일이 생기지 않습니다.",
       },
       {
+        icon: "edit",
         id: "mutation",
         label: "변경",
         sublabel: "주문 확인",
@@ -244,6 +253,7 @@ export const serverState: Architecture = {
           "서버의 데이터를 바꿉니다. 성공하면 어떤 키가 낡아졌는지 지목합니다.",
       },
       {
+        icon: "sync",
         id: "invalidate",
         label: "무효화",
         sublabel: "['orders'] 를 낡음으로",
@@ -254,6 +264,7 @@ export const serverState: Architecture = {
           "어떤 화면이 보고 있는지 알 필요가 없습니다. 키만 지목하면 그 키를 쓰는 화면들이 알아서 따라옵니다.",
       },
       {
+        icon: "view",
         id: "clientstate",
         label: "화면이 만든 값",
         shortLabel: "화면 상태",
@@ -291,6 +302,7 @@ export const serverState: Architecture = {
       "화면은 캐시만 import 하고 서버 호출 방법을 모릅니다. 캐시는 가져오는 함수를 부르지만 그 함수가 무엇을 하는지 모릅니다. 이 두 단계가 갈려 있어서 서버 호출 방식을 바꿔도(REST 에서 다른 방식으로) 화면은 그대로입니다. 아래쪽의 '화면이 만든 값'은 이 그림과 아무 연결이 없습니다 — 완전히 다른 종류의 상태이기 때문입니다.",
     groups: [
       {
+        shortLabel: "서버 데이터",
         label: "서버가 주인인 데이터",
         fromCol: 0,
         toCol: 3,
@@ -299,6 +311,7 @@ export const serverState: Architecture = {
         tone: "core",
       },
       {
+        shortLabel: "화면 데이터",
         label: "내가 주인인 데이터",
         fromCol: 0,
         toCol: 3,
@@ -313,6 +326,8 @@ export const serverState: Architecture = {
 
   flow: [
     {
+      action: "두 화면에서 같은 키 요청",
+      trace: [["list", "key"], ["badge", "key"]],
       id: "ask",
       title: "화면이 키로 데이터를 요청합니다",
       actor: "목록 화면",
@@ -324,6 +339,8 @@ export const serverState: Architecture = {
       highlight: "key",
     },
     {
+      action: "저장된 결과와 시각 확인",
+      trace: [["key", "cache"]],
       id: "hit",
       title: "캐시가 들고 있는지, 낡았는지 봅니다",
       actor: "캐시",
@@ -335,6 +352,8 @@ export const serverState: Architecture = {
       highlight: "cache",
     },
     {
+      action: "필요할 때만 서버 조회",
+      trace: [["cache", "queryfn"], ["queryfn", "server"]],
       id: "fetch",
       title: "없거나 낡았으면 가져옵니다",
       actor: "가져오는 함수",
@@ -346,6 +365,8 @@ export const serverState: Architecture = {
       highlight: "queryfn",
     },
     {
+      action: "두 곳에 같은 결과 표시",
+      trace: [["server", "cache"], ["cache", "list"], ["cache", "badge"]],
       id: "share",
       title: "같은 키를 쓰는 모두가 같은 값을 봅니다",
       actor: "캐시",
@@ -357,6 +378,8 @@ export const serverState: Architecture = {
       highlight: "badge",
     },
     {
+      action: "백그라운드에서 새로 조회",
+      trace: [["cache", "queryfn"], ["queryfn", "server"], ["server", "cache"]],
       id: "refetch",
       title: "특정 사건이 일어나면 조용히 다시 가져옵니다",
       actor: "캐시",
@@ -368,6 +391,8 @@ export const serverState: Architecture = {
       highlight: "cache",
     },
     {
+      action: "저장 후 관련 키 무효화",
+      trace: [["mutation", "server"], ["mutation", "invalidate"], ["invalidate", "cache"]],
       id: "mutate",
       title: "데이터를 바꾸고 낡아진 키를 지목합니다",
       actor: "변경",
@@ -695,11 +720,12 @@ export function useConfirmOrder() {
   changes: [
     {
       id: "new-screen",
+      label: "위젯 추가",
       trigger: "주문 데이터를 쓰는 새 위젯이 대시보드에 생깁니다.",
       before:
-        "화면마다 자기 상태에 주문을 들고 있어서, 새 위젯을 만들면 요청이 하나 더 늘었습니다.",
+        "주문 목록은 필터가 포함된 키로 조회합니다. 대시보드도 같은 캐시 인스턴스와 같은 필터를 사용합니다.",
       impactPoint:
-        "같은 키를 쓰는 훅을 부르기만 하면 됩니다. 요청은 늘지 않고, 이미 캐시에 값이 있으면 서버를 아예 부르지 않습니다.",
+        "위젯에서 같은 조회 훅을 사용합니다. 진행 중인 요청은 공유하고, 캐시가 신선하면 다시 요청하지 않습니다.",
       touched: [
         { path: "features/dashboard/OrderWidget.jsx", why: "useOrders 를 부릅니다." },
       ],
@@ -720,6 +746,7 @@ export function useConfirmOrder() {
     },
     {
       id: "stale-tune",
+      label: "재조회 주기",
       trigger: "쇼핑몰 목록이 거의 바뀌지 않는데 화면을 옮길 때마다 다시 불러옵니다.",
       before:
         "모든 데이터를 같은 기준으로 다뤘습니다. 주문처럼 자주 바뀌는 것과 쇼핑몰 목록처럼 거의 안 바뀌는 것이 같은 취급을 받았습니다.",
@@ -741,6 +768,7 @@ export function useConfirmOrder() {
     },
     {
       id: "pull-out",
+      label: "캐시로 이전",
       trigger:
         "전역 스토어에 들어 있던 주문 데이터를 캐시로 옮깁니다.",
       before:

@@ -160,10 +160,13 @@ export const serviceDi: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "구성 지점이 실제 서비스와 테스트용 서비스 중 하나를 주입합니다.",
+    dependencyHeading: "컴포넌트와 구현이 모두 같은 계약을 참조합니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "config",
         id: "root",
         label: "구성 지점",
         sublabel: "여기서만 무엇을 쓸지 결정",
@@ -175,6 +178,7 @@ export const serviceDi: Architecture = {
           "연결이 한 자리에 모입니다. 이 파일만 바꾸면 전체 구현이 바뀌고, 이 파일만 읽으면 이 앱이 무엇에 의존하는지 알 수 있습니다.",
       },
       {
+        icon: "app",
         id: "component",
         label: "컴포넌트",
         sublabel: "요청만 함",
@@ -186,6 +190,7 @@ export const serviceDi: Architecture = {
           "무엇이 올지 모릅니다. 계약만 알고 그것을 씁니다. 그래서 구현이 바뀌어도 열어 볼 일이 없습니다.",
       },
       {
+        icon: "contract",
         id: "port",
         label: "계약",
         sublabel: "무엇을 제공하는가",
@@ -197,6 +202,7 @@ export const serviceDi: Architecture = {
           "이 작은 인터페이스가 이 방식의 전부입니다. 양쪽이 이것만 보기 때문에 서로를 모른 채 연결됩니다.",
       },
       {
+        icon: "server",
         id: "real",
         label: "실제 구현",
         sublabel: "HTTP · 저장소",
@@ -207,6 +213,7 @@ export const serviceDi: Architecture = {
           "주소와 변환을 압니다. 화면은 모릅니다.",
       },
       {
+        icon: "test",
         id: "fake",
         label: "가짜 구현",
         sublabel: "테스트 · 개발용",
@@ -217,6 +224,7 @@ export const serviceDi: Architecture = {
           "Angular 문서는 DI 가 필요할 때 단위 테스트에서 실제 구현 대신 테스트 대역을 쓸 수 있게 한다고 적습니다.",
       },
       {
+        icon: "rules",
         id: "rules",
         label: "업무 규칙",
         sublabel: "할인 · 상태 판정",
@@ -227,6 +235,7 @@ export const serviceDi: Architecture = {
           "화면에서 떼어 내면 다른 화면에서도 쓸 수 있고, 그 자체로 테스트됩니다.",
       },
       {
+        icon: "sync",
         id: "swap",
         label: "바꿔 끼우기",
         shortLabel: "구현 교체",
@@ -238,6 +247,8 @@ export const serviceDi: Architecture = {
           "쓰는 쪽을 고치지 않고 구현만 교체합니다. 이것이 가능해지는 것이 이 방식의 가장 직접적인 효과입니다.",
       },
       {
+        shortLabel: "실제 구현을 찾는 비용",
+        icon: "bad",
         id: "cost",
         label: "대가",
         sublabel: "간접 단계 증가 · 과한 추상화 위험 · 추적이 어려움",
@@ -250,6 +261,8 @@ export const serviceDi: Architecture = {
       },
     ],
     runtimeEdges: [
+      { from: "port", to: "real", kind: "runtime", label: "주입된 구현 실행" },
+      { from: "root", to: "fake", kind: "runtime", label: "테스트용 구현 선택" },
       { from: "root", to: "component", kind: "runtime", label: "주입" },
       { from: "component", to: "port", kind: "runtime", label: "요청" },
       { from: "root", to: "real", kind: "runtime", label: "연결" },
@@ -267,6 +280,7 @@ export const serviceDi: Architecture = {
       "화살표가 양쪽에서 가운데 계약을 향합니다. 컴포넌트도 구현도 서로를 모르고 계약만 압니다 — 이 모양이 이 방식의 핵심입니다. 흔한 실수는 계약을 구현 쪽에 두는 것입니다. 그러면 컴포넌트가 계약을 통해 구현 모듈을 알게 되어 방향이 되돌아가고, 분리한 의미가 사라집니다. 계약은 쓰는 쪽이나 중립 지대에 둡니다.",
     groups: [
       {
+        shortLabel: "계약과 구현",
         label: "서로를 모르는 양쪽",
         fromCol: 0,
         toCol: 3,
@@ -281,6 +295,8 @@ export const serviceDi: Architecture = {
 
   flow: [
     {
+      action: "필요한 동작을 계약으로 정의",
+      trace: [],
       id: "define",
       title: "계약을 먼저 정합니다",
       actor: "개발자",
@@ -292,6 +308,8 @@ export const serviceDi: Architecture = {
       highlight: "port",
     },
     {
+      action: "실제 서비스에 업무 규칙 연결",
+      trace: [["real", "rules"]],
       id: "implement",
       title: "구현을 만듭니다",
       actor: "서비스",
@@ -303,6 +321,8 @@ export const serviceDi: Architecture = {
       highlight: "real",
     },
     {
+      action: "구현을 선택해 화면에 주입",
+      trace: [["root", "real"], ["root", "component"]],
       id: "provide",
       title: "구성 지점에서 연결합니다",
       actor: "애플리케이션 진입점",
@@ -314,6 +334,8 @@ export const serviceDi: Architecture = {
       highlight: "root",
     },
     {
+      action: "계약을 통해 기능 요청",
+      trace: [["component", "port"], ["port", "real"]],
       id: "inject",
       title: "쓰는 쪽이 요청합니다",
       actor: "컴포넌트",
@@ -325,6 +347,8 @@ export const serviceDi: Architecture = {
       highlight: "component",
     },
     {
+      action: "테스트에서 가짜 구현 사용",
+      trace: [["root", "fake"], ["fake", "swap"]],
       id: "swap",
       title: "필요하면 바꿔 끼웁니다",
       actor: "구성 지점",
@@ -336,6 +360,8 @@ export const serviceDi: Architecture = {
       highlight: "swap",
     },
     {
+      action: "구성 지점에서 실제 연결 확인",
+      trace: [],
       id: "trace",
       title: "추적할 때는 한 단계를 더 거칩니다",
       actor: "개발자",
@@ -652,12 +678,13 @@ describe("OrderListComponent", () => {
   changes: [
     {
       id: "swap-impl",
+      label: "서버 없이 개발",
       trigger:
         "개발 중에 백엔드가 아직 준비되지 않아 고정 데이터로 화면을 만들어야 합니다.",
       before:
-        "컴포넌트 안에 fetch 가 있어서, 주소를 바꾸거나 조건문을 넣어 분기해야 했습니다.",
+        "주문 화면은 OrderPort를 통해 조회합니다. 현재는 구성 지점에서 HTTP 구현을 연결합니다.",
       impactPoint:
-        "구성 지점에서 다른 구현을 연결합니다. 화면 코드는 한 글자도 바뀌지 않습니다.",
+        "같은 계약으로 고정된 주문 목록을 주는 구현을 만들어 개발 환경에 연결합니다.",
       touched: [
         { path: "src/app/providers.tsx", why: "연결을 바꿉니다." },
         { path: "src/services/fake-order.ts", why: "고정 데이터 구현을 만듭니다." },
@@ -675,11 +702,12 @@ describe("OrderListComponent", () => {
     },
     {
       id: "reuse-rule",
+      label: "할인 규칙 공유",
       trigger: "할인 규칙이 정산 화면에도 필요해졌습니다.",
       before:
-        "규칙이 주문 목록 컴포넌트 안에 있어서 복사하는 수밖에 없었습니다.",
+        "할인 함수는 주문 화면의 상태나 API에 의존하지 않고 금액만 받아 결과를 반환합니다.",
       impactPoint:
-        "domain/discount.ts 를 가져다 쓰면 끝입니다. 아무것도 모르는 함수라 어디서든 부를 수 있습니다.",
+        "정산 화면에서 같은 할인 함수를 호출합니다. 정산의 반올림 규칙도 주문과 같다고 가정합니다.",
       touched: [
         { path: "src/pages/SettlementPage.tsx", why: "규칙을 가져다 씁니다." },
       ],
@@ -696,12 +724,13 @@ describe("OrderListComponent", () => {
     },
     {
       id: "over-abstraction",
+      label: "추상화 판단",
       trigger:
         "날짜 포맷 함수까지 계약으로 감싸자는 제안이 나왔습니다.",
       before:
         "포맷 함수를 직접 import 해서 쓰고 있었습니다. 문제는 없었습니다.",
       impactPoint:
-        "감싸면 파일이 셋으로 늘고, 코드를 따라갈 때 한 단계를 더 거치게 됩니다. 얻는 것은 없습니다.",
+        "같은 입력에 항상 같은 결과를 주고 교체할 구현이 없다면 지금의 함수를 유지합니다.",
       touched: [],
       untouched: [
         { path: "src/shared/formatDate.ts", why: "그대로 둡니다." },

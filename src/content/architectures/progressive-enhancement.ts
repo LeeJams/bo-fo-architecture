@@ -151,22 +151,26 @@ export const progressiveEnhancement: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "HTML만으로도 동작하고 지원되는 기능을 하나씩 더합니다.",
+    dependencyHeading: "JS는 기존 HTML을 사용하고 HTML은 단독으로 동작합니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "file",
         id: "html",
         label: "① 기준선",
         shortLabel: "기준선",
         sublabel: "HTML · 링크 · form",
         kind: "domain",
         col: 0,
-        row: 0,
+        row: 2,
         colSpan: 4,
         detail:
           "이 층만으로 기능이 완결됩니다. MDN 은 이것을 가능한 한 많은 사용자에게 제공하는 필수 내용과 기능의 기준선이라고 설명합니다.",
       },
       {
+        icon: "view",
         id: "css",
         label: "② 표현",
         shortLabel: "표현 CSS",
@@ -179,39 +183,43 @@ export const progressiveEnhancement: Architecture = {
           "읽기 쉬워지지만 기능은 바뀌지 않습니다. 이 층이 빠져도 내용과 동작은 남습니다.",
       },
       {
+        icon: "search",
         id: "detect",
         label: "기능 탐지",
         sublabel: "할 수 있는가?",
         kind: "inbound",
         col: 0,
-        row: 2,
+        row: 0,
         detail:
           "브라우저 이름이 아니라 능력을 봅니다. MDN 도 기능 탐지가 이 판단에 일반적으로 쓰인다고 적습니다.",
       },
       {
+        icon: "power",
         id: "js",
         label: "③ 향상",
         shortLabel: "향상 JS",
         sublabel: "기본 동작을 가로채 대신",
         kind: "core",
         col: 1,
-        row: 2,
+        row: 0,
         colSpan: 2,
         detail:
           "기능을 만드는 것이 아니라 이미 있는 것을 개선합니다. 이 구분이 이 방식의 전부입니다.",
       },
       {
+        icon: "undo",
         id: "fallback",
         label: "안 되면",
         shortLabel: "대체 동작",
         sublabel: "①②가 그대로 남음",
         kind: "store",
         col: 3,
-        row: 2,
+        row: 0,
         detail:
           "실패가 '기능 소실'이 아니라 '경험 축소'가 됩니다. 아래 층이 이미 동작하기 때문입니다.",
       },
       {
+        icon: "check",
         id: "note",
         label: "위에서 아래로 무너져도 바닥이 있습니다",
         shortLabel: "기능이 실패해도 남는 기준선",
@@ -241,20 +249,23 @@ export const progressiveEnhancement: Architecture = {
       "JavaScript 가 HTML 에 의존하고 HTML 은 JavaScript 를 모릅니다. 이 한 방향이 전부입니다. 거꾸로 HTML 이 JavaScript 를 전제하기 시작하면 — 빈 div 를 두고 스크립트가 채우게 하면 — 의존이 양방향이 되고, 그 순간 이 태도가 무너집니다. 구조로 강제되지 않고 매번의 선택으로만 지켜지는 종류의 규칙입니다.",
     groups: [
       {
+        shortLabel: "기본 화면",
         label: "이 둘만으로 기능이 완결됩니다",
         fromCol: 0,
         toCol: 3,
-        fromRow: 0,
-        toRow: 1,
+        fromRow: 1,
+        toRow: 2,
         tone: "domain",
       },
     ],
     altText:
-      "4열 4행 그림입니다. 맨 윗줄 전체가 기준선(HTML·링크·form)이고, 둘째 줄 전체가 표현(CSS)입니다. 이 둘이 '이 둘만으로 기능이 완결됩니다'로 묶여 있습니다. 셋째 줄에는 기능 탐지, 향상(기본 동작을 가로채 대신), 그리고 안 되면 앞의 두 층이 그대로 남는다는 설명이 있습니다. 맨 아랫줄은 위에서 아래로 무너져도 바닥이 있다는 설명이며 전체 폭에 걸쳐 있습니다.",
+      "기본 HTML 위에 CSS를 얹고, 그 위에 브라우저 기능에 따라 JavaScript를 추가합니다. 기능을 지원하지 않으면 기존 HTML 폼이 그대로 동작합니다. 맨 아래에는 기능이 실패해도 남는 기준선을 설명합니다.",
   },
 
   flow: [
     {
+      action: "기본 폼으로 제출 가능하게 만들기",
+      trace: [],
       id: "baseline",
       title: "기준선만으로 기능을 세웁니다",
       actor: "HTML",
@@ -266,6 +277,8 @@ export const progressiveEnhancement: Architecture = {
       highlight: "html",
     },
     {
+      action: "검색 조건을 URL에 보관",
+      trace: [],
       id: "state-in-url",
       title: "상태를 주소에 둡니다",
       actor: "서버",
@@ -277,6 +290,8 @@ export const progressiveEnhancement: Architecture = {
       highlight: "html",
     },
     {
+      action: "스타일 적용",
+      trace: [["html", "css"]],
       id: "style",
       title: "표현을 얹습니다",
       actor: "CSS",
@@ -288,6 +303,8 @@ export const progressiveEnhancement: Architecture = {
       highlight: "css",
     },
     {
+      action: "브라우저 기능 확인",
+      trace: [["css", "detect"]],
       id: "detect",
       title: "이 환경이 무엇을 할 수 있는지 봅니다",
       actor: "향상 계층",
@@ -299,6 +316,8 @@ export const progressiveEnhancement: Architecture = {
       highlight: "detect",
     },
     {
+      action: "가능하면 JS로 같은 폼 처리",
+      trace: [["detect", "js"], ["js", "html"]],
       id: "intercept",
       title: "기본 동작을 가로채 대신합니다",
       actor: "향상 계층",
@@ -310,6 +329,8 @@ export const progressiveEnhancement: Architecture = {
       highlight: "js",
     },
     {
+      action: "실패하면 기본 제출로 복귀",
+      trace: [["detect", "fallback"]],
       id: "fallback",
       title: "안 되면 아래가 그대로 남습니다",
       actor: "브라우저",
@@ -595,18 +616,19 @@ export function swap(el, html) {
   changes: [
     {
       id: "script-blocked",
+      label: "스크립트 차단",
       trigger: "사내망 프록시가 스크립트 묶음을 막았습니다.",
       before:
-        "목록이 비어 있고 필터를 바꿔도 아무 일이 없었습니다. 화면이 통째로 쓸 수 없는 상태였습니다.",
+        "서버가 목록을 그리고 HTML 폼과 링크만으로 필터를 바꾸거나 페이지를 넘길 수 있습니다.",
       impactPoint:
-        "기준선이 동작하므로 필터와 페이지 이동이 그대로 됩니다. 전환이 부드럽지 않을 뿐입니다.",
+        "스크립트가 실행되지 않아도 폼을 제출하면 서버가 새 목록을 반환합니다. 기본 동작을 유지하는 데 필요한 코드 변경은 없습니다.",
       touched: [],
       untouched: [
         { path: "app/orders/page.tsx", why: "서버가 그대로 그립니다." },
         { path: "src/enhance/", why: "실행되지 않을 뿐입니다." },
       ],
       caveat:
-        "이 경우 실패가 조용합니다. 사용자는 느린 사이트를 쓰고 있다고 생각할 뿐 아무도 신고하지 않고, 운영 지표에도 오류가 남지 않습니다. 향상이 실제로 몇 %에 적용되고 있는지 재지 않으면, 상당수가 기준선만 쓰고 있어도 모릅니다.",
+        "주소 변경 없이 목록만 바꾸는 기능은 사용할 수 없습니다. 스크립트를 차단한 상태에서 필터 제출과 다음 페이지 이동이 모두 되는지 확인합니다.",
       condition:
         "기준선이 실제로 완결되어 있을 때만 성립합니다. 목록을 스크립트가 채우고 있었다면 이 이점이 없습니다.",
       versus:
@@ -614,12 +636,13 @@ export function swap(el, html) {
     },
     {
       id: "enhancement-steals",
+      label: "뒤로 가기",
       trigger:
         "필터를 가로채도록 바꿨더니, 뒤로 가기를 눌러도 이전 필터로 돌아가지 않습니다.",
       before:
         "기준선에서는 평범한 페이지 이동이라 뒤로 가기가 저절로 동작했습니다.",
       impactPoint:
-        "가로챈 뒤 주소를 갱신하고 popstate 에도 반응하도록 고칩니다.",
+        "필터를 적용할 때 주소를 갱신하고, popstate에서 주소에 맞춰 필터 선택값과 주문 목록을 함께 복원합니다.",
       touched: [
         { path: "src/enhance/filters.js", why: "주소 갱신과 뒤로 가기 처리." },
       ],
@@ -635,20 +658,19 @@ export function swap(el, html) {
     },
     {
       id: "new-feature",
+      label: "순서 변경",
       trigger: "주문 목록에 드래그로 순서를 바꾸는 기능을 넣자는 요청이 왔습니다.",
       before:
         "기존 기능들은 전부 링크와 form 으로 기준선이 있었습니다.",
       impactPoint:
-        "드래그는 기준선으로 표현할 수 없습니다. 같은 일을 하는 다른 길 — 위·아래 버튼이나 순서 입력 — 을 함께 둡니다.",
+        "먼저 폼으로 순서를 바꿀 수 있게 하고 드래그 동작도 같은 서버 처리 경로에 연결합니다.",
       touched: [
-        {
-          path: "src/components/OrderRow.tsx",
-          why: "순서를 바꾸는 form 을 기준선으로 둡니다.",
-        },
-        { path: "src/enhance/reorder.js", why: "드래그를 얹습니다." },
+        { path: "app/orders/page.tsx", why: "행마다 순서 변경 폼을 렌더링합니다." },
+        { path: "주문 순서 변경 처리", why: "폼과 드래그가 전달하는 순서 변경을 같은 규칙으로 저장합니다." },
+        { path: "src/enhance/reorder.js", why: "드래그로 옮긴 위치를 같은 요청 형식으로 전달합니다." },
       ],
       untouched: [
-        { path: "app/orders/page.tsx", why: "목록 자체는 그대로입니다." },
+        { path: "src/enhance/filters.js", why: "검색 필터를 적용하는 계약은 그대로입니다." },
       ],
       caveat:
         "모든 기능에 기준선이 있는 것은 아닙니다. 다만 '드래그로만 되는 기능'은 마우스를 쓰지 않는 사용자에게도 막힌 기능입니다. MDN 은 접근성에 특별한 주의를 기울여야 하며 가능한 경우 받아들일 만한 대안이 제공되어야 한다고 적는데, 여기서 대안은 점진적 향상의 요구이기 이전에 접근성의 요구입니다. 둘이 같은 답으로 만나는 경우가 많습니다.",

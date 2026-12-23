@@ -17,6 +17,7 @@ export function Section({ id, title, lead, children, className }: SectionProps) 
     >
       <h2
         id={`${id}-heading`}
+        tabIndex={-1}
         className="text-xl font-semibold tracking-tight sm:text-2xl"
       >
         {title}

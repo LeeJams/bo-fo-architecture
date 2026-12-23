@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { matchesName, normalizeSearch } from "@/lib/architecture-search";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, RotateCcw, X } from "lucide-react";
 import type { ArchitectureSummary } from "@/content/architectures";
@@ -65,25 +66,23 @@ export function ComparePicker({ items, categories, selected, domain }: ComparePi
   }
 
   const full = picked.length >= MAX;
-  const needle = query.trim().toLowerCase();
+  const needle = normalizeSearch(query);
   const visible = items.filter(
-    (item) =>
-      categories.some((cat) => cat.id === item.category) &&
-      `${item.title} ${item.englishTitle}`.toLowerCase().includes(needle),
+    (item) => categories.some((cat) => cat.id === item.category) && matchesName(item, needle),
   );
 
   return (
     <Card padding="smUp">
       <SearchField
         aria-label="비교할 아키텍처 검색"
-        placeholder="주제 이름으로 검색"
+        placeholder="이름·약어 검색 (예: SSR)"
         value={query}
         onValueChange={setQuery}
       />
       <div className="my-4 flex flex-wrap items-center gap-2">
         <span role="status" className="text-sm text-fg-muted">
           {picked.length
-            ? `${picked.length}개 선택 · 최대 ${MAX}개`
+            ? `${picked.length}개 선택 · ${full ? "다른 주제를 고르려면 하나를 해제하세요." : `최대 ${MAX}개`}`
             : "비교할 주제를 2~3개 선택하세요."}
         </span>
         {picked.map((slug) => {
@@ -149,24 +148,18 @@ export function ComparePicker({ items, categories, selected, domain }: ComparePi
                   );
                   if (needle) {
                     return (
-                      <fieldset key={id} className="min-w-0 p-3.5">
-                        <legend className="float-left mb-2 w-full text-sm font-semibold text-fg-muted">
-                          {label}
-                        </legend>
+                      <div key={id} role="group" aria-label={label} className="min-w-0 p-3.5">
+                        <p className="mb-2 text-sm font-semibold text-fg-muted">{label}</p>
                         {chips}
-                      </fieldset>
+                      </div>
                     );
                   }
                   return (
                     <details key={id} className="group" name={`category-${scope}`}>
                       <summary className="flex list-none items-center gap-2 px-4 py-3 text-sm font-semibold hover:text-accent group-open:text-accent">
                         {label}
-                        <span className="text-xs font-normal text-fg-subtle">
-                          {inCat.length}개
-                        </span>
-                        {count > 0 && (
-                          <span className="text-xs text-accent">{count}개 선택</span>
-                        )}
+                        <span className="text-xs font-normal text-fg-subtle">{inCat.length}개</span>
+                        {count > 0 && <span className="text-xs text-accent">{count}개 선택</span>}
                         <ChevronDown
                           className="ml-auto size-4 shrink-0 transition-transform group-open:rotate-180"
                           aria-hidden
@@ -181,14 +174,14 @@ export function ComparePicker({ items, categories, selected, domain }: ComparePi
           );
         })}
       </div>
-      <div className="sticky bottom-0 mt-5 flex flex-wrap items-center gap-2 border-t border-border bg-bg-elevated py-3">
+      <div className="sticky bottom-0 z-10 mt-5 flex flex-wrap items-center gap-2 border-t border-border bg-bg-elevated py-3">
         <Button variant="primary" onClick={submit} disabled={!canCompare}>
           {!canCompare ? "비교하기" : dirty ? `${picked.length}개 비교하기` : "비교 결과 보기"}
         </Button>
         {picked.length > 0 && (
           <Button variant="ghost" onClick={() => setPicked([])}>
             <RotateCcw aria-hidden />
-            선택 해제
+            전체 해제
           </Button>
         )}
       </div>

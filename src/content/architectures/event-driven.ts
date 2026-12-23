@@ -128,10 +128,13 @@ export const eventDriven: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "같은 주문 이벤트가 모든 구독자에게 전달됩니다.",
+    dependencyHeading: "구독자는 서로의 코드 없이 브로커의 이벤트를 받습니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "order",
         id: "order",
         label: "주문 서비스",
         sublabel: "발행자",
@@ -142,6 +145,7 @@ export const eventDriven: Architecture = {
           "주문을 저장하고 OrderPlaced를 발행한 뒤 끝냅니다. 구독자가 몇 개인지, 무엇을 하는지 모릅니다. \"the source system doesn't really care much about the response.\"",
       },
       {
+        icon: "event",
         id: "broker",
         label: "이벤트 브로커",
         shortLabel: "브로커",
@@ -153,6 +157,7 @@ export const eventDriven: Architecture = {
           "발행과 구독을 중개합니다. 여기에 변환이나 분기 같은 업무 로직을 넣으면, 겉보기엔 분리된 시스템인데 실제로는 브로커가 중앙 집중 지점이 됩니다.",
       },
       {
+        icon: "bell",
         id: "notify",
         label: "알림 서비스",
         sublabel: "구독자",
@@ -163,6 +168,7 @@ export const eventDriven: Architecture = {
           "메일과 문자를 보냅니다. 주문 서비스는 이 서비스의 존재를 모릅니다.",
       },
       {
+        icon: "stat",
         id: "stats",
         label: "통계 서비스",
         sublabel: "구독자",
@@ -173,6 +179,7 @@ export const eventDriven: Architecture = {
           "매출 집계를 갱신합니다. 실패해도 주문은 이미 성사되었습니다 — 이 분리가 이벤트 기반의 실질적 이점입니다.",
       },
       {
+        icon: "tag",
         id: "coupon",
         label: "쿠폰 서비스",
         sublabel: "나중에 추가됨",
@@ -183,6 +190,7 @@ export const eventDriven: Architecture = {
           "첫 주문이면 쿠폰을 발급합니다. 이 서비스를 추가할 때 주문 서비스는 한 줄도 바뀌지 않았습니다.",
       },
       {
+        icon: "stock",
         id: "inventory",
         label: "재고 서비스",
         sublabel: "구독자 + 발행자",
@@ -193,6 +201,7 @@ export const eventDriven: Architecture = {
           "재고를 차감하고, 실패하면 StockReservationFailed를 발행합니다. 구독자가 다시 발행자가 되는 연쇄가 시작되는 지점이고, 여기서 전체 흐름을 아는 비용이 급격히 올라갑니다.",
       },
       {
+        icon: "undo",
         id: "compensate",
         label: "주문 취소 처리",
         shortLabel: "주문 취소",
@@ -204,6 +213,7 @@ export const eventDriven: Architecture = {
           "재고 실패 이벤트를 주문 쪽이 다시 구독해 주문을 취소 상태로 바꿉니다. 이벤트가 돌고 도는 구조가 되면, 코드를 읽어서는 흐름을 알 수 없습니다.",
       },
       {
+        icon: "db",
         id: "readdb",
         label: "통계 저장소",
         shortLabel: "통계 DB",
@@ -217,6 +227,7 @@ export const eventDriven: Architecture = {
     ],
     groups: [
       {
+        shortLabel: "구독자",
         label: "구독자 — 서로를 모름",
         fromCol: 2,
         toCol: 2,
@@ -251,6 +262,8 @@ export const eventDriven: Architecture = {
 
   flow: [
     {
+      action: "OrderPlaced 발행",
+      trace: [["order", "broker"]],
       id: "ed1",
       title: "주문을 저장하고 이벤트를 발행",
       actor: "주문 서비스",
@@ -262,6 +275,8 @@ export const eventDriven: Architecture = {
       highlight: "order",
     },
     {
+      action: "모든 구독자에게 전달",
+      trace: [["broker", "notify"], ["broker", "stats"], ["broker", "coupon"], ["broker", "inventory"]],
       id: "ed2",
       title: "브로커가 구독자들에게 전달",
       actor: "브로커",
@@ -273,6 +288,8 @@ export const eventDriven: Architecture = {
       highlight: "broker",
     },
     {
+      action: "알림·통계·쿠폰을 각자 처리",
+      trace: [["broker", "notify"], ["broker", "stats"], ["broker", "coupon"], ["stats", "readdb"]],
       id: "ed3",
       title: "각 구독자가 독립적으로 처리",
       actor: "구독자들",
@@ -284,6 +301,8 @@ export const eventDriven: Architecture = {
       highlight: "stats",
     },
     {
+      action: "재고 예약 실패 이벤트 발행",
+      trace: [["broker", "inventory"], ["inventory", "compensate"]],
       id: "ed4",
       title: "구독자가 다시 이벤트를 발행",
       actor: "재고 서비스",
@@ -295,6 +314,8 @@ export const eventDriven: Architecture = {
       highlight: "inventory",
     },
     {
+      action: "실패를 받은 주문 서비스에서 취소",
+      trace: [],
       id: "ed5",
       title: "역방향 이벤트로 보상 처리",
       actor: "주문 서비스",
@@ -614,11 +635,12 @@ module.exports = { createStatisticsSubscriber };`,
   changes: [
     {
       id: "new-subscriber",
+      label: "쿠폰 발급",
       trigger:
         "첫 주문 고객에게 쿠폰을 발급하는 기능이 추가됩니다.",
       before:
         "주문 서비스가 OrderPlaced를 발행하고, 알림·통계·재고가 구독하고 있습니다.",
-      impactPoint: "새 구독자 하나.",
+      impactPoint: "주문 이벤트를 받는 쿠폰 구독자를 추가하고, 고객별 첫 주문 여부와 중복 발급 여부를 확인합니다.",
       touched: [
         {
           path: "coupon/OnOrderPlaced.java (신규)",
@@ -648,11 +670,12 @@ module.exports = { createStatisticsSubscriber };`,
     },
     {
       id: "event-schema-change",
+      label: "이벤트 형식",
       trigger:
         "주문 항목에 '증정품 여부'를 추가해야 해서 OrderPlaced의 형식이 바뀝니다.",
       before:
         "네 개의 구독자가 OrderPlaced를 받고 있습니다.",
-      impactPoint: "이벤트 계약 — 영향 범위를 알기 어렵습니다.",
+      impactPoint: "발행자가 새 필드를 채우고, 증정품에 다른 규칙을 적용하는 구독자가 이를 읽습니다.",
       touched: [
         {
           path: "events/OrderPlaced",
@@ -668,10 +691,7 @@ module.exports = { createStatisticsSubscriber };`,
         },
       ],
       untouched: [
-        {
-          path: "새 필드와 무관한 구독자",
-          why: "필드 추가만이라면 기존 구독자는 그것을 무시하면 됩니다.",
-        },
+        { path: "새 필드와 무관한 구독자", why: "알 수 없는 필드를 무시하는 역직렬화 방식일 때 기존 코드를 유지할 수 있습니다." },
       ],
       caveat:
         "이것이 이벤트 기반의 실질적인 대가입니다. 필드 추가는 대체로 안전하지만, 필드 제거나 의미 변경은 다릅니다. 그리고 문제는 '누가 이 이벤트를 쓰는지 모른다'는 점입니다 — 발행자는 구독자 목록을 갖고 있지 않습니다. 동기 호출이라면 IDE로 호출처를 찾을 수 있지만, 이벤트는 그 추적이 코드에서 끊깁니다. 그래서 실무에서는 ① 이벤트 스키마를 저장소에 명시적으로 두고 ② 구독자 목록을 (코드가 아니라 운영 정보로라도) 관리하고 ③ 필드 제거 시 유예 기간을 두는 규칙이 필요합니다. 셋 다 도구가 아니라 합의의 문제이고, 없으면 어느 날 조용히 통계가 틀어집니다.",
@@ -682,22 +702,17 @@ module.exports = { createStatisticsSubscriber };`,
     },
     {
       id: "trace-a-problem",
+      label: "누락 추적",
       trigger:
         "고객이 '주문했는데 쿠폰을 못 받았다'고 문의했습니다.",
       before:
         "주문 하나에 네 개의 구독자가 반응합니다.",
-      impactPoint: "추적. 코드로는 알 수 없습니다.",
+      impactPoint: "주문 ID로 발행 기록부터 쿠폰 처리 결과까지 추적합니다. 발행과 소비를 연결할 기록이 이미 있다고 가정합니다.",
       touched: [
-        {
-          path: "관측 도구 / 이벤트 로그",
-          why: "이벤트가 발행됐는지, 쿠폰 구독자가 받았는지, 처리에 실패했는지 확인합니다.",
-        },
+        { path: "이벤트 추적 대시보드", why: "이벤트 ID로 발행·전달·처리 결과를 한 화면에서 대조하도록 조회 조건을 추가합니다." },
       ],
       untouched: [
-        {
-          path: "코드",
-          why: "코드를 읽어도 어디서 끊겼는지 알 수 없습니다.",
-        },
+        { path: "주문·쿠폰 처리 코드", why: "장애 원인을 확인하기 전에는 업무 로직을 변경하지 않습니다." },
       ],
       caveat:
         "이 시나리오를 넣은 이유는, 이벤트 기반의 가장 큰 운영 비용이 여기 있기 때문입니다. 확인해야 할 지점이 최소 다섯입니다 — ① 주문이 저장됐는가 ② 아웃박스에 기록됐는가 ③ 발행됐는가 ④ 쿠폰 구독자에게 전달됐는가 ⑤ 처리에 실패했는가. 동기 호출이었다면 스택 트레이스 하나로 끝날 일입니다. 그래서 이벤트 기반을 도입할 때는 관측성을 나중에 붙이는 선택지가 사실상 없습니다 — 이벤트마다 추적 ID를 실어 보내고, 구독자별 처리 결과를 기록하고, 실패한 이벤트를 따로 모으는 장치가 처음부터 있어야 합니다. 이것이 '이벤트 기반은 공짜가 아니다'의 가장 구체적인 모습입니다.",

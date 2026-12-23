@@ -148,10 +148,13 @@ $ npm run build
   ],
 
   diagram: {
+    runtimeHeading: "만료된 페이지는 먼저 보여 주고 뒤에서 새로 만듭니다.",
+    dependencyHeading: "캐시가 렌더링 코드를 다시 부를 시점을 결정합니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "worker",
         id: "build",
         label: "빌드",
         sublabel: "자주 보는 것만 미리",
@@ -162,6 +165,7 @@ $ npm run build
           "전부 만들 필요가 없습니다. 나머지는 처음 요청될 때 만들어집니다 — 빌드 시간이 페이지 수에서 풀려납니다.",
       },
       {
+        icon: "cache",
         id: "cache",
         label: "캐시 항목",
         sublabel: "HTML + 만들어진 시각",
@@ -173,6 +177,7 @@ $ npm run build
           "'만들어진 시각'이 함께 저장된다는 점이 핵심입니다. 그 값이 없으면 낡았는지 판단할 근거가 없습니다.",
       },
       {
+        icon: "web",
         id: "request",
         label: "요청",
         sublabel: "방문자",
@@ -183,6 +188,7 @@ $ npm run build
           "요청마다 '있는가'와 '낡았는가' 두 가지를 봅니다. 두 질문의 답이 서로 다른 길로 갑니다.",
       },
       {
+        icon: "check",
         id: "fresh",
         label: "아직 신선하면",
         shortLabel: "신선함",
@@ -194,6 +200,7 @@ $ npm run build
           "정적 렌더링과 똑같습니다. 계산 없이 파일을 내줍니다.",
       },
       {
+        icon: "clock",
         id: "stale",
         label: "낡았으면",
         shortLabel: "만료",
@@ -205,6 +212,7 @@ $ npm run build
           "여기가 이 방식의 핵심입니다. 낡았다고 기다리게 하지 않습니다 — Next.js 문서는 이것을 stale-while-revalidate 패턴이라 부릅니다.",
       },
       {
+        icon: "sync",
         id: "regen",
         label: "뒤에서 다시 만들기",
         shortLabel: "백그라운드 재생성",
@@ -217,6 +225,7 @@ $ npm run build
           "응답은 이미 나갔습니다. 새 버전이 완성되면 캐시가 교체되고, 그다음 요청부터 새 것이 나갑니다.",
       },
       {
+        icon: "file",
         id: "miss",
         label: "아예 없으면",
         shortLabel: "캐시 없음",
@@ -229,6 +238,7 @@ $ npm run build
           "이때만 요청이 기다립니다. 미리 만들지 않은 3,800개가 처음 열릴 때의 경로입니다.",
       },
       {
+        icon: "edit",
         id: "ondemand",
         label: "직접 무효화",
         sublabel: "경로 · 태그 지목",
@@ -240,6 +250,8 @@ $ npm run build
           "시간을 기다리지 않습니다. 콘텐츠가 바뀌는 쪽에서 지목하면 다음 요청이 새로 그립니다.",
       },
       {
+        shortLabel: "갱신 전까지 옛 화면 표시",
+        icon: "bad",
         id: "cost",
         label: "대가",
         sublabel: "낡은 내용이 보이는 구간 · 런타임 필요 · 인스턴스 간 불일치",
@@ -273,6 +285,7 @@ $ npm run build
       "그리는 코드는 정적 렌더링·서버 렌더링과 같은 것을 씁니다. 달라지는 것은 그 코드를 '언제, 누가' 부르느냐이며, 전부 캐시를 가운데 두고 벌어집니다. 그래서 캐시가 어디에 있는지 — 한 서버의 디스크인지, 공유 저장소인지 — 가 이 방식의 운영 성질을 결정합니다. 애플리케이션 코드에서는 보이지 않는 선택입니다.",
     groups: [
       {
+        shortLabel: "바로 응답",
         label: "요청이 기다리지 않는 길",
         fromCol: 0,
         toCol: 3,
@@ -281,6 +294,7 @@ $ npm run build
         tone: "domain",
       },
       {
+        shortLabel: "새로 만들기 · 무효화",
         label: "요청이 기다리는 길 · 즉시 반영",
         fromCol: 0,
         toCol: 3,
@@ -295,6 +309,8 @@ $ npm run build
 
   flow: [
     {
+      action: "주요 경로 미리 저장",
+      trace: [["build", "cache"]],
       id: "prebuild",
       title: "빌드 때 일부만 만들어 둡니다",
       actor: "빌드",
@@ -306,6 +322,8 @@ $ npm run build
       highlight: "build",
     },
     {
+      action: "신선한 캐시 즉시 반환",
+      trace: [["request", "cache"], ["cache", "fresh"]],
       id: "hit-fresh",
       title: "신선한 요청은 그대로 받습니다",
       actor: "캐시",
@@ -317,6 +335,8 @@ $ npm run build
       highlight: "fresh",
     },
     {
+      action: "만료된 버전 먼저 반환",
+      trace: [["request", "cache"], ["cache", "stale"]],
       id: "hit-stale",
       title: "낡았으면 옛 것을 먼저 줍니다",
       actor: "캐시",
@@ -328,6 +348,8 @@ $ npm run build
       highlight: "stale",
     },
     {
+      action: "새 버전으로 캐시 교체",
+      trace: [["stale", "regen"], ["regen", "cache"]],
       id: "regen",
       title: "뒤에서 새 버전을 만듭니다",
       actor: "재생성",
@@ -339,6 +361,8 @@ $ npm run build
       highlight: "regen",
     },
     {
+      action: "없는 경로는 즉시 생성",
+      trace: [["cache", "miss"], ["miss", "cache"]],
       id: "miss",
       title: "없는 경로는 그 자리에서 만듭니다",
       actor: "렌더러",
@@ -350,6 +374,8 @@ $ npm run build
       highlight: "miss",
     },
     {
+      action: "바뀐 경로 직접 무효화",
+      trace: [["ondemand", "cache"]],
       id: "ondemand",
       title: "바뀌면 직접 지목합니다",
       actor: "콘텐츠 변경 쪽",
@@ -654,11 +680,12 @@ export async function POST(request: Request) {
   changes: [
     {
       id: "typo",
+      label: "오타 수정",
       trigger: "가이드의 오타 하나를 고칩니다.",
       before:
-        "25분짜리 전체 빌드를 돌리고 배포해야 반영됐습니다.",
+        "가이드 본문은 배포와 별도로 갱신할 수 있습니다. 지금은 오타를 수정해도 캐시가 만료될 때까지 이전 내용이 보입니다.",
       impactPoint:
-        "그 경로만 무효화합니다. 다음 요청이 새로 그리고, 빌드는 돌지 않습니다.",
+        "저장이 끝나면 해당 경로를 무효화합니다. 다음 요청에서 그 페이지를 다시 생성합니다.",
       touched: [
         { path: "content/guides/webhook.md", why: "내용을 고칩니다." },
         {
@@ -671,7 +698,7 @@ export async function POST(request: Request) {
         { path: "나머지 3,999개 페이지", why: "건드리지 않습니다." },
       ],
       caveat:
-        "무효화 호출이 빠지면 유효 기간이 지날 때까지 옛 내용이 남습니다. 60초면 괜찮지만 하루로 두었다면 하루 동안 그대로이고, 고친 사람은 '반영이 안 된다'고 느낍니다. 호출을 연결하거나 유효 기간을 안전망으로 짧게 두어야 합니다.",
+        "빌드 산출물에만 원문이 있다면 캐시를 비워도 새 내용을 읽을 수 없습니다. 실행 중인 서버에서 수정된 원문을 읽을 수 있고 무효화 요청도 성공했는지 확인합니다.",
       condition:
         "콘텐츠가 바뀌는 지점에서 무효화를 부를 수 있을 때 성립합니다. 외부 CMS 라면 웹훅이 필요합니다.",
       versus:
@@ -679,11 +706,12 @@ export async function POST(request: Request) {
     },
     {
       id: "scale-out",
+      label: "서버 증설",
       trigger: "트래픽이 늘어 서버를 세 대로 늘립니다.",
       before:
         "한 대였으므로 캐시도 하나였고, 무효화하면 즉시 전체에 적용됐습니다.",
       impactPoint:
-        "각 서버가 자기 캐시를 갖게 되어, 한 대에서 무효화해도 나머지 둘은 옛 것을 계속 내줍니다.",
+        "인스턴스마다 캐시를 따로 두면 무효화가 한 대에만 적용됩니다. 서버 간 캐시와 무효화 정보를 공유합니다.",
       touched: [
         {
           path: "캐시 핸들러 설정",
@@ -704,11 +732,12 @@ export async function POST(request: Request) {
     },
     {
       id: "too-stale",
+      label: "오래된 재고",
       trigger: "재고 수량을 보여 주는 페이지에 같은 방식을 적용했더니 문제가 생깁니다.",
       before:
         "가이드와 같은 설정을 썼습니다. 60초 동안 옛 재고가 보이고, 심지어 낡은 뒤 첫 방문자는 더 옛 값을 봅니다.",
       impactPoint:
-        "'낡은 내용을 잠시 보여 주는 것'이 받아들여지는 값인지 다시 판단해야 합니다. 재고는 그렇지 않습니다.",
+        "상품 설명은 캐시하되 재고 수량은 별도로 조회합니다. 주문 확정 시에는 서버에서 재고를 다시 검증합니다.",
       touched: [
         {
           path: "app/products/[id]/page.tsx",

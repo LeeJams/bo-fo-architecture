@@ -1,57 +1,53 @@
+import { Server, Wifi, WifiOff } from "lucide-react";
 import {
   type Illustration,
-  paper,
-  ink,
   blue,
-  violet,
   green,
   gold,
   tint,
-  note,
+  text,
   rect,
   zone,
-  dot,
   stroke,
   tip,
   arrow,
   label,
   chip,
+  screen,
+  glyph,
 } from "../drawing";
 
 export const offlineFirst: Illustration = {
-  height: 315,
+  height: 349,
   caption:
-    "연결이 끊겨도 저장해 둔 주문을 읽고 변경을 보관합니다. 연결이 돌아오면 대기 중인 변경을 서버로 보냅니다.",
+    "연결이 끊겨도 기기의 캐시에서 주문을 읽고 수정 요청은 보관함에 넣습니다. 다시 연결되면 대기 중인 요청을 서버로 보냅니다.",
   description:
-    "오프라인에서 서비스 워커는 캐시된 주문을 화면에 돌려주고 변경 요청은 기기 안에 보관합니다. 재연결 후 보관함의 요청을 원격 서버로 전송합니다.",
+    "왼쪽은 오프라인 기기 안에서 주문을 조회하고 수정하는 경로입니다. 서비스 워커가 캐시를 읽고 변경은 로컬 보관함에 쌓입니다. 오른쪽은 재연결 후 서버에 동기화하는 경로입니다.",
   draw: () => (
     <>
-      {zone(13, 18, 264, 277, blue)}
-      {label(145, 42, "기기 안", blue)}
-      {chip(145, 81, 140, "주문 화면", blue, true)}
-      {arrow(119, 100, 119, 129, blue)}
-      {arrow(171, 129, 171, 100, green)}
-      {chip(145, 150, 165, "서비스 워커", violet, true)}
-      {stroke("M75 234 V180 h18 V173", green)}
-      {tip(93, 168, -90, green)}
-      {label(48, 202, "읽기", green)}
-      {arrow(207, 170, 207, 230, gold)}
-      {label(236, 202, "쓰기", gold)}
-      {chip(80, 250, 116, "로컬 캐시", green)}
-      {chip(210, 250, 110, "보관함", gold)}
-      {label(364, 49, "원격 서버", green)}
-      {[76, 103, 130].map((y) => (
-        <g key={y}>
-          {rect(309, y, 110, 22, tint(green, 10), 5, green)}
-          {dot(322, y + 11, 3.2, green)}
-          {stroke(`M380 ${y + 11}h26`, green)}
-        </g>
-      ))}
-      {stroke("M269 250 H364 V161", green, true)}
-      {tip(364, 157, -90, green)}
-      {rect(298, 178, 132, 55, paper, 8)}
-      {label(364, 190, "재연결 후", green)}
-      {note(364, 216, "변경 전송", ink)}
+      {zone(13, 14, 257, 319, blue)}
+      {glyph(WifiOff, 59, 46, 24, blue)}
+      {text(156, 46, "오프라인 · 기기", 19, blue)}
+      {screen(47, 72, 190, 85, blue)}
+      {label(140, 124, "주문 #1042")}
+      {arrow(84, 194, 84, 162, green)}
+      {arrow(202, 162, 202, 252, gold)}
+      {chip(84, 215, 123, "서비스 워커", green)}
+      {arrow(84, 258, 84, 234, green)}
+      {label(47, 178, "읽기", green)}
+      {label(235, 215, "수정", gold)}
+      {rect(26, 264, 112, 51, tint(green, 15), 8)}
+      {label(82, 289, "로컬 캐시", green)}
+      {rect(147, 259, 111, 61, tint(gold, 13), 9)}
+      {label(202, 277, "보관함", gold)}
+      {label(202, 302, "1건 대기", gold)}
+      {glyph(Wifi, 355, 52, 32, green)}
+      {text(355, 93, "재연결 후", 19, green)}
+      {glyph(Server, 355, 146, 47, green)}
+      {label(355, 192, "원격 서버", green)}
+      {stroke("M260 289 H355 V209", green, true)}
+      {tip(355, 204, -90, green)}
+      {chip(356, 244, 123, "변경 전송", green, true)}
     </>
   ),
 };

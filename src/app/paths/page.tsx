@@ -48,6 +48,7 @@ function prepare(): PreparedPath[] {
       domain: path.domain ?? "backend",
       title: path.title,
       subtitle: path.subtitle,
+      stages: path.stages,
       audience: path.audience,
       goal: path.goal,
       notCovered: path.notCovered,
@@ -81,7 +82,7 @@ export default async function PathsPage({
           </>
         }
         title="학습 경로"
-        lead="경로를 펼쳐 단계별 질문을 살펴보세요. 처음이라면 입문 경로의 첫 주제부터 시작해 보세요."
+        lead="처음이라면 입문 경로부터 시작하세요. 관심 있는 주제를 누르면 해당 단계로 바로 이동합니다."
       >
         <DomainFilterNav
           current={domain}

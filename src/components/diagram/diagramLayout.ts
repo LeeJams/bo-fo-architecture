@@ -3,7 +3,8 @@ import type { DiagramEdge, DiagramModel, DiagramNode } from "@/content/types";
 // SVG paths and buttons share logical grid coordinates. The gaps between
 // cells are reserved for turns, including connections that skip a cell.
 const COLUMN = 180;
-const ROW = 120;
+const ROW = 144;
+const HEADER = 37;
 const GAP = 22;
 
 type Point = { x: number; y: number };
@@ -14,7 +15,7 @@ function bounds(n: DiagramNode): Box {
   return {
     left: n.col * COLUMN + GAP,
     right: (n.col + (n.colSpan ?? 1)) * COLUMN - GAP,
-    top: n.row * ROW + GAP,
+    top: n.row * ROW + HEADER,
     bottom: (n.row + 1) * ROW - GAP,
   };
 }
@@ -166,13 +167,16 @@ function route(a: Box, b: Box, boxes: Box[], used: Segment[], xs: number[], ys: 
 export function diagramLayout(model: DiagramModel, edges: DiagramEdge[]) {
   const boxes = model.nodes.map(bounds);
   const byId = new Map(model.nodes.map((n, i) => [n.id, boxes[i]]));
-  // Leave the group key in the top-left corner readable on small screens.
+  // Reserve space for group captions at the smallest diagram width.
   const obstacles = boxes.concat(
     (model.groups ?? []).map((g) => ({
-      left: g.fromCol * COLUMN + 14,
-      right: g.fromCol * COLUMN + 64,
+      left: g.fromCol * COLUMN + 10,
+      right: Math.min(
+        (g.toCol + 1) * COLUMN - 10,
+        g.fromCol * COLUMN + 10 + (15 + 11.5 * g.shortLabel.length) * ((model.cols * COLUMN) / 280),
+      ),
       top: g.fromRow * ROW,
-      bottom: g.fromRow * ROW + 19,
+      bottom: g.fromRow * ROW + 30,
     })),
   );
   const rows = Math.max(

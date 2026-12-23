@@ -1,40 +1,70 @@
 import Link from "next/link";
+import { ArrowUp, HardDrive } from "lucide-react";
+import { InPageLink } from "./InPageLink";
+import { exploreLinks, studyLinks, SiteBrand } from "./navigation";
+import { topics } from "./topics";
 
 export function SiteFooter() {
   return (
-    <footer className="mt-20 border-t border-[var(--border)] bg-[var(--bg-subtle)]">
-      <div className="mx-auto max-w-[90rem] px-4 py-10 sm:px-6">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
-          <div className="max-w-xl">
-            <p className="mb-2 font-semibold">아키텍처 가이드</p>
-            <p className="text-sm leading-relaxed text-[var(--fg-muted)]">
-              주문 관리 시스템(OMS)을 예로 들어 화면과 서버가 어떻게 연결되는지 살펴봅니다. 각 문서 하단에서 개념의 근거가 되는 자료를 확인할 수 있습니다.
+    <footer className="mt-16 border-t border-border bg-bg-subtle">
+      <div className="mx-auto max-w-[90rem] px-4 sm:px-6">
+        <div className="grid gap-6 py-7 md:grid-cols-2 md:gap-10 md:py-9">
+          <div>
+            <SiteBrand />
+            <p className="mt-3 max-w-[26rem] text-sm leading-relaxed text-fg-muted">
+              주문 관리 시스템의 화면부터 서버까지, 구조도와 코드로 설계 원리를 배웁니다. 각 글
+              끝에서 참고 자료도 확인할 수 있습니다.
             </p>
           </div>
-          <nav aria-label="사이트" className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
-            <Link href="/frontend" className="text-[var(--fg-muted)] hover:text-[var(--accent)]">
-              프론트엔드
-            </Link>
-            <Link href="/backend" className="text-[var(--fg-muted)] hover:text-[var(--accent)]">
-              백엔드
-            </Link>
-            <Link href="/compare" className="text-[var(--fg-muted)] hover:text-[var(--accent)]">
-              비교
-            </Link>
-            <Link href="/paths" className="text-[var(--fg-muted)] hover:text-[var(--accent)]">
-              학습 경로
-            </Link>
-            <Link href="/exam" className="text-[var(--fg-muted)] hover:text-[var(--accent)]">
-              시험
-            </Link>
-            <Link href="/glossary" className="text-[var(--fg-muted)] hover:text-[var(--accent)]">
-              용어 사전
-            </Link>
+          <nav
+            aria-label="사이트"
+            className="grid grid-cols-2 gap-x-3 md:justify-self-end md:gap-x-14 lg:gap-x-24 lg:pr-10"
+          >
+            {[
+              { title: "아키텍처 탐색", links: exploreLinks },
+              { title: "학습 도구", links: studyLinks },
+            ].map(({ title, links }) => (
+              <div key={title}>
+                <h2 className="mb-1 text-sm font-semibold">{title}</h2>
+                <ul>
+                  {links.map(({ href, label, Icon }) => {
+                    const count = topics.filter((topic) => "/" + topic.domain === href).length;
+                    return (
+                      <li key={href}>
+                        <Link
+                          href={href}
+                          className="inline-flex min-h-10 items-center gap-2 rounded text-sm text-fg-muted hover:text-accent hover:underline md:min-h-8"
+                        >
+                          <Icon className="size-4 shrink-0" aria-hidden />
+                          {label}
+                          {count > 0 && (
+                            <span className="text-xs tabular-nums text-fg-subtle">
+                              {count}
+                              <span className="sr-only">개 주제</span>
+                            </span>
+                          )}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
           </nav>
         </div>
-        <p className="mt-8 border-t border-[var(--border)] pt-6 text-xs text-[var(--fg-subtle)]">
-          학습 진도와 시험 기록은 이 브라우저에 저장됩니다. 사이트 데이터를 지우면 기록도 사라집니다.
-        </p>
+        <div className="flex items-center justify-between gap-3 border-t border-border py-4">
+          <p className="flex items-start gap-2 text-xs leading-relaxed text-fg-muted">
+            <HardDrive aria-hidden className="mt-0.5 hidden size-4 shrink-0 sm:block" />
+            학습 진도와 시험 기록은 이 브라우저에 저장됩니다. 사이트 데이터를 지우면 기록도
+            사라집니다.
+          </p>
+          <InPageLink
+            targetId="main"
+            className="flex min-h-10 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-bg-elevated px-3 text-xs font-semibold text-fg-muted hover:border-accent-border hover:text-accent"
+          >
+            <ArrowUp className="size-4" aria-hidden />맨 위로
+          </InPageLink>
+        </div>
       </div>
     </footer>
   );

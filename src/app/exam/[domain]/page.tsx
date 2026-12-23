@@ -7,6 +7,8 @@ import { BY_SLUG, hrefOf } from "@/content/architectures";
 import { DRAW_TOTAL, EXAMS, EXAM_BY_DOMAIN } from "@/content/exams";
 import type { DomainId } from "@/content/types";
 import { PageHeader, PageShell } from "@/components/layout/PageShell";
+import { reviewCues } from "@/content/exams/review";
+import { GLOSSARY_BY_ID } from "@/content/glossary";
 import { ExamRunner } from "./ExamRunner";
 
 export function generateStaticParams() {
@@ -39,11 +41,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function ExamPage({
-  params,
-}: {
-  params: Promise<{ domain: string }>;
-}) {
+export default async function ExamPage({ params }: { params: Promise<{ domain: string }> }) {
   const exam = find((await params).domain);
   if (!exam) notFound();
 
@@ -54,8 +52,12 @@ export default async function ExamPage({
      뽑아 보내면 미리 만들어 두는 페이지에 그 스무 개가 그대로 박힙니다. */
   const pool = exam.questions.map((q) => {
     const arch = BY_SLUG.get(q.slug)!;
+    const cue = reviewCues[q.id];
+    const term = cue.term ? GLOSSARY_BY_ID.get(cue.term) : undefined;
     return {
       ...q,
+      criterion: cue.criterion,
+      term: term && { id: term.id, label: term.term },
       archTitle: arch.title,
       archHref: hrefOf(arch),
       archCategory: arch.category,
@@ -71,7 +73,8 @@ export default async function ExamPage({
         lead={subtitle}
         eyebrow={
           <Link href="/exam" className="inline-flex items-center gap-1.5 hover:underline">
-            <ArrowLeft aria-hidden />종합 시험 목록
+            <ArrowLeft aria-hidden />
+            종합 시험 목록
           </Link>
         }
       />

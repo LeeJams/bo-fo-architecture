@@ -169,10 +169,13 @@ function QuickPaidButton() {
   ],
 
   diagram: {
+    runtimeHeading: "같은 필터를 쓰는 세 자식의 공통 부모가 값을 관리합니다.",
+    dependencyHeading: "상태를 옮겨도 부모가 자식을 불러오는 방향은 같습니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "app",
         id: "page",
         label: "OrderListPage",
         shortLabel: "주문 목록",
@@ -185,6 +188,7 @@ function QuickPaidButton() {
           "상태 필터를 보는 셋을 모두 덮는 가장 가까운 부모입니다. 끌어올린 값이 여기 삽니다. 더 위로 올리면 이 값을 보지 않는 화면들까지 다시 그려집니다.",
       },
       {
+        icon: "filter",
         id: "select",
         label: "StatusSelect",
         shortLabel: "상태 선택",
@@ -196,9 +200,10 @@ function QuickPaidButton() {
           "지금 무엇이 골라져 있는지 스스로 기억하지 않습니다. value 를 받아 그리고, 바뀌면 onChange 를 부릅니다.",
       },
       {
+        icon: "focus",
         id: "quick",
         label: "QuickPaidButton",
-        shortLabel: "빠른 결제",
+        shortLabel: "결제 필터",
         sublabel: "controlled",
         kind: "inbound",
         col: 1,
@@ -207,6 +212,7 @@ function QuickPaidButton() {
           "같은 값을 바꾸는 두 번째 입구입니다. 자기 상태를 갖지 않으므로 선택 상자와 어긋날 수가 없습니다.",
       },
       {
+        icon: "table",
         id: "table",
         label: "OrderTable",
         shortLabel: "주문 표",
@@ -219,6 +225,7 @@ function QuickPaidButton() {
           "필터 값을 보고 그립니다. 이 셋이 같은 값을 본다는 사실이 '공통 부모에 둔다'는 판단의 근거입니다.",
       },
       {
+        icon: "search",
         id: "search",
         label: "SearchField",
         shortLabel: "검색 필드",
@@ -230,6 +237,7 @@ function QuickPaidButton() {
           "입력 중인 글자를 자기가 가집니다. 아무도 그 값을 보지 않으므로 올릴 이유가 없습니다. 올리면 한 글자마다 표가 다시 그려집니다.",
       },
       {
+        icon: "edit",
         id: "draft",
         label: "draft (지역 상태)",
         shortLabel: "입력 초안",
@@ -241,6 +249,7 @@ function QuickPaidButton() {
           "다시 그려지는 범위가 SearchField 안쪽으로 좁혀집니다. 값의 위치가 곧 다시 그리는 범위입니다.",
       },
       {
+        icon: "stat",
         id: "derived",
         label: "파생 값",
         sublabel: "조건에 맞는 주문 수",
@@ -252,6 +261,7 @@ function QuickPaidButton() {
           "상태로 두지 않고 그릴 때 계산합니다. 따로 저장하면 원본이 바뀌었는데 이 값만 옛것으로 남는 일이 생깁니다.",
       },
       {
+        icon: "branch",
         id: "too-high",
         label: "더 위로 올리면",
         shortLabel: "상위 이동",
@@ -285,6 +295,7 @@ function QuickPaidButton() {
       "import 방향은 여전히 부모에서 자식으로만 갑니다. 끌어올리기는 import 관계를 바꾸지 않고 '값이 어느 파일에 선언되는가'만 바꿉니다. 그래서 되돌리기도 쉽습니다 — 값을 다시 아래로 내리면 됩니다.",
     groups: [
       {
+        shortLabel: "공유 상태",
         label: "끌어올린 값을 함께 보는 셋",
         fromCol: 0,
         toCol: 3,
@@ -293,6 +304,7 @@ function QuickPaidButton() {
         tone: "domain",
       },
       {
+        shortLabel: "로컬",
         label: "올리지 않은 값",
         fromCol: 0,
         toCol: 0,
@@ -307,6 +319,8 @@ function QuickPaidButton() {
 
   flow: [
     {
+      action: "필터를 함께 쓰는 세 곳 확인",
+      trace: [["page", "select"], ["page", "quick"], ["page", "table"]],
       id: "find-readers",
       title: "이 값을 보는 컴포넌트를 전부 찾습니다",
       actor: "설계 판단",
@@ -318,6 +332,8 @@ function QuickPaidButton() {
       highlight: "page",
     },
     {
+      action: "가장 가까운 공통 부모 선택",
+      trace: [],
       id: "find-parent",
       title: "그들을 모두 덮는 가장 가까운 부모를 찾습니다",
       actor: "설계 판단",
@@ -329,6 +345,8 @@ function QuickPaidButton() {
       highlight: "page",
     },
     {
+      action: "각자 저장하던 값을 부모에게서 받기",
+      trace: [["page", "select"], ["page", "quick"]],
       id: "remove",
       title: "자식에서 상태를 지웁니다",
       actor: "StatusSelect · QuickPaidButton",
@@ -340,6 +358,8 @@ function QuickPaidButton() {
       highlight: "select",
     },
     {
+      action: "변경은 부모에게 알리기",
+      trace: [["select", "page"], ["quick", "page"]],
       id: "add-parent",
       title: "부모에 상태와 변경 함수를 둡니다",
       actor: "OrderListPage",
@@ -351,6 +371,8 @@ function QuickPaidButton() {
       highlight: "page",
     },
     {
+      action: "입력 초안은 검색창에 유지",
+      trace: [["search", "draft"]],
       id: "keep-local",
       title: "올릴 필요가 없는 값은 그대로 둡니다",
       actor: "SearchField",
@@ -362,6 +384,8 @@ function QuickPaidButton() {
       highlight: "search",
     },
     {
+      action: "결과 개수는 목록에서 계산",
+      trace: [["table", "derived"]],
       id: "derive",
       title: "계산할 수 있는 것은 상태로 두지 않습니다",
       actor: "OrderListPage",
@@ -680,6 +704,7 @@ const emit = defineEmits(['change']);
   changes: [
     {
       id: "third-entry",
+      label: "필터 복원",
       trigger: "주문 상세에서 돌아올 때 직전 필터가 유지되어야 합니다.",
       before:
         "필터가 페이지 컴포넌트 안에 있어서, 화면을 벗어나면 사라졌습니다.",
@@ -705,11 +730,12 @@ const emit = defineEmits(['change']);
     },
     {
       id: "typing-slow",
+      label: "입력 지연",
       trigger: "검색창 타이핑이 눈에 띄게 끊깁니다.",
       before:
-        "일관성을 이유로 입력 중인 글자까지 페이지 컴포넌트에 올려 두었습니다.",
+        "입력할 때마다 페이지가 검색어를 갱신해 표까지 다시 그리는 상황입니다. 예제 코드에는 이 문제를 개선한 방식이 담겨 있습니다.",
       impactPoint:
-        "그 값을 보는 것이 입력창뿐이라는 사실을 확인하고, 다시 아래로 내립니다.",
+        "입력 중인 검색어는 SearchField가 보관하고 검색을 실행할 때만 목록 페이지에 전달합니다.",
       touched: [
         {
           path: "components/order/SearchField.jsx",
@@ -733,11 +759,12 @@ const emit = defineEmits(['change']);
     },
     {
       id: "too-far",
+      label: "배지와 공유",
       trigger: "주문 필터를 상단 바의 알림 배지에서도 쓰게 되었습니다.",
       before:
         "알림 배지는 페이지 바깥, 레이아웃 쪽에 있어서 공통 부모가 앱 최상위까지 올라갑니다.",
       impactPoint:
-        "끌어올림이 너무 멀어졌는지 판단해야 하는 지점입니다. 중간 컴포넌트들이 쓰지도 않는 값을 받아 넘기게 됩니다.",
+        "레이아웃과 페이지가 함께 접근하는 곳에 필터를 두고, 중간 컴포넌트를 거치지 않고 필요한 곳에서 읽습니다.",
       touched: [
         { path: "app/providers 또는 전역 스토어", why: "값을 거기로 옮깁니다." },
         { path: "pages/OrderListPage.jsx", why: "직접 들지 않고 읽어 씁니다." },

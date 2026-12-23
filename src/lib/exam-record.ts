@@ -54,7 +54,13 @@ export function useExamRecords() {
         window.removeEventListener("storage", onChange);
       };
     },
-    () => window.localStorage.getItem(STORAGE_KEY) ?? "",
+    () => {
+      try {
+        return window.localStorage.getItem(STORAGE_KEY) ?? "";
+      } catch {
+        return "";
+      }
+    },
     () => "",
   );
 

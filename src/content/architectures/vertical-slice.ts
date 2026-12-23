@@ -140,10 +140,14 @@ public class OrderService {
   ],
 
   diagram: {
-    cols: 4,
-    rows: 4,
+    runtimeHeading: "생성·취소·조회는 각자 필요한 코드만 거칩니다.",
+    dependencyHeading: "세 기능은 서로를 참조하지 않고 필요한 공통 코드만 사용합니다.",
+    cols: 3,
+    rows: 3,
     nodes: [
       {
+        colSpan: 3,
+        icon: "router",
         id: "router",
         label: "라우터 / 진입점",
         shortLabel: "진입점",
@@ -155,17 +159,19 @@ public class OrderService {
           "URL과 슬라이스를 연결하기만 합니다. 로직을 담지 않습니다. Bogard는 컨트롤러를 \"required by our tools\"로 남는 것 중 하나로 들었습니다.",
       },
       {
+        icon: "order",
         id: "create",
         label: "createOrder",
         shortLabel: "주문 생성",
         sublabel: "슬라이스 · 복잡",
         kind: "core",
-        col: 1,
-        row: 0,
+        col: 0,
+        row: 1,
         detail:
           "주문 생성 슬라이스입니다. 규칙이 많으므로 공유 도메인 모델을 쓰고, 재고 확인과 저장을 조율합니다. 슬라이스 안에서 가장 복잡한 축입니다.",
       },
       {
+        icon: "undo",
         id: "cancel",
         label: "cancelOrder",
         shortLabel: "주문 취소",
@@ -177,45 +183,49 @@ public class OrderService {
           "취소 슬라이스입니다. 상태 전이 규칙만 확인하면 되므로 createOrder만큼 복잡하지 않습니다. 같은 수준의 구조를 강요받지 않습니다.",
       },
       {
+        icon: "search",
         id: "list",
         label: "listOrders",
         shortLabel: "주문 목록",
         sublabel: "슬라이스 · 단순",
         kind: "core",
-        col: 1,
-        row: 2,
+        col: 2,
+        row: 1,
         detail:
           "조회 슬라이스입니다. 도메인 모델을 거치지 않고 필요한 컬럼만 바로 읽어 응답합니다. Bogard의 \"each of our vertical slices can decide for itself how to best fulfill the request\"가 여기서 보입니다.",
       },
       {
+        icon: "model",
         id: "domain",
         label: "Order · Product",
         shortLabel: "도메인",
         sublabel: "공유 도메인",
         kind: "domain",
-        col: 2,
-        row: 0,
+        col: 0,
+        row: 2,
         detail:
           "여러 슬라이스가 실제로 공유하는 업무 규칙입니다. 모든 슬라이스가 쓰는 것은 아닙니다 — listOrders는 이것을 거치지 않습니다.",
       },
       {
+        icon: "code",
         id: "shared",
         label: "db · errors · auth",
         shortLabel: "공통 코드",
         sublabel: "공유 커널",
         kind: "outbound",
-        col: 2,
+        col: 1,
         row: 2,
         detail:
           "DB 커넥션, 공통 에러 포맷, 인증. 여기가 비대해지면 슬라이스 구조가 무너지고 사실상 레이어드로 돌아갑니다. 공유 커널의 크기가 이 구조의 건강 지표입니다.",
       },
       {
+        icon: "db",
         id: "db",
         label: "PostgreSQL",
         shortLabel: "DB",
         sublabel: "외부",
         kind: "store",
-        col: 3,
+        col: 2,
         row: 2,
         detail:
           "슬라이스마다 접근 방식이 다를 수 있습니다. createOrder는 트랜잭션과 도메인 매핑을 쓰고, listOrders는 조회 전용 쿼리를 바로 날릴 수 있습니다.",
@@ -223,11 +233,12 @@ public class OrderService {
     ],
     groups: [
       {
+        shortLabel: "기능별 처리",
         label: "슬라이스 — 서로 참조하지 않음",
-        fromCol: 1,
-        toCol: 1,
-        fromRow: 0,
-        toRow: 2,
+        fromCol: 0,
+        toCol: 2,
+        fromRow: 1,
+        toRow: 1,
         tone: "core",
       },
     ],
@@ -255,11 +266,13 @@ public class OrderService {
     dependencyNote:
       "슬라이스 사이에 화살표가 없습니다. 이것이 \"Minimize coupling between slices\"의 모습입니다. 슬라이스 안에서는 반대로 결합이 강해도 괜찮습니다 — 같이 바뀌는 코드이기 때문입니다(\"maximize coupling in a slice\"). 공유 커널로 향하는 화살표만 있고 반대 방향은 없다는 점도 확인하세요. 공유 커널이 슬라이스를 알게 되는 순간 이 구조는 무너집니다.",
     altText:
-      "왼쪽에 라우터가 있고, 가운데 열에 createOrder, cancelOrder, listOrders 세 슬라이스가 세로로 나란히 있습니다. 슬라이스끼리는 연결선이 없습니다. 오른쪽에 공유 도메인 모델과 공유 커널이 있고, 가장 오른쪽에 PostgreSQL이 있습니다. createOrder와 cancelOrder는 도메인 모델을 거치지만 listOrders는 공유 커널로 바로 갑니다.",
+      "상단 라우터 아래에 생성·취소·조회 슬라이스가 나란히 있습니다. 슬라이스끼리는 연결되지 않습니다. 생성과 취소는 도메인 모델을 사용하고 조회는 공유 커널로 바로 갑니다. 맨 아래에는 도메인 모델과 공유 커널, 데이터베이스가 있습니다.",
   },
 
   flow: [
     {
+      action: "생성 경로 선택",
+      trace: [["router", "create"]],
       id: "v1",
       title: "라우터가 슬라이스로 보냄",
       actor: "라우터",
@@ -271,6 +284,8 @@ public class OrderService {
       highlight: "router",
     },
     {
+      action: "생성 입력 검증",
+      trace: [],
       id: "v2",
       title: "슬라이스가 입력을 자기 모델로 받음",
       actor: "createOrder 슬라이스",
@@ -282,6 +297,8 @@ public class OrderService {
       highlight: "create",
     },
     {
+      action: "규칙 적용과 저장",
+      trace: [["create", "domain"], ["create", "shared"]],
       id: "v3",
       title: "핸들러가 기능 전체를 처리",
       actor: "CreateOrderHandler",
@@ -293,6 +310,8 @@ public class OrderService {
       highlight: "create",
     },
     {
+      action: "목록 조회는 별도 경로",
+      trace: [["router", "list"], ["list", "shared"]],
       id: "v4",
       title: "조회 슬라이스는 다른 길로",
       actor: "listOrders 슬라이스",
@@ -304,6 +323,8 @@ public class OrderService {
       highlight: "list",
     },
     {
+      action: "공통 DB 연결",
+      trace: [["shared", "db"]],
       id: "v5",
       title: "공유 커널을 통해 DB 접근",
       actor: "공유 커널 → DB",
@@ -655,26 +676,18 @@ app.listen(3000, () => console.log('listening on :3000'));`,
   changes: [
     {
       id: "new-feature",
+      label: "반품 기능 추가",
       trigger: "'주문 반품' 기능을 새로 추가합니다.",
       before:
         "features/ 아래에 createOrder, cancelOrder, listOrders 세 슬라이스가 있습니다.",
-      impactPoint: "새 폴더 하나와 등록 한 줄.",
+      impactPoint: "반품 요청과 처리를 한 슬라이스에 모으고 애플리케이션에 등록합니다.",
       touched: [
-        {
-          path: "features/returnOrder/ (신규 폴더)",
-          why: "요청 모델, 핸들러, 응답 모델이 여기 다 들어갑니다.",
-        },
-        { path: "app.js", why: "라우터 등록 한 줄." },
+        { path: "features/returnOrder/ (신규 폴더)", why: "요청 모델, 핸들러, 응답 모델이 여기 다 들어갑니다." },
+        { path: "애플리케이션 진입점", why: "라우터를 직접 조립하는 JavaScript 예제는 app.js에 등록합니다." },
       ],
       untouched: [
-        {
-          path: "features/createOrder/**, cancelOrder/**, listOrders/**",
-          why: "슬라이스끼리 참조하지 않으므로 열어볼 이유가 없습니다.",
-        },
-        {
-          path: "shared/domain/Order.java",
-          why: "반품이 기존 상태 전이만으로 표현된다면 그렇습니다. 아래 주의 사항을 보세요.",
-        },
+        { path: "기존 주문 생성·취소·조회 슬라이스", why: "반품을 독립된 경로로 처리합니다." },
+        { path: "shared/domain/Order.java", why: "기존 상태 전이만으로 반품을 표현할 수 있다고 가정합니다." },
       ],
       caveat:
         "반품에 새로운 주문 상태(RETURNED)가 필요하다면 shared/domain/Order는 반드시 바뀝니다. 그리고 그 변경은 Order를 쓰는 createOrder와 cancelOrder에도 전해집니다. 수직 슬라이스가 없애 주는 것은 '기술 계층을 가로지르는 변경'이지 '공유 도메인 개념의 변경'이 아닙니다. 또 조회 화면에 반품 상태를 표시해야 한다면 listOrders도 바뀝니다. 기능 추가가 정말 한 폴더로 끝나는 경우는 생각보다 적고, 그래도 레이어드보다는 범위가 좁습니다.",
@@ -685,16 +698,18 @@ app.listen(3000, () => console.log('listening on :3000'));`,
     },
     {
       id: "one-slice-query",
+      label: "목록 조회 개선",
       trigger:
         "주문 목록 화면만 성능 문제가 생겨서 전용 인덱스와 다른 쿼리가 필요합니다. 다른 기능에는 영향이 없어야 합니다.",
       before:
         "listOrders 슬라이스가 자기 SQL을 직접 들고 있습니다.",
-      impactPoint: "listOrders 슬라이스 한 폴더.",
+      impactPoint: "조회 슬라이스에서 SQL을 바꾸고 데이터베이스 마이그레이션으로 인덱스를 추가합니다.",
       touched: [
         {
-          path: "features/listOrders/index.js",
-          why: "쿼리를 다시 씁니다. 필요하면 캐시도 이 안에 넣습니다.",
+          path: "features/listOrders/ListOrdersHandler.java",
+          why: "조회 조건과 정렬 순서에 맞게 SQL을 바꿉니다. JavaScript 구현에서는 같은 슬라이스의 index.js에 해당합니다.",
         },
+        { path: "DB 인덱스 마이그레이션", why: "실행 계획을 확인하고 인덱스를 추가합니다. 쓰기 성능도 함께 측정합니다." },
       ],
       untouched: [
         {

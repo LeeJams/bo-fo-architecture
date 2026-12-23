@@ -113,10 +113,13 @@ export const requestResponse: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "재고와 결제 결과는 기다리고 알림은 나중에 보낼 수 있습니다.",
+    dependencyHeading: "요청자는 API 계약에, 주문 서비스는 재고와 결제 계약에 의존합니다.",
     cols: 4,
     rows: 3,
     nodes: [
       {
+        icon: "client",
         id: "client",
         label: "주문 클라이언트",
         shortLabel: "요청자",
@@ -128,6 +131,7 @@ export const requestResponse: Architecture = {
           "요청을 보내고 블로킹 상태로 기다립니다. 이 '기다림'이 요청·응답의 성격을 결정합니다 — 단순하지만, 상대가 느리면 나도 느려집니다.",
       },
       {
+        icon: "api",
         id: "api",
         label: "주문 API",
         sublabel: "POST /orders",
@@ -138,6 +142,7 @@ export const requestResponse: Architecture = {
           "요청을 받아 처리하고 응답을 돌려줍니다. 응답을 돌려주기 전까지 이 요청을 처리하던 스레드나 연결이 묶여 있습니다.",
       },
       {
+        icon: "order",
         id: "service",
         label: "주문 서비스",
         sublabel: "흐름 조립",
@@ -148,6 +153,7 @@ export const requestResponse: Architecture = {
           "여러 하위 호출의 결과를 모아 최종 판단을 내립니다. 순서대로 호출하면 각 호출의 시간이 더해지고, 서로 무관한 호출이라면 동시에 보내 시간을 줄일 수 있습니다.",
       },
       {
+        icon: "stock",
         id: "inventory",
         label: "재고 서비스",
         sublabel: "동기 호출",
@@ -158,6 +164,7 @@ export const requestResponse: Architecture = {
           "결과가 있어야 다음을 정할 수 있는 호출입니다. 이런 호출은 요청·응답이 맞습니다 — 재고가 없으면 결제로 넘어가면 안 되기 때문입니다.",
       },
       {
+        icon: "money",
         id: "payment",
         label: "결제 서비스",
         sublabel: "동기 호출",
@@ -168,6 +175,7 @@ export const requestResponse: Architecture = {
           "가장 조심해야 할 호출입니다. 타임아웃이 나면 결제가 됐는지 안 됐는지 모르는 상태가 되고, 그냥 재시도하면 이중 결제가 됩니다.",
       },
       {
+        icon: "bell",
         id: "notify",
         label: "알림 발송",
         sublabel: "기다릴 필요 없음",
@@ -178,6 +186,7 @@ export const requestResponse: Architecture = {
           "결과가 주문 성공 여부를 바꾸지 않습니다. 이런 호출까지 동기로 기다리면, 알림 서버가 느려질 때 주문 자체가 느려집니다 — 요청·응답을 잘못 쓰는 대표적인 경우입니다.",
       },
       {
+        icon: "db",
         id: "db",
         label: "주문 DB",
         sublabel: "",
@@ -211,6 +220,8 @@ export const requestResponse: Architecture = {
 
   flow: [
     {
+      action: "주문 요청",
+      trace: [["client", "api"]],
       id: "rr1",
       title: "클라이언트가 요청을 보냄",
       actor: "클라이언트",
@@ -222,6 +233,8 @@ export const requestResponse: Architecture = {
       highlight: "client",
     },
     {
+      action: "주문 처리 시작",
+      trace: [["api", "service"]],
       id: "rr2",
       title: "서버가 요청을 받아 처리 시작",
       actor: "주문 API",
@@ -233,6 +246,8 @@ export const requestResponse: Architecture = {
       highlight: "api",
     },
     {
+      action: "재고 확인",
+      trace: [["service", "inventory"]],
       id: "rr3",
       title: "재고를 동기로 확인",
       actor: "주문 서비스 → 재고 서비스",
@@ -244,6 +259,8 @@ export const requestResponse: Architecture = {
       highlight: "inventory",
     },
     {
+      action: "결제 승인 대기",
+      trace: [["service", "payment"]],
       id: "rr4",
       title: "결제를 요청하고 기다림",
       actor: "주문 서비스 → 결제 서비스",
@@ -255,6 +272,8 @@ export const requestResponse: Architecture = {
       highlight: "payment",
     },
     {
+      action: "저장 후 응답",
+      trace: [["service", "db"], ["api", "client"]],
       id: "rr5",
       title: "저장하고 응답을 돌려줌",
       actor: "주문 서비스 → 클라이언트",
@@ -266,6 +285,8 @@ export const requestResponse: Architecture = {
       highlight: "db",
     },
     {
+      action: "알림 전송",
+      trace: [["service", "notify"]],
       id: "rr6",
       title: "알림은 기다리지 않음",
       actor: "주문 서비스",
@@ -616,11 +637,12 @@ module.exports = { createOrderService };`,
   changes: [
     {
       id: "slow-dependency",
+      label: "재고 응답 지연",
       trigger:
         "재고 서비스의 응답이 느려져 주문 응답 시간이 3초를 넘기 시작했습니다.",
       before:
         "주문 서비스가 재고를 동기로 호출하고 결과를 기다립니다.",
-      impactPoint: "호출 방식과 타임아웃 정책.",
+      impactPoint: "전체 응답 시간 예산에서 재고 호출이 쓸 시간을 정하고, 응답을 받지 못한 경우의 처리 방식을 정합니다.",
       touched: [
         {
           path: "client/InventoryClient",
@@ -646,11 +668,12 @@ module.exports = { createOrderService };`,
     },
     {
       id: "cascading-failure",
+      label: "결제 장애",
       trigger:
         "결제사 장애로 모든 결제 호출이 타임아웃까지 기다리게 되었고, 주문뿐 아니라 주문 조회까지 응답하지 않습니다.",
       before:
         "결제 호출에 5초 타임아웃이 걸려 있습니다.",
-      impactPoint: "자원 격리.",
+      impactPoint: "결제 호출의 동시 실행 수와 대기 시간을 제한해 주문 조회가 쓸 수 있는 자원을 남깁니다.",
       touched: [
         {
           path: "client/PaymentClient",

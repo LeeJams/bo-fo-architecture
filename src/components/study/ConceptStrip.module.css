@@ -1,0 +1,88 @@
+.strip {
+  display: flex;
+  container: strip / inline-size;
+  align-items: stretch;
+  background: var(--bg-subtle);
+  border-radius: 12px;
+  padding: 0.65rem;
+  --link: clamp(20px, 6.5cqi, 36px);
+}
+.step {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.step:not(:first-child):has(> svg) {
+  flex: 1 0 var(--link);
+}
+.step:not(:first-child):not(:has(> svg)) {
+  margin-left: 2cqi;
+}
+.step > svg {
+  flex: none;
+  width: var(--link);
+  height: 18px;
+  color: var(--fg-muted);
+}
+.part {
+  --ink: var(--d-inbound);
+  --paper: var(--d-inbound-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+  flex: 1;
+  min-width: 0;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  min-height: 4.7rem;
+  align-self: stretch;
+  border: 1px solid color-mix(in srgb, var(--ink) 26%, transparent);
+  color: var(--ink);
+  background: var(--paper);
+  padding: 0.62rem 0.25rem;
+  border-radius: 9px;
+  font-size: 0.87rem;
+  line-height: 1.34;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+}
+.step:nth-child(2) .part {
+  --ink: var(--d-core);
+  --paper: var(--d-core-bg);
+}
+.step:last-child .part {
+  --ink: var(--d-domain);
+  --paper: var(--d-domain-bg);
+}
+.part strong {
+  font-weight: 680;
+}
+.part span {
+  font-size: 0.78rem;
+  color: var(--fg);
+}
+@container strip (max-width:335px) {
+  .part {
+    font-size: 0.8rem;
+    min-height: 4.35rem;
+    padding-inline: 0.18rem;
+  }
+  .part svg {
+    width: 18px;
+    height: 18px;
+  }
+  .part span {
+    font-size: 0.75rem;
+  }
+}
+@container strip (max-width: 266px) {
+  .part {
+    padding-inline: 0;
+  }
+  .part strong {
+    font-size: 0.75rem;
+    text-wrap: balance;
+  }
+}

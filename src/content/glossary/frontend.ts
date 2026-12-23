@@ -84,7 +84,7 @@ export const FRONTEND_GLOSSARY: GlossaryTerm[] = [
     term: "하이드레이션",
     english: "Hydration",
     plain:
-      "서버가 만들어 보낸 HTML 위에서 자바스크립트가 돌면서, 이미 그려진 화면에 동작을 붙이는 과정입니다. 다시 그리는 것이 아니라 이어받는 것입니다.",
+      "브라우저가 서버에서 받은 HTML에 자바스크립트로 상태와 이벤트를 연결해 화면을 조작할 수 있게 하는 과정입니다.",
     oms: "서버가 주문 목록 HTML 을 보내 사용자가 내용을 먼저 봅니다. 그 뒤 자바스크립트가 도착해 각 줄의 확정 버튼에 동작을 붙이면, 그때부터 눌립니다.",
     related: [
       { slug: "ssr", label: "서버 렌더링과 하이드레이션" },
@@ -99,7 +99,7 @@ export const FRONTEND_GLOSSARY: GlossaryTerm[] = [
     term: "번들",
     english: "Bundle",
     plain:
-      "흩어져 있는 소스 파일들을 브라우저가 받을 수 있는 형태로 묶은 결과물입니다. 사용자가 실제로 내려받는 것은 소스가 아니라 이것입니다.",
+      "여러 소스 파일과 라이브러리를 묶어 브라우저가 내려받아 실행할 수 있게 만든 결과물입니다.",
     oms: "주문 관리 화면의 컴포넌트 200개와 그것들이 쓰는 라이브러리가 몇 개의 파일로 묶여 나갑니다. 쓰지 않는 화면의 코드까지 한 덩어리에 들어 있으면 첫 방문에 전부 내려받게 됩니다.",
     related: [
       { slug: "csr-spa", label: "클라이언트 렌더링과 SPA" },
@@ -222,5 +222,50 @@ export const FRONTEND_GLOSSARY: GlossaryTerm[] = [
     ],
     notToConfuse:
       "경계를 긋는 것은 성능 최적화만의 문제가 아닙니다. 선 위쪽에서는 데이터베이스와 비밀 키에 접근할 수 있고 아래쪽에서는 안 되므로, 보안 경계이기도 합니다.",
+  },
+  {
+    id: "server-state",
+    term: "서버 상태",
+    english: "Server State",
+    plain: "서버가 원본을 관리하고 화면에서는 그 사본을 가져와 쓰는 데이터입니다.",
+    oms: "다른 담당자가 주문을 취소하면 내 화면의 주문 목록은 이전 상태를 보여 줄 수 있습니다. 다시 조회해 최신 상태를 확인합니다.",
+    notToConfuse: "주문의 결제 상태는 서버가 관리합니다. 어떤 주문의 상세 창을 열었는지는 이 화면에서 정할 수 있습니다.",
+    related: [{ slug: "server-state", label: "서버 상태 관리" }],
+  },
+  {
+    id: "csr",
+    term: "클라이언트 렌더링",
+    english: "CSR · Client-Side Rendering",
+    plain: "브라우저에서 자바스크립트를 실행해 화면을 만듭니다.",
+    oms: "브라우저가 주문 관리 앱의 코드를 받습니다. 목록 API에서 데이터를 가져오면 그 값으로 주문 표를 채웁니다.",
+    notToConfuse: "CSR은 화면을 만드는 위치를 설명합니다. SPA는 페이지를 옮길 때 문서 전체를 다시 받지 않는 탐색 방식입니다.",
+    related: [{ slug: "csr-spa", label: "클라이언트 렌더링과 SPA" }],
+  },
+  {
+    id: "ssr",
+    term: "서버 렌더링",
+    english: "SSR · Server-Side Rendering",
+    plain: "페이지 요청이 들어오면 서버가 화면을 HTML로 만들어 브라우저에 보냅니다.",
+    oms: "주문 상세 주소를 열 때 서버가 주문을 조회하고, 상품 이름과 결제 금액이 들어 있는 HTML을 보냅니다.",
+    notToConfuse: "주문 내용이 보이는 시점과 자바스크립트가 필요한 버튼이 동작하는 시점은 다를 수 있습니다.",
+    related: [{ slug: "ssr", label: "서버 렌더링" }, { slug: "streaming-ssr", label: "스트리밍 SSR" }],
+  },
+  {
+    id: "ssg",
+    term: "정적 페이지 생성",
+    english: "SSG · Static Site Generation",
+    plain: "사용자가 방문하기 전에 페이지를 HTML 파일로 미리 만들어 둡니다.",
+    oms: "모든 고객에게 같은 반품 정책 안내를 배포 전에 만듭니다. 방문할 때는 준비해 둔 파일을 보냅니다.",
+    notToConfuse: "정적 페이지에도 검색이나 펼치기 같은 동작을 자바스크립트로 더할 수 있습니다.",
+    related: [{ slug: "static-rendering", label: "정적 렌더링" }],
+  },
+  {
+    id: "isr",
+    term: "증분 정적 재생성",
+    english: "ISR · Incremental Static Regeneration",
+    plain: "배포한 뒤에도 필요한 정적 페이지만 다시 만들어 캐시를 갱신합니다.",
+    oms: "상품 설명이 바뀌면 해당 상품 페이지만 다시 만듭니다. 시간 기준 갱신에서는 이전 버전을 먼저 보여 주고 새 파일이 완성되면 교체할 수 있습니다.",
+    notToConfuse: "갱신 주기가 지나도 새 파일을 만드는 동안 이전 내용이 보일 수 있습니다. 즉시 확인해야 하는 재고 수량은 따로 조회합니다.",
+    related: [{ slug: "incremental-regeneration", label: "증분 정적 재생성" }, { slug: "static-rendering", label: "정적 렌더링" }],
   },
 ];

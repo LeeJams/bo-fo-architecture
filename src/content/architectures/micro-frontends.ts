@@ -150,10 +150,13 @@ export const microFrontends: Architecture = {
   ],
 
   diagram: {
+    runtimeHeading: "각 팀이 배포한 주문·배송·정산 화면을 셸이 조립합니다.",
+    dependencyHeading: "셸은 각 조각의 로딩 방법과 시작 지점만 압니다.",
     cols: 4,
     rows: 4,
     nodes: [
       {
+        icon: "app",
         id: "shell",
         label: "컨테이너 (셸)",
         shortLabel: "앱 셸",
@@ -166,6 +169,7 @@ export const microFrontends: Architecture = {
           "자리를 제공하고 공통 요소를 맡습니다. 여기에 업무 로직이 쌓이기 시작하면 셸이 또 하나의 모놀리스가 됩니다.",
       },
       {
+        icon: "order",
         id: "mfe-a",
         label: "주문 조각",
         sublabel: "팀 A · 자기 배포",
@@ -176,6 +180,7 @@ export const microFrontends: Architecture = {
           "자기 저장소, 자기 빌드, 자기 배포 주기를 갖습니다. 원문은 독립 배포 가능성이 핵심이라고 강조합니다.",
       },
       {
+        icon: "ship",
         id: "mfe-b",
         label: "배송 조각",
         sublabel: "팀 B · 자기 배포",
@@ -186,6 +191,7 @@ export const microFrontends: Architecture = {
           "다른 조각이 언제 배포되는지 모릅니다. 그것이 이 방식의 목적입니다.",
       },
       {
+        icon: "money",
         id: "mfe-c",
         label: "정산 조각",
         sublabel: "팀 C · 자기 배포",
@@ -196,6 +202,7 @@ export const microFrontends: Architecture = {
           "금요일 오후에 혼자 배포할 수 있습니다. 다른 팀의 상태와 무관합니다.",
       },
       {
+        icon: "event",
         id: "events",
         label: "이벤트",
         sublabel: "최소한의 신호만",
@@ -206,6 +213,7 @@ export const microFrontends: Architecture = {
           "원문은 가능한 한 적게 소통하도록 권하고, 커스텀 이벤트가 간접적인 소통을 가능하게 한다고 적으며, 공유 상태를 두지 말라고 적습니다.",
       },
       {
+        icon: "glue",
         id: "runtime",
         label: "실행 시점에 합침",
         shortLabel: "실행 시 조합",
@@ -218,6 +226,7 @@ export const microFrontends: Architecture = {
           "원문은 빌드 시점이 아니라 실행 시점에 합칠 방법을 찾아야 한다고 적습니다. 이 선택이 독립 배포 가능 여부를 정합니다.",
       },
       {
+        icon: "lock",
         id: "isolation",
         label: "격리",
         sublabel: "CSS · 전역 · 저장소",
@@ -229,6 +238,8 @@ export const microFrontends: Architecture = {
           "원문은 CSS 가 언어 자체로 전역적이고 상속되며 흘러내린다고 적습니다. 격리하지 않으면 조각끼리 서로를 망가뜨립니다.",
       },
       {
+        shortLabel: "중복 코드와 운영 부담",
+        icon: "bad",
         id: "cost",
         label: "대가",
         sublabel: "의존성 중복 · 운영 복잡도 · 일관성 유지",
@@ -258,6 +269,7 @@ export const microFrontends: Architecture = {
       "셸은 각 조각이 '어디에 있고 어떻게 시작하는가'만 압니다. 그 안에 무엇이 들어 있는지는 모르고, 알아서도 안 됩니다. 셸이 조각의 내부 타입이나 컴포넌트를 import 하기 시작하면 빌드 시점 결합이 생기고, 그 순간 조각을 독립적으로 배포할 수 없게 됩니다 — 원문이 빌드 시점 통합을 강하게 반대하는 이유가 이것입니다.",
     groups: [
       {
+        shortLabel: "팀별 배포",
         label: "각자 배포되는 조각들",
         fromCol: 0,
         toCol: 2,
@@ -272,6 +284,8 @@ export const microFrontends: Architecture = {
 
   flow: [
     {
+      action: "주문 팀의 화면 범위 정하기",
+      trace: [],
       id: "boundary",
       title: "경계를 조직에 맞춰 긋습니다",
       actor: "조직",
@@ -283,6 +297,8 @@ export const microFrontends: Architecture = {
       highlight: "mfe-a",
     },
     {
+      action: "정산 화면만 독립 배포",
+      trace: [],
       id: "build",
       title: "각자 빌드하고 각자 배포합니다",
       actor: "각 팀",
@@ -294,6 +310,8 @@ export const microFrontends: Architecture = {
       highlight: "mfe-c",
     },
     {
+      action: "셸에서 세 화면 조립",
+      trace: [["runtime", "shell"], ["shell", "mfe-a"], ["shell", "mfe-b"], ["shell", "mfe-c"]],
       id: "load",
       title: "셸이 실행 시점에 불러옵니다",
       actor: "컨테이너",
@@ -305,6 +323,8 @@ export const microFrontends: Architecture = {
       highlight: "runtime",
     },
     {
+      action: "정산 영역의 스타일과 오류 격리",
+      trace: [["isolation", "mfe-c"]],
       id: "isolate",
       title: "서로 간섭하지 않게 격리합니다",
       actor: "각 조각",
@@ -316,6 +336,8 @@ export const microFrontends: Architecture = {
       highlight: "isolation",
     },
     {
+      action: "주문 변경을 배송에 알림",
+      trace: [["mfe-a", "events"], ["events", "mfe-b"]],
       id: "talk",
       title: "꼭 필요한 신호만 주고받습니다",
       actor: "조각들",
@@ -327,6 +349,8 @@ export const microFrontends: Architecture = {
       highlight: "events",
     },
     {
+      action: "공통 UI와 이벤트 계약 합의",
+      trace: [],
       id: "govern",
       title: "최소한의 합의는 남겨 둡니다",
       actor: "조직",
@@ -590,11 +614,12 @@ window.addEventListener('orders:confirmed', (e) => {
   changes: [
     {
       id: "friday-deploy",
+      label: "긴급 배포",
       trigger: "정산 팀이 금요일 오후에 급한 수정을 배포해야 합니다.",
       before:
-        "배포가 하나여서 main 의 상태를 기다리거나 다른 팀의 미완성 기능을 되돌려야 했습니다.",
+        "정산 앱과 셸은 각자 빌드하고 배포합니다. 셸은 실행 시 정산 앱을 불러옵니다.",
       impactPoint:
-        "정산 조각만 빌드해 올립니다. 다른 팀은 알지도 못합니다.",
+        "기존 진입점과 이벤트 계약을 유지한 정산 앱을 배포하고 셸에서 정상적으로 로드되는지 확인합니다.",
       touched: [
         { path: "oms-settlement/", why: "이 조각만 바뀝니다." },
       ],
@@ -611,11 +636,12 @@ window.addEventListener('orders:confirmed', (e) => {
     },
     {
       id: "bundle-size",
+      label: "중복 번들",
       trigger: "전체 번들을 재어 보니 React 가 세 번 내려오고 있습니다.",
       before:
-        "하나의 빌드였을 때는 공유 라이브러리가 한 번만 들어갔습니다.",
+        "각 앱이 React를 자기 번들에 포함해 함께 열면 같은 런타임이 여러 번 로드됩니다.",
       impactPoint:
-        "공유 의존성을 실행 시점에 나누도록 설정하거나, 버전을 맞추는 규약을 둡니다.",
+        "런타임을 공유할 대상과 호환 버전을 정합니다. 버전만 맞춰도 번들을 각각 만들면 중복은 남습니다.",
       touched: [
         { path: "각 조각의 빌드 설정", why: "공유 대상을 지정합니다." },
         { path: "oms-contracts/", why: "허용 버전 범위를 정합니다." },
@@ -632,6 +658,7 @@ window.addEventListener('orders:confirmed', (e) => {
     },
     {
       id: "inconsistency",
+      label: "디자인 통일",
       trigger:
         "사용자가 '화면마다 버튼 모양이 다르다'고 말합니다.",
       before:
